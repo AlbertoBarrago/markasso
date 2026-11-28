@@ -72,8 +72,13 @@ const MAX_TRACKED_REQUESTS = 200;
 const AGENT_AUTH_TIMEOUT_MS = 5000;
 /** How long any other peer has to send its first message (see awaitFirstFrame). */
 const FIRST_FRAME_TIMEOUT_MS = 10_000;
-/** Close code for a socket that never sent a message: clients retry. */
+/**
+ * Close code for a socket that never sent a message: clients retry. Clients
+ * must speak first (the app and the MCP server send presence on open).
+ */
 const CLOSE_NO_FIRST_FRAME = 4408;
+/** Messages held while a peer is admitted (admission takes a moment). */
+const MAX_QUEUED_FRAMES = 50;
 /** Set by the Worker on the request it forwards to a room; never trusted from clients. */
 const PEER_KIND_HEADER = 'X-Markasso-Peer';
 /** WebSocket close code for a live agent without a valid licence. */
@@ -332,9 +337,20 @@ export class SessionRoom {
       }
     }, FIRST_FRAME_TIMEOUT_MS);
     server.addEventListener('message', (event) => {
-      const data = String(event.data);
       if (state === 'done') return;
-      if (queued.length < 50 && data.length <= MAX_MSG_BYTES) queued.push(data);
+      // Queued whatever their size: receive() refuses an oversized one with
+      // the usual `too_large`, once the peer is in.
+      if (queued.length >= MAX_QUEUED_FRAMES) {
+        state = 'done';
+        queued.length = 0;
+        try {
+          server.close(1008, 'too many messages before admission');
+        } catch {
+          /* already closing */
+        }
+        return;
+      }
+      queued.push(String(event.data));
       if (state === 'admitting') return;
       clearTimeout(timer);
       state = 'admitting';
@@ -347,7 +363,10 @@ export class SessionRoom {
         },
         (error: unknown) => {
           state = 'done';
+          queued.length = 0;
           console.error('[live] could not admit a peer', error);
+          // It may hold its seat already: free it now, not on the close.
+          this.dropPeer(server, clientId);
           try {
             server.close(1011, 'admission failed');
           } catch {

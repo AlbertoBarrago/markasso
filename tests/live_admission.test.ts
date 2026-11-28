@@ -272,4 +272,55 @@ describe('live room admission', () => {
     expect(seated(instance)).toEqual([]);
     expect(gone.ofType('init')).toEqual([]);
   });
+
+  it('keeps the order of messages across admission', async () => {
+    const instance = room();
+    const bob = new FakeServerSocket();
+    await instance.admit(bob, 'bob-client', 'browser');
+    const alice = new FakeServerSocket();
+    instance.awaitFirstFrame(alice, 'alice-client', 'browser');
+    const move = (dx: number) => ({
+      type: 'command',
+      command: { type: 'MOVE_ELEMENT', id: 'a', dx, dy: 0 },
+    });
+    alice.receive({ type: 'presence', name: 'Alice' });
+    alice.receive({ type: 'command', command: create });
+    alice.receive(move(1));
+    await vi.waitFor(() => expect(alice.ofType('init')).toHaveLength(1));
+    alice.receive(move(2));
+    await vi.waitFor(() => expect(bob.ofType('apply')).toHaveLength(3));
+    expect(
+      bob.ofType('apply').map((m) => {
+        const command = m.command as { type: string; dx?: number };
+        return command.dx ?? command.type;
+      }),
+    ).toEqual(['CREATE_ELEMENT', 1, 2]);
+  });
+
+  it('closes a peer that floods before it is admitted', () => {
+    const instance = room();
+    const flood = new FakeServerSocket();
+    instance.awaitFirstFrame(flood, 'flood-client', 'browser');
+    for (let i = 0; i < 60; i++) flood.receive({ type: 'cursor', x: i, y: 0 });
+    expect(flood.closed).toEqual({
+      code: 1008,
+      reason: 'too many messages before admission',
+    });
+  });
+
+  it('frees the seat when admission fails after registering', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const instance = room();
+    const broken = new FakeServerSocket();
+    const send = broken.send.bind(broken);
+    broken.send = (data: string) => {
+      if (JSON.parse(data).type === 'init') throw new Error('socket gone');
+      send(data);
+    };
+    instance.awaitFirstFrame(broken, 'broken-client', 'browser');
+    broken.receive({ type: 'presence', name: 'Broken' });
+    await vi.waitFor(() => expect(broken.closed?.code).toBe(1011));
+    expect(seated(instance)).toEqual([]);
+    expect(error).toHaveBeenCalled();
+  });
 });

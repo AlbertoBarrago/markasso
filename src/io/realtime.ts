@@ -413,7 +413,6 @@ export function joinLiveSession(
     ws = socket;
 
     socket.onopen = () => {
-      opts.onStatus?.(true);
       send({ type: 'presence', name: self.name, color: self.color });
       // The room forgets licences on disconnect: prove it on every connect.
       authorizeRequests();
@@ -432,6 +431,9 @@ export function joinLiveSession(
         reconnectAttempt = 0;
         ready = true;
         self.id = msg.self;
+        // Connected once in the room, not on open: the room admits a peer on
+        // its first message, and edits only reach it from here on.
+        opts.onStatus?.(true);
 
         if (msg.commands.length > 0) {
           // Room already has content: it is authoritative — adopt it. On a
