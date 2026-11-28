@@ -25,6 +25,7 @@
     "tests/live_admission.test.ts",
     "tests/mac_download.test.ts",
     "tests/polar_fake.ts",
+    "tests/storage_fake.ts",
     "worker-configuration.d.ts"
   ]
 }

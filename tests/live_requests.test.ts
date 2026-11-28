@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MAX_REPLIES_PER_REQUEST } from '../src/io/agent_requests_protocol';
 import { SessionRoom } from '../src/worker';
 import { mockPolar, polarEnv } from './polar_fake';
+import { roomState } from './storage_fake';
 
 const KEY = 'MKC_1C285B2D-6CE6-4BC7-B8BE-ADB6A7E304DA';
 const OTHER = 'MKC_9D3E1F7A-0B2C-4D5E-8F90-123456789ABC';
@@ -44,10 +45,7 @@ type RoomInternals = {
 /** A room with a licensed person, an unlicensed person and an agent. */
 async function room() {
   mockPolar([KEY]);
-  const state = {
-    id: { name: 'room-123' },
-    storage: { get: async () => undefined, put: async () => {} },
-  };
+  const state = roomState();
   const { env } = polarEnv();
   const instance = new SessionRoom(
     state as unknown as DurableObjectState,

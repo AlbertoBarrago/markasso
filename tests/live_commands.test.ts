@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SessionRoom } from '../src/worker';
+import { memoryRoomStorage, roomState } from './storage_fake';
 
 /** Server half of a WebSocketPair, driven by the test. */
 class FakeServerSocket {
@@ -53,13 +54,9 @@ const element = {
 const create = { type: 'CREATE_ELEMENT', element };
 
 async function room(stored?: unknown[]) {
-  const state = {
-    id: { name: 'room-123' },
-    storage: {
-      get: async (key: string) => (key === 'commands' ? stored : undefined),
-      put: async () => {},
-    },
-  };
+  const { storage, values } = memoryRoomStorage();
+  if (stored) values.set('commands', stored);
+  const state = roomState(storage);
   const instance = new SessionRoom(
     state as unknown as DurableObjectState,
     {} as Env,
