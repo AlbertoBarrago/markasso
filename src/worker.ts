@@ -126,8 +126,8 @@ export class SessionRoom {
   private readonly peers = new Map<string, Omit<PeerInfo, 'id'>>(); // clientId -> props
   /**
    * clientId -> the id other peers see. The clientId is the secret a peer
-   * reconnects with (it replaces the socket that holds it and keeps its name
-   * and licence), so it never leaves the room: every message names peers by
+   * reconnects with (it replaces the socket that holds it and keeps its name;
+   * the licence is proven again), so it never leaves the room: every message names peers by
    * this derived id instead.
    */
   private readonly publicIds = new Map<string, string>();
@@ -141,6 +141,12 @@ export class SessionRoom {
   /** Browser peers that proved a valid licence: they may message agents. */
   private readonly licensed = new Set<string>();
   private readonly authAttempts = new Map<string, number>();
+  /**
+   * clientId -> number of its latest licence check: an answer that arrives
+   * after a newer check started (or after the socket was replaced) is stale.
+   */
+  private readonly authChecks = new Map<string, number>();
+  private authCheckSeq = 0;
   private authWindowStart = Date.now();
   private authCount = 0;
   /** Send times of each peer's recent agent requests, for the rate limit. */
@@ -462,6 +468,10 @@ export class SessionRoom {
       return false;
     }
     this.admittedSeq.set(clientId, ticket.seq);
+    // Every connection proves its licence again (the client sends it on
+    // open): a socket never inherits the access of the one it replaces.
+    this.licensed.delete(clientId);
+    this.authChecks.delete(clientId);
     // A reconnect with the same clientId replaces any stale live socket so a
     // peer never ends up with two identities in the same room.
     for (const [sock, id] of this.sockets) {
@@ -622,6 +632,19 @@ export class SessionRoom {
    */
   private authorizeRequests(clientId: string, license: unknown): void {
     if (this.peers.get(clientId)?.kind !== 'browser') return;
+    // No key, or not one: decided at once, before the limits below, which
+    // only bound Polar lookups. Removing a licence must always work, and
+    // ends any check still running, so it cannot grant afterwards.
+    if (
+      typeof license !== 'string' ||
+      license.length === 0 ||
+      license.length > 200
+    ) {
+      this.authChecks.delete(clientId);
+      this.licensed.delete(clientId);
+      this.sendTo(clientId, { type: 'request_access', allowed: false });
+      return;
+    }
     const now = Date.now();
     if (now - this.authWindowStart >= AUTH_WINDOW_MS) {
       this.authWindowStart = now;
@@ -642,23 +665,42 @@ export class SessionRoom {
       });
       return;
     }
-    if (typeof license !== 'string' || license.length > 200) {
-      this.licensed.delete(clientId);
-      this.sendTo(clientId, { type: 'request_access', allowed: false });
-      return;
-    }
+    // Frames reach here only from the socket that holds the seat (see
+    // receiveFrom): the answer applies to that socket, and to this check.
+    const socket = this.socketOf(clientId);
+    const check = ++this.authCheckSeq;
+    this.authChecks.set(clientId, check);
     void licenseKeyValid(license, this.env).then(
-      (valid) => this.grantRequests(clientId, valid),
+      (valid) => this.grantRequests(clientId, socket, check, valid),
       (error: unknown) => {
         console.log('[live] request licence lookup failed', error);
-        this.grantRequests(clientId, false);
+        this.grantRequests(clientId, socket, check, false);
       },
     );
   }
 
-  private grantRequests(clientId: string, allowed: boolean): void {
-    // The peer may have left while the licence was checked.
-    if (!this.isConnected(clientId)) return;
+  /**
+   * Applies the answer of a licence check, unless it is stale: the socket
+   * that asked left or was replaced (a tab that reconnected must not be
+   * granted, or revoked, by its old socket's slower check; nothing is sent
+   * then), or a newer check of the same client started since (its answer
+   * decides; this one only reports the current state).
+   */
+  private grantRequests(
+    clientId: string,
+    socket: WebSocket | undefined,
+    check: number,
+    allowed: boolean,
+  ): void {
+    if (!socket || this.sockets.get(socket) !== clientId) return;
+    if (this.authChecks.get(clientId) !== check) {
+      // Superseded: every auth still gets an answer, the current state.
+      this.sendTo(clientId, {
+        type: 'request_access',
+        allowed: this.licensed.has(clientId),
+      });
+      return;
+    }
     if (allowed) this.licensed.add(clientId);
     else this.licensed.delete(clientId);
     this.sendTo(clientId, { type: 'request_access', allowed });
@@ -769,6 +811,12 @@ export class SessionRoom {
     return true;
   }
 
+  /** The socket that holds the seat of `clientId`, if any. */
+  private socketOf(clientId: string): WebSocket | undefined {
+    for (const [socket, id] of this.sockets) if (id === clientId) return socket;
+    return undefined;
+  }
+
   private isConnected(clientId: string): boolean {
     for (const id of this.sockets.values()) if (id === clientId) return true;
     return false;
@@ -798,6 +846,7 @@ export class SessionRoom {
       this.cmdCounts.delete(clientId);
       this.licensed.delete(clientId);
       this.authAttempts.delete(clientId);
+      this.authChecks.delete(clientId);
       this.requestTimes.delete(clientId);
     }
     // Keep the peer's name/color in `peers` so a reconnect with the same
