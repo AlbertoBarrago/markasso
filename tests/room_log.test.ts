@@ -3,7 +3,8 @@ import type { Command } from '../src/commands/commands';
 import { createScene } from '../src/core/scene';
 import type { Element } from '../src/elements/element';
 import { History } from '../src/engine/history';
-import { type LogStorage, RoomLog } from '../src/worker/room_log';
+import { type LogStore, RoomLog } from '../src/worker/room_log';
+import { memoryRoomStorage } from './storage_fake';
 
 const rect = (id: string, extra: Record<string, unknown> = {}): Element =>
   ({
@@ -38,34 +39,10 @@ function joinerBoard(commands: readonly unknown[]): Element[] {
   return [...history.present.elements];
 }
 
-/** A Map-backed storage that also counts calls and can fail on demand. */
+/** The room's storage, in memory (see storage_fake.ts). */
 function memoryStorage() {
-  const values = new Map<string, unknown>();
-  let failPuts = false;
-  const calls = { put: 0, delete: 0 };
-  const storage = {
-    get: async (key: string) => structuredClone(values.get(key)),
-    put: async (entries: Record<string, unknown>) => {
-      calls.put++;
-      if (Object.keys(entries).length > 128) throw new Error('too many keys');
-      if (failPuts) throw new Error('storage down');
-      for (const [key, value] of Object.entries(entries))
-        values.set(key, structuredClone(value));
-    },
-    delete: async (keys: string[]) => {
-      calls.delete++;
-      for (const key of keys) values.delete(key);
-      return keys.length;
-    },
-  } as unknown as LogStorage;
-  return {
-    storage,
-    values,
-    calls,
-    fail: (on: boolean) => {
-      failPuts = on;
-    },
-  };
+  const { storage, values, fail } = memoryRoomStorage();
+  return { storage: storage as unknown as LogStore, values, fail };
 }
 
 describe('RoomLog', () => {
@@ -228,7 +205,7 @@ describe('RoomLog', () => {
     const log = new RoomLog();
     for (let i = 0; i < 12; i++)
       log.append({ type: 'CREATE_ELEMENT', element: image(`r${i}`, 200_000) });
-    await log.save(storage, { lastActivity: 42 });
+    log.persist(storage, { lastActivity: 42 });
     expect(values.get('log:meta')).toEqual({ chunks: expect.any(Number) });
     expect(
       (values.get('log:meta') as { chunks: number }).chunks,
@@ -239,7 +216,7 @@ describe('RoomLog', () => {
         expect(JSON.stringify(value).length).toBeLessThan(1_000_000);
 
     const loaded = new RoomLog();
-    await loaded.load(storage);
+    loaded.load(storage);
     expect(joinerBoard(loaded.commands)).toEqual(joinerBoard(log.commands));
   });
 
@@ -251,9 +228,9 @@ describe('RoomLog', () => {
       { type: 'MOVE_ELEMENT', id: 'a', dx: 5, dy: 0 },
     ]);
     const log = new RoomLog();
-    await log.load(storage);
+    log.load(storage);
     expect(joinerBoard(log.commands)).toEqual([rect('a', { x: 5 })]);
-    await log.save(storage);
+    log.persist(storage);
     expect(values.has('commands')).toBe(false);
     expect(values.get('log:meta')).toEqual({ chunks: 1 });
   });
@@ -263,16 +240,107 @@ describe('RoomLog', () => {
     const log = new RoomLog();
     for (let i = 0; i < 12; i++)
       log.append({ type: 'CREATE_ELEMENT', element: image(`r${i}`, 200_000) });
-    await log.save(storage);
+    log.persist(storage);
     const before = (values.get('log:meta') as { chunks: number }).chunks;
     log.append({
       type: 'DELETE_ELEMENTS',
       ids: Array.from({ length: 11 }, (_, i) => `r${i}`),
     });
     log.compact();
-    await log.save(storage);
+    log.persist(storage);
     expect(values.get('log:meta')).toEqual({ chunks: 1 });
     for (let i = 1; i < before; i++) expect(values.has(`log:${i}`)).toBe(false);
+  });
+
+  it('saves a change in one transaction', () => {
+    const { storage, values } = memoryStorage();
+    const transaction = vi.spyOn(storage, 'transactionSync');
+    const log = new RoomLog();
+    log.append({ type: 'CREATE_ELEMENT', element: rect('a') });
+    expect(log.pending).toBe(true);
+    log.persist(storage, { lastActivity: 42 });
+    expect(transaction).toHaveBeenCalledTimes(1);
+    expect(log.pending).toBe(false);
+    expect(values.get('lastActivity')).toBe(42);
+    // The number of chunks did not change: the meta entry is not rewritten.
+    log.append({ type: 'MOVE_ELEMENT', id: 'a', dx: 5, dy: 0 });
+    const put = vi.spyOn(storage.kv, 'put');
+    log.persist(storage);
+    expect(put.mock.calls.map(([key]) => key)).toEqual(['log:0']);
+  });
+
+  it('leaves nothing half-written when a save fails midway', () => {
+    const { storage, values } = memoryStorage();
+    const log = new RoomLog();
+    for (let i = 0; i < 4; i++)
+      log.append({ type: 'CREATE_ELEMENT', element: image(`r${i}`, 20_000) });
+    log.persist(storage);
+    const before = structuredClone([...values]);
+    // A compaction rewrites every chunk; the storage fails on the meta.
+    log.append({ type: 'DELETE_ELEMENTS', ids: ['r0', 'r1'] });
+    log.compact();
+    const put = storage.kv.put.bind(storage.kv);
+    vi.spyOn(storage.kv, 'put').mockImplementation((key, value) => {
+      if (key === 'log:meta') throw new Error('storage down');
+      put(key, value);
+    });
+    expect(() => log.persist(storage)).toThrow('storage down');
+    expect([...values]).toEqual(before);
+    expect(log.pending).toBe(true);
+    vi.restoreAllMocks();
+    log.persist(storage);
+    const loaded = new RoomLog();
+    loaded.load(storage);
+    expect(joinerBoard(loaded.commands).map((el) => el.id)).toEqual([
+      'r2',
+      'r3',
+    ]);
+  });
+
+  it('loads a stored room whole, even past the limit for new content', () => {
+    const { storage, values } = memoryStorage();
+    // Accepted and stored, then bigger to replay than new content may be.
+    const count = 130;
+    for (let i = 0; i < count; i++)
+      values.set(`log:${i}`, [
+        { type: 'CREATE_ELEMENT', element: image(`r${i}`, 200_000) },
+      ]);
+    values.set('log:meta', { chunks: count });
+    const log = new RoomLog();
+    log.load(storage);
+    expect(joinerBoard(log.commands)).toHaveLength(count);
+    // New content is still refused there.
+    expect(
+      log.append({ type: 'CREATE_ELEMENT', element: image('more', 200_000) }),
+    ).toBe(false);
+    expect(log.refusal).toBe('full');
+  });
+
+  it('keeps the history instead of a snapshot too big to store', () => {
+    const { storage } = memoryStorage();
+    const log = new RoomLog();
+    const big = { type: 'CREATE_ELEMENT', element: image('big', 1_000_000) };
+    log.append(big);
+    log.append({ type: 'MOVE_ELEMENT', id: 'big', dx: 5, dy: 0 });
+    log.persist(storage);
+    log.compact();
+    // Not compacted: the snapshot would be one value past the limit.
+    expect(log.commands[0]).toEqual(big);
+    expect(log.pending).toBe(false);
+    const loaded = new RoomLog();
+    loaded.load(storage);
+    expect(joinerBoard(loaded.commands)).toEqual(joinerBoard(log.commands));
+  });
+
+  it('keeps small chunks, so one edit rewrites little', () => {
+    const { storage, values } = memoryStorage();
+    const log = new RoomLog();
+    for (let i = 0; i < 40; i++)
+      log.append({ type: 'CREATE_ELEMENT', element: image(`r${i}`, 2_000) });
+    log.persist(storage);
+    for (const [key, value] of values)
+      if (key.startsWith('log:') && key !== 'log:meta')
+        expect(JSON.stringify(value).length).toBeLessThan(40_000);
   });
 
   it('keeps unsaved changes after a failed save and writes them next time', async () => {
@@ -280,11 +348,13 @@ describe('RoomLog', () => {
     const log = new RoomLog();
     log.append({ type: 'CREATE_ELEMENT', element: rect('a') });
     fail(true);
-    await expect(log.save(storage)).rejects.toThrow('storage down');
+    expect(() => log.persist(storage)).toThrow('storage down');
+    // Nothing half-written: the transaction rolled back.
+    expect(values.size).toBe(0);
     fail(false);
-    await log.save(storage);
+    log.persist(storage);
     const loaded = new RoomLog();
-    await loaded.load(storage);
+    loaded.load(storage);
     expect(joinerBoard(loaded.commands)).toEqual([rect('a')]);
     expect(values.get('log:meta')).toEqual({ chunks: 1 });
   });

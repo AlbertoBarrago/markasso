@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SessionRoom } from '../src/worker';
 import { polarEnv } from './polar_fake';
+import { roomState } from './storage_fake';
 
 const KEY = 'MKC_1C285B2D-6CE6-4BC7-B8BE-ADB6A7E304DA';
 
@@ -71,10 +72,7 @@ const element = {
 const create = { type: 'CREATE_ELEMENT', element };
 
 function room(env: Record<string, unknown> = {}) {
-  const state = {
-    id: { name: 'room-123' },
-    storage: { get: async () => undefined, put: async () => {} },
-  };
+  const state = roomState();
   return new SessionRoom(
     state as unknown as DurableObjectState,
     env as unknown as Env,
