@@ -155,7 +155,6 @@ export class SessionRoom {
   >();
   private cmdWindowStart = Date.now();
   private loaded = false;
-  private persistTimer: ReturnType<typeof setTimeout> | null = null;
   /** clientId -> number of its latest connection attempt (see openTicket). */
   private readonly attemptSeq = new Map<string, number>();
   /** clientId -> number of the attempt that holds its seat (see mayAdmit). */
@@ -167,12 +166,18 @@ export class SessionRoom {
     this.env = env;
   }
 
+  /**
+   * Loads the room from storage, once. Marked loaded only when that worked:
+   * a room that failed to load must never serve or save, since its next
+   * save would write its empty log over the stored one. The error goes to
+   * the caller, and the next connection tries again.
+   */
   private async initialize(): Promise<void> {
     if (this.loaded) return;
-    this.loaded = true;
-    await this.log.load(this.state.storage);
-    const last = await this.state.storage.get<number>(LAST_ACTIVITY_KEY);
+    this.log.load(this.state.storage);
+    const last = this.state.storage.kv.get<number>(LAST_ACTIVITY_KEY);
     if (typeof last === 'number') this.lastActivity = last;
+    this.loaded = true;
   }
 
   /** The room name (the value passed to `idFromName`) — used for KV indexing. */
@@ -532,15 +537,20 @@ export class SessionRoom {
       // room cannot apply (malformed, refused by the reducer, too large for
       // the room) must stop here.
       if (!this.log.append(command)) {
+        // A refusal can follow a compaction, which changed the log.
+        if (this.log.pending && !this.persistLog()) return;
         this.reject(clientId, this.log.refusal);
         return;
       }
       this.touch();
+      // Saved before it is relayed: the output gate holds the broadcast
+      // until the write is confirmed, so no peer ever sees an edit that a
+      // restart of the room would lose.
+      if (!this.persistLog()) return;
       this.broadcast(
         { type: 'apply', command, from: this.publicIds.get(clientId) },
         /* except */ clientId,
       );
-      this.schedulePersist();
       return;
     }
 
@@ -845,19 +855,24 @@ export class SessionRoom {
     }
   }
 
-  private schedulePersist(): void {
-    if (this.persistTimer) return;
-    this.persistTimer = setTimeout(async () => {
-      this.persistTimer = null;
-      try {
-        await this.log.save(this.state.storage, {
-          [LAST_ACTIVITY_KEY]: this.lastActivity,
-        });
-      } catch (error) {
-        // The changes stay pending: the next command saves them again.
-        console.log('[live] could not save the room log', error);
-      }
-    }, 800);
+  /**
+   * Saves the log with the room's last activity (see RoomLog.persist).
+   * When that fails, the room in memory holds a change the storage does
+   * not: it is reset instead, so it reloads what was saved and every peer,
+   * reconnecting, sees the same board. Returns false then, and nothing more
+   * may be sent.
+   */
+  private persistLog(): boolean {
+    try {
+      this.log.persist(this.state.storage, {
+        [LAST_ACTIVITY_KEY]: this.lastActivity,
+      });
+      return true;
+    } catch (error) {
+      console.error('[live] could not save the room log: resetting', error);
+      this.state.abort('room log write failed');
+      return false;
+    }
   }
 
   /**

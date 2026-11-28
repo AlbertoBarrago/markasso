@@ -160,3 +160,84 @@ describe('live room commands', () => {
     expect(second.closed).toBeNull();
   });
 });
+
+describe('live room durability', () => {
+  /** A room over `storage`, with a person who edits and one who watches. */
+  async function durableRoom(storage = memoryRoomStorage()): Promise<{
+    instance: RoomInternals;
+    state: ReturnType<typeof roomState>;
+    alice: FakeServerSocket;
+    bob: FakeServerSocket;
+  }> {
+    const state = roomState(storage.storage);
+    const instance = new SessionRoom(
+      state as unknown as DurableObjectState,
+      {} as Env,
+    ) as unknown as RoomInternals;
+    await instance.initialize();
+    const alice = new FakeServerSocket();
+    const bob = new FakeServerSocket();
+    await instance.admit(alice, 'alice-client', 'browser');
+    await instance.admit(bob, 'bob-client', 'browser');
+    return { instance, state, alice, bob };
+  }
+
+  it('has a command saved by the time a peer receives it', async () => {
+    const storage = memoryRoomStorage();
+    const { alice, bob } = await durableRoom(storage);
+    const relayed: { stored?: Map<string, unknown> } = {};
+    const send = bob.send.bind(bob);
+    bob.send = (data: string) => {
+      if (JSON.parse(data).type === 'apply')
+        relayed.stored = structuredClone(storage.values);
+      send(data);
+    };
+    const before = Date.now();
+    alice.receive({ type: 'command', command: create });
+    expect(bob.ofType('apply')).toHaveLength(1);
+    expect(relayed.stored?.get('log:0')).toEqual([create]);
+    expect(relayed.stored?.get('log:meta')).toEqual({ chunks: 1 });
+    expect(relayed.stored?.get('lastActivity')).toBeGreaterThanOrEqual(before);
+    // A new instance over the same storage, as after a reset, has the edit.
+    const { instance: reloaded } = await durableRoom(storage);
+    const carol = new FakeServerSocket();
+    await reloaded.admit(carol, 'carol-client', 'browser');
+    expect(carol.ofType('init')[0]?.commands).toEqual([
+      { type: 'CREATE_ELEMENTS', elements: [element] },
+    ]);
+  });
+
+  it('resets the room instead of relaying an edit it could not save', async () => {
+    const storage = memoryRoomStorage();
+    const { state, alice, bob } = await durableRoom(storage);
+    storage.fail(true);
+    alice.receive({ type: 'command', command: create });
+    expect(state.aborted).toEqual(['room log write failed']);
+    expect(bob.ofType('apply')).toEqual([]);
+    expect(storage.values.has('log:0')).toBe(false);
+  });
+
+  it('serves a room only once it loaded, and loads it again after a failure', async () => {
+    const storage = memoryRoomStorage();
+    storage.values.set('log:0', [create]);
+    storage.values.set('log:meta', { chunks: 1 });
+    const state = roomState(storage.storage);
+    const instance = new SessionRoom(
+      state as unknown as DurableObjectState,
+      {} as Env,
+    ) as unknown as RoomInternals;
+    const get = storage.storage.kv.get;
+    storage.storage.kv.get = () => {
+      throw new Error('storage down');
+    };
+    await expect(instance.initialize()).rejects.toThrow('storage down');
+    storage.storage.kv.get = get;
+    await instance.initialize();
+    const carol = new FakeServerSocket();
+    await instance.admit(carol, 'carol-client', 'browser');
+    // Loading compacts the log: the same element, in one CREATE_ELEMENTS.
+    expect(carol.ofType('init')[0]?.commands).toEqual([
+      { type: 'CREATE_ELEMENTS', elements: [element] },
+    ]);
+  });
+});

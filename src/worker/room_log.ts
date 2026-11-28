@@ -21,13 +21,18 @@ import { createCommands } from '../io/live_outbox';
  *
  * The log is stored in chunks: one storage value is capped at about 2 MB,
  * and a log in a single value stopped being saved once it grew past that.
+ * Every accepted command is saved before the room relays it (see persist),
+ * so the chunk it lands in is rewritten each time: chunks stay small.
  */
 
 /** A command as it travels over the wire, already validated. */
 export type WireCommand = { type: string; [key: string]: unknown };
 
-/** Storage the log needs: the Durable Object's, or a fake in tests. */
-export type LogStorage = Pick<DurableObjectStorage, 'get' | 'put' | 'delete'>;
+/**
+ * Storage the log needs: the synchronous KV API and transactions of a
+ * SQLite-backed Durable Object, or a fake in tests.
+ */
+export type LogStore = Pick<DurableObjectStorage, 'kv' | 'transactionSync'>;
 
 /** Commands appended since the last compaction that trigger the next one. */
 const COMPACT_AFTER_COMMANDS = 1_000;
@@ -40,12 +45,19 @@ const COMPACT_AFTER_CHARS = 4_000_000;
  */
 const MAX_ROOM_CHARS = 24_000_000;
 /**
- * Size of one stored chunk. Storage caps a value at 2 MB and may hold a
- * string with two bytes per character: half of it leaves room for both.
+ * Size of one stored chunk. Each command rewrites the chunk it lands in, so
+ * this bounds what one edit writes (about 64 KB, at two bytes a character);
+ * a full room holds about 750 of them. Chunks saved by older versions, up to
+ * 700,000 characters, load as they are and are split at the next compaction.
  */
-const CHUNK_CHARS = 700_000;
-/** Keys per storage call: `put` and `delete` take at most 128, atomically. */
-const MAX_KEYS_PER_CALL = 128;
+const CHUNK_CHARS = 32_000;
+/**
+ * The largest command the log stores as one value: storage caps a value at
+ * 2 MB and may hold a string with two bytes per character. Commands from
+ * peers are far below it (a message is at most 512 KB); a compaction
+ * snapshot could exceed it, and is not made then (see compact).
+ */
+const MAX_VALUE_CHARS = 900_000;
 
 /** Before chunks, the whole log was one value under this key. */
 const LEGACY_KEY = 'commands';
@@ -87,11 +99,24 @@ export class RoomLog {
    * would grow the room past its size limit.
    */
   append(command: unknown): command is WireCommand {
+    return this.apply(command, true);
+  }
+
+  /**
+   * See append. `budgeted` applies the room's size limit: new commands
+   * only. A stored log replays without it, since what was accepted must
+   * load whole even where a compaction made it bigger to replay.
+   */
+  private apply(command: unknown, budgeted: boolean): command is WireCommand {
     this.refusal = 'invalid';
     if (!isValidSessionCommand(command)) return false;
     const wire = command as WireCommand;
     const chars = JSON.stringify(wire).length;
-    if (growsContent(wire) && this.size() + chars > MAX_ROOM_CHARS) {
+    if (
+      budgeted &&
+      growsContent(wire) &&
+      this.size() + chars > MAX_ROOM_CHARS
+    ) {
       // A compaction may free enough (moves and restyles of the same
       // elements collapse into one snapshot); otherwise the room is full.
       // Only commands since the last compaction can collapse: on a log just
@@ -128,12 +153,27 @@ export class RoomLog {
 
   /** Replaces the log with the scene it builds. */
   compact(): void {
+    const snapshot = createCommands(this.scene.elements).map((command) => ({
+      command,
+      chars: JSON.stringify(command).length,
+    }));
+    // A piece holds one element at least, and edits can grow one element
+    // past what a single stored value takes, a little at a time. Its
+    // history then stays: written in small commands, it can still be saved,
+    // while the snapshot would fail every save and keep resetting the room.
+    if (snapshot.some(({ chars }) => chars > MAX_VALUE_CHARS)) {
+      // Retried after as many commands again; the scene estimate keeps
+      // what was appended (see size).
+      this.snapshotChars += this.appendedChars;
+      this.appendedCommands = 0;
+      this.appendedChars = 0;
+      return;
+    }
     this.chunks = [];
     this.logChars = 0;
     this.appendedCommands = 0;
     this.appendedChars = 0;
-    for (const command of createCommands(this.scene.elements))
-      this.push(command, JSON.stringify(command).length);
+    for (const { command, chars } of snapshot) this.push(command, chars);
     this.snapshotChars = this.logChars;
     for (let index = 0; index < this.chunks.length; index++)
       this.dirty.add(index);
@@ -156,10 +196,11 @@ export class RoomLog {
    * Loads the stored log and rebuilds the scene from it. Commands that are
    * not valid or that the reducer refuses are left out, so a room broken by
    * one of them loads again. A log stored by an older version is read too.
+   * Throws when the storage does: the caller must not use the room then.
    */
-  async load(storage: LogStorage): Promise<void> {
+  load(store: LogStore): void {
     this.reset();
-    const meta = await storage.get<{ chunks?: unknown }>(META_KEY);
+    const meta = store.kv.get<{ chunks?: unknown }>(META_KEY);
     let stored: unknown[] = [];
     if (
       meta &&
@@ -168,63 +209,56 @@ export class RoomLog {
     ) {
       this.storedChunks = meta.chunks;
       for (let index = 0; index < meta.chunks; index++) {
-        const chunk = await storage.get<unknown[]>(chunkKey(index));
+        const chunk = store.kv.get<unknown[]>(chunkKey(index));
         if (Array.isArray(chunk)) stored.push(...chunk);
       }
     } else {
-      const legacy = await storage.get<unknown[]>(LEGACY_KEY);
+      const legacy = store.kv.get<unknown[]>(LEGACY_KEY);
       if (Array.isArray(legacy)) {
         stored = legacy;
         this.legacyStored = true;
       }
     }
-    for (const command of stored) this.append(command);
+    for (const command of stored) this.apply(command, false);
     // Whatever was loaded is saved again in the current layout, compacted
     // when it is long: the next save rewrites every chunk.
     if (this.appendedCommands > 0 || this.legacyStored) this.compact();
   }
 
+  /** Whether the storage is behind the log (see persist). */
+  get pending(): boolean {
+    return (
+      this.dirty.size > 0 ||
+      this.legacyStored ||
+      this.storedChunks !== this.chunks.length
+    );
+  }
+
   /**
-   * Writes the chunks changed since the last save, plus `extra` entries, in
-   * one atomic call when they fit in it. On failure the changes stay pending
-   * for the next save, and the error is thrown to the caller.
+   * Writes the chunks changed since the last save, plus `extra` entries,
+   * and drops the chunks the log no longer has, in one transaction: the
+   * storage holds either the whole change or none of it, and on failure the
+   * changes stay pending and the error is thrown to the caller. The meta
+   * entry is written when the number of chunks changes.
    */
-  async save(
-    storage: LogStorage,
-    extra: Record<string, unknown> = {},
-  ): Promise<void> {
+  persist(store: LogStore, extra: Record<string, unknown> = {}): void {
     const changed = [...this.dirty].filter(
       (index) => index < this.chunks.length,
     );
-    const entries: Array<[string, unknown]> = changed.map((index) => [
-      chunkKey(index),
-      this.chunks[index]?.commands ?? [],
-    ]);
-    // The meta entry goes last: when the chunks need more than one call, it
-    // only switches to the new chunks once they are all written.
-    entries.push(...Object.entries(extra), [
-      META_KEY,
-      { chunks: this.chunks.length },
-    ]);
+    store.transactionSync(() => {
+      for (const index of changed)
+        store.kv.put(chunkKey(index), this.chunks[index]?.commands ?? []);
+      for (const [key, value] of Object.entries(extra))
+        store.kv.put(key, value);
+      if (this.storedChunks !== this.chunks.length || this.legacyStored)
+        store.kv.put(META_KEY, { chunks: this.chunks.length });
+      for (let index = this.chunks.length; index < this.storedChunks; index++)
+        store.kv.delete(chunkKey(index));
+      if (this.legacyStored) store.kv.delete(LEGACY_KEY);
+    });
     this.dirty.clear();
-    try {
-      for (let start = 0; start < entries.length; start += MAX_KEYS_PER_CALL)
-        await storage.put(
-          Object.fromEntries(entries.slice(start, start + MAX_KEYS_PER_CALL)),
-        );
-    } catch (error) {
-      for (const index of changed) this.dirty.add(index);
-      throw error;
-    }
-    const stale = [];
-    for (let index = this.chunks.length; index < this.storedChunks; index++)
-      stale.push(chunkKey(index));
-    if (this.legacyStored) stale.push(LEGACY_KEY);
     this.storedChunks = this.chunks.length;
     this.legacyStored = false;
-    // Keys no meta points at: harmless if a delete fails, retried next time.
-    for (let start = 0; start < stale.length; start += MAX_KEYS_PER_CALL)
-      await storage.delete(stale.slice(start, start + MAX_KEYS_PER_CALL));
   }
 
   private push(command: WireCommand, chars: number): void {
