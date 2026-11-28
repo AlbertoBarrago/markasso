@@ -70,6 +70,10 @@ const MAX_AUTH_PER_WINDOW = 30;
 const MAX_TRACKED_REQUESTS = 200;
 /** How long a gated agent has to send its `auth` message after connecting. */
 const AGENT_AUTH_TIMEOUT_MS = 5000;
+/** How long any other peer has to send its first message (see awaitFirstFrame). */
+const FIRST_FRAME_TIMEOUT_MS = 10_000;
+/** Close code for a socket that never sent a message: clients retry. */
+const CLOSE_NO_FIRST_FRAME = 4408;
 /** Set by the Worker on the request it forwards to a room; never trusted from clients. */
 const PEER_KIND_HEADER = 'X-Markasso-Peer';
 /** WebSocket close code for a live agent without a valid licence. */
@@ -297,9 +301,68 @@ export class SessionRoom {
     if (kind === 'agent' && this.env.LIVE_AGENT_REQUIRES_LICENSE === 'true') {
       this.awaitAgentAuth(server, clientId, ticket);
     } else {
-      await this.admit(server, clientId, kind, ticket);
+      this.awaitFirstFrame(server, clientId, kind, ticket);
     }
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /**
+   * Admits a peer once its first message arrives (clients send presence on
+   * open), not when the upgrade is answered. Only a socket the client really
+   * opened may then take the seat of its clientId: a tab that gives up
+   * during the upgrade never closes the session of the tab it would have
+   * replaced. The first message, and any sent during admission, are handled
+   * once the peer is in.
+   */
+  private awaitFirstFrame(
+    server: WebSocket,
+    clientId: string,
+    kind: PeerKind,
+    ticket: AdmissionTicket = this.openTicket(server, clientId),
+  ): void {
+    const queued: string[] = [];
+    let state: 'waiting' | 'admitting' | 'done' = 'waiting';
+    const timer = setTimeout(() => {
+      if (state !== 'waiting' || ticket.closed) return;
+      state = 'done';
+      try {
+        server.close(CLOSE_NO_FIRST_FRAME, 'no first message');
+      } catch {
+        /* already closing */
+      }
+    }, FIRST_FRAME_TIMEOUT_MS);
+    server.addEventListener('message', (event) => {
+      const data = String(event.data);
+      if (state === 'done') return;
+      if (queued.length < 50 && data.length <= MAX_MSG_BYTES) queued.push(data);
+      if (state === 'admitting') return;
+      clearTimeout(timer);
+      state = 'admitting';
+      void this.admit(server, clientId, kind, ticket).then(
+        (admitted) => {
+          state = 'done';
+          if (admitted)
+            for (const raw of queued) this.receiveFrom(server, clientId, raw);
+          queued.length = 0;
+        },
+        (error: unknown) => {
+          state = 'done';
+          console.error('[live] could not admit a peer', error);
+          try {
+            server.close(1011, 'admission failed');
+          } catch {
+            /* already closing */
+          }
+        },
+      );
+    });
+    const gone = (): void => {
+      clearTimeout(timer);
+      state = 'done';
+      queued.length = 0;
+    };
+    server.addEventListener('close', gone);
+    server.addEventListener('error', gone);
   }
 
   /**

@@ -52,6 +52,12 @@ type RoomInternals = {
     clientId: string,
     ticket?: Ticket,
   ): void;
+  awaitFirstFrame(
+    server: FakeServerSocket,
+    clientId: string,
+    kind: 'browser' | 'agent',
+    ticket?: Ticket,
+  ): void;
   sockets: Map<FakeServerSocket, string>;
   cmdCounts: Map<string, number>;
 };
@@ -217,5 +223,53 @@ describe('live room admission', () => {
     older.drop();
     expect(instance.cmdCounts.get('alice-client')).toBe(1);
     expect(seated(instance)).toEqual([newer]);
+  });
+
+  it('lets a browser take its seat only once it sends a message', async () => {
+    vi.useFakeTimers();
+    const instance = room();
+    const live = new FakeServerSocket();
+    await instance.admit(live, 'alice-client', 'browser');
+    // Another connection of the same client whose upgrade never completes.
+    const abandoned = new FakeServerSocket();
+    instance.awaitFirstFrame(abandoned, 'alice-client', 'browser');
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(live.closed).toBeNull();
+    expect(seated(instance)).toEqual([live]);
+    expect(abandoned.closed).toEqual({
+      code: 4408,
+      reason: 'no first message',
+    });
+    vi.useRealTimers();
+  });
+
+  it('admits on the first message and then handles it', async () => {
+    const instance = room();
+    const bob = new FakeServerSocket();
+    await instance.admit(bob, 'bob-client', 'browser');
+    const alice = new FakeServerSocket();
+    instance.awaitFirstFrame(alice, 'alice-client', 'browser');
+    expect(alice.ofType('init')).toEqual([]);
+    alice.receive({ type: 'presence', name: 'Alice', color: '#fff' });
+    alice.receive({ type: 'command', command: create });
+    await vi.waitFor(() => expect(alice.ofType('init')).toHaveLength(1));
+    await vi.waitFor(() => expect(bob.ofType('apply')).toHaveLength(1));
+    expect(
+      (bob.ofType('presence').at(-1)?.peers as Array<{ name: string }>).map(
+        (p) => p.name,
+      ),
+    ).toContain('Alice');
+    expect(seated(instance)).toEqual([bob, alice]);
+  });
+
+  it('admits nothing for a socket that closes before its first message', async () => {
+    const instance = room();
+    const gone = new FakeServerSocket();
+    instance.awaitFirstFrame(gone, 'carol-client', 'browser');
+    gone.drop();
+    gone.receive({ type: 'presence', name: 'Carol' });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(seated(instance)).toEqual([]);
+    expect(gone.ofType('init')).toEqual([]);
   });
 });
