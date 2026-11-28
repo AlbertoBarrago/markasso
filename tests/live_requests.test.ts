@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MAX_REPLIES_PER_REQUEST } from '../src/io/agent_requests_protocol';
 import { SessionRoom } from '../src/worker';
-import { mockPolar, polarEnv } from './polar_fake';
+import { BENEFIT, mockPolar, ORG, polarEnv } from './polar_fake';
 import { roomState } from './storage_fake';
 
 const KEY = 'MKC_1C285B2D-6CE6-4BC7-B8BE-ADB6A7E304DA';
@@ -47,6 +47,7 @@ async function room() {
   mockPolar([KEY]);
   const state = roomState();
   const { env } = polarEnv();
+  lastEnv = env;
   const instance = new SessionRoom(
     state as unknown as DurableObjectState,
     env,
@@ -65,6 +66,8 @@ async function room() {
 const idOf = (peer: FakeServerSocket): string =>
   peer.ofType('init')[0]?.self as string;
 let agentId = '';
+/** The env of the latest room(), to observe the licence cache. */
+let lastEnv: Env | null = null;
 
 async function authorize(peer: FakeServerSocket, license: string) {
   peer.receive({ type: 'auth', license });
@@ -401,5 +404,126 @@ describe('live agent requests', () => {
     // the rest from even reaching the cache.
     expect(fetch.mock.calls.length).toBeLessThanOrEqual(5);
     expect(bob.ofType('request_access').every((m) => !m.allowed)).toBe(true);
+  });
+});
+
+describe('live licence checks', () => {
+  /** Licence answers cached so far (each check caches its answer). */
+  const cachedAnswers = (): number =>
+    lastEnv
+      ? (
+          lastEnv.SHARE_LINKS as unknown as {
+            put: { mock: { calls: unknown[][] } };
+          }
+        ).put.mock.calls.filter(([key]) => String(key).startsWith('license:'))
+          .length
+      : 0;
+
+  /** Holds Polar's answers until the test releases them, in any order. */
+  function deferPolar() {
+    const pending: Array<(granted: boolean) => void> = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(
+      (_input, init) =>
+        new Promise<Response>((resolve) => {
+          const { key } = JSON.parse(String(init?.body)) as { key: string };
+          pending.push((granted) =>
+            resolve(
+              granted
+                ? Response.json({
+                    status: 'granted',
+                    key,
+                    benefit_id: BENEFIT,
+                    organization_id: ORG,
+                    expires_at: null,
+                  })
+                : Response.json({ error: 'ResourceNotFound' }, { status: 404 }),
+            ),
+          );
+        }),
+    );
+    return pending;
+  }
+
+  it('makes a replacing socket prove its licence again', async () => {
+    const { instance, alice, agent } = await room();
+    expect(await authorize(alice, KEY)).toEqual({
+      type: 'request_access',
+      allowed: true,
+    });
+    // The same client reconnects, with no licence stored any more.
+    const reconnected = new FakeServerSocket();
+    await instance.admit(reconnected, 'alice-client', 'browser');
+    ask(reconnected);
+    expect(reconnected.ofType('request_status').at(-1)).toMatchObject({
+      status: 'rejected',
+      reason: 'unauthorized',
+    });
+    expect(agent.ofType('request')).toEqual([]);
+  });
+
+  it("never lets a replaced socket's late check grant its successor", async () => {
+    const { instance, agent } = await room();
+    const polar = deferPolar();
+    const tab = new FakeServerSocket();
+    await instance.admit(tab, 'carol-client', 'browser');
+    tab.receive({ type: 'auth', license: KEY });
+    await vi.waitFor(() => expect(polar).toHaveLength(1));
+    const reconnected = new FakeServerSocket();
+    await instance.admit(reconnected, 'carol-client', 'browser');
+    polar[0]?.(true);
+    // The answer is cached once read: the check has ended by then.
+    await vi.waitFor(() => expect(cachedAnswers()).toBeGreaterThan(0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(reconnected.ofType('request_access')).toEqual([]);
+    ask(reconnected);
+    expect(reconnected.ofType('request_status').at(-1)).toMatchObject({
+      reason: 'unauthorized',
+    });
+    expect(agent.ofType('request')).toEqual([]);
+  });
+
+  it('lets the latest check decide when answers arrive out of order', async () => {
+    const { alice } = await room();
+    const polar = deferPolar();
+    alice.receive({ type: 'auth', license: KEY });
+    await vi.waitFor(() => expect(polar).toHaveLength(1));
+    // Another key replaces it while the first check is still running.
+    alice.receive({ type: 'auth', license: OTHER });
+    await vi.waitFor(() => expect(polar).toHaveLength(2));
+    polar[1]?.(false);
+    await vi.waitFor(() =>
+      expect(alice.ofType('request_access')).toHaveLength(1),
+    );
+    polar[0]?.(true);
+    await vi.waitFor(() =>
+      expect(alice.ofType('request_access')).toHaveLength(2),
+    );
+    // The older grant only reports the current state.
+    expect(alice.ofType('request_access').map((m) => m.allowed)).toEqual([
+      false,
+      false,
+    ]);
+    ask(alice);
+    expect(alice.ofType('request_status').at(-1)).toMatchObject({
+      reason: 'unauthorized',
+    });
+  });
+
+  it('removes a licence even past the limit on checks', async () => {
+    const { alice } = await room();
+    await authorize(alice, KEY);
+    for (let i = 0; i < 8; i++) alice.receive({ type: 'auth', license: KEY });
+    await vi.waitFor(() =>
+      expect(alice.ofType('request_access').length).toBeGreaterThan(8),
+    );
+    alice.receive({ type: 'auth', license: '' });
+    expect(alice.ofType('request_access').at(-1)).toEqual({
+      type: 'request_access',
+      allowed: false,
+    });
+    ask(alice);
+    expect(alice.ofType('request_status').at(-1)).toMatchObject({
+      reason: 'unauthorized',
+    });
   });
 });
