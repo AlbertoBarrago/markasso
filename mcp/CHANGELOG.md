@@ -4,6 +4,13 @@ All notable changes to `@markasso/mcp` are documented here. The MCP server is ve
 
 ---
 
+## [0.10.2] - 2026-11-29
+
+### Added
+- **A dead live connection is noticed.** Rooms that answer pings (markasso.it from today) get one every 20 seconds; when a ping goes unanswered for 10 seconds, after sleep or a network change, the agent drops the connection and reconnects on its own instead of looking connected while its edits go nowhere. A close the room sends at that moment keeps its meaning, and rooms that do not answer pings are never taken for dead.
+
+---
+
 ## [0.10.1] - 2026-11-28
 
 ### Fixed
