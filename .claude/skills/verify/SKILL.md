@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Verify a change to Markasso before saying "ready for testing" or committing. Runs typecheck, Biome (check only) and vitest, the MCP build when mcp/ changed, then boots the web app on a private dev server and drives it in a real browser with Playwright MCP (boot smoke plus drawing on the canvas). Reports the evidence plus the Verified trailer value.
+description: Verify a change to Markasso before saying "ready for testing" or committing. Runs typecheck, Biome (check only) and vitest, the MCP build when mcp/ changed, then boots the web app on a private dev server and drives it in a real browser with Playwright MCP (boot smoke plus drawing on the canvas), and runs the live room from source (pnpm live:smoke) when the live path changed. Reports the evidence plus the Verified trailer value.
 ---
 
 # Verify Markasso
@@ -77,10 +77,21 @@ Flows for the changed area: `docs/MANUAL.md` is the feature map (tools, shortcut
 
        kill $(lsof -tiTCP:$PORT -sTCP:LISTEN)
 
-## 4. Report
+## 4. Live room from source
+
+`pnpm dev` serves no worker, so step 3 never reaches a live room. When the diff touches the live path (`src/worker.ts`, `src/worker/`, `src/io/realtime.ts`, `src/io/live_*`, `src/io/agent_requests*`, `mcp/src/live.ts`), run:
+
+    pnpm live:smoke
+
+`scripts/live-smoke.mjs` starts the room from source on a free port with a throwaway state directory, and removes both when it ends. It checks that peers are admitted on their first message and a silent socket is not, that the room answers pings (to the asking peer only), that an edit reaches the other peer, and that the edit survives a crash of the room and a restart over the same storage. Each check prints `PASS` or `FAIL`; the exit code is 0 only when all passed.
+
+Never test the worker with plain `wrangler dev` after `pnpm build`: it follows the redirect in `.wrangler/deploy/config.json` and serves the last built bundle (`dist/markasso`), not `src/worker.ts`. Run anything else on the room the way the script does (`--config wrangler.jsonc --assets public --persist-to <fresh dir>`), and to simulate a crash kill the whole process tree: `workerd` leaves the group of the process that started it.
+
+## 5. Report
 
 Reply with:
 
 - each command with its exit code, and the vitest totals;
 - the visual suite result when it ran, the results of steps 3.1 to 3.6 and the screenshot path;
-- the `Verified:` trailer value: `verify` when steps 1 and 3 passed (and 2 when it applied), `tests` when only step 1 ran, `manual` when the user checked a visible change, `none (<reason>)` otherwise.
+- the `pnpm live:smoke` checks when step 4 ran;
+- the `Verified:` trailer value: `verify` when steps 1 and 3 passed (and 2 and 4 when they applied), `tests` when only step 1 ran, `manual` when the user checked a visible change, `none (<reason>)` otherwise.
