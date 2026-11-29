@@ -712,3 +712,89 @@ describe('LiveLink reconnect', () => {
     expect(FakeSocket.last).toBe(attempt);
   });
 });
+
+describe('LiveLink heartbeat', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const pings = (socket: FakeSocket): number =>
+    socket.sent.filter((m) => (m as { type?: string }).type === 'ping').length;
+
+  async function joinWithHeartbeat(heartbeat: boolean) {
+    const pending = LiveLink.join(
+      new Diagram(),
+      'https://markasso.it/?live=room-123',
+      'Claude',
+    );
+    await new Promise((r) => setTimeout(r, 0));
+    const socket = FakeSocket.last!;
+    vi.useFakeTimers();
+    socket.receive({
+      type: 'init',
+      self: 'me',
+      commands: [],
+      peers: [],
+      ...(heartbeat ? { heartbeat: true } : {}),
+    });
+    return { link: (await pending).link, socket };
+  }
+
+  it('pings a room that answers, and stays while it does', async () => {
+    const { link, socket } = await joinWithHeartbeat(true);
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(pings(socket)).toBe(1);
+    socket.receive({ type: 'pong' });
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(pings(socket)).toBe(2);
+    socket.receive({ type: 'pong' });
+    expect(link.state).toBe('connected');
+    link.leave();
+  });
+
+  it('closes and reconnects when the room stops answering', async () => {
+    const { link, socket } = await joinWithHeartbeat(true);
+    await vi.advanceTimersByTimeAsync(30_000);
+    // The socket reported its close: handled like any drop.
+    expect(socket.readyState).toBe(3);
+    expect(link.state).toBe('reconnecting');
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(FakeSocket.last).not.toBe(socket);
+    link.leave();
+  });
+
+  it('drops a dead socket that never reports its close', async () => {
+    const { link, socket } = await joinWithHeartbeat(true);
+    // A dead connection: closing it reports nothing.
+    socket.close = () => {};
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(link.state).toBe('connected');
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(link.state).toBe('reconnecting');
+    expect(link.lastClose).toEqual({ code: null, reason: 'heartbeat timeout' });
+    // Its close, if it ever comes, no longer counts.
+    socket.emit('close', { code: 1006 });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(FakeSocket.last).not.toBe(socket);
+    link.leave();
+  });
+
+  it('keeps a final close that arrives while it gives up on the socket', async () => {
+    const { link, socket } = await joinWithHeartbeat(true);
+    socket.close = () => {
+      // The room's own close was on its way: it arrives with its code.
+      socket.readyState = 3;
+      socket.emit('close', { code: 1000, reason: 'replaced' });
+    };
+    await vi.advanceTimersByTimeAsync(30_000 + 5000);
+    expect(link.state).toBe('lost');
+    expect(link.lastClose).toEqual({ code: 1000, reason: 'replaced' });
+  });
+
+  it('never pings a room that does not say it answers', async () => {
+    const { link, socket } = await joinWithHeartbeat(false);
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(pings(socket)).toBe(0);
+    expect(link.state).toBe('connected');
+    link.leave();
+  });
+});
