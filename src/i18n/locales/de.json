@@ -60,7 +60,6 @@
   "leaveLiveSession": "Live-Sitzung verlassen",
   "copyLiveLink": "Link kopieren",
   "liveLeft": "Du hast die Live-Sitzung verlassen. Das Board bleibt hier als Kopie.",
-  "liveReplaced": "Diese Live-Sitzung ist in einem anderen Tab dieses Browsers geöffnet. Das Board bleibt hier als Kopie.",
   "liveFull": "Diese Live-Sitzung ist voll. Das Board bleibt hier als Kopie.",
   "liveRejectedTooLarge": "Das Bild ist zu groß für die Live-Sitzung: Die anderen haben es nicht erhalten.",
   "liveRejectedRate": "Zu viele Änderungen auf einmal: Einige haben die anderen nicht erreicht.",

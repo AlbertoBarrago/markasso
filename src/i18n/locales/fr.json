@@ -60,7 +60,6 @@
   "leaveLiveSession": "Quitter la session en direct",
   "copyLiveLink": "Copier le lien",
   "liveLeft": "Vous avez quitté la session en direct. Le tableau reste ici comme copie.",
-  "liveReplaced": "Cette session en direct est ouverte dans un autre onglet de ce navigateur. Le tableau reste ici comme copie.",
   "liveFull": "Cette session en direct est complète. Le tableau reste ici comme copie.",
   "liveRejectedTooLarge": "L'image est trop grande pour la session en direct : les autres ne l'ont pas reçue.",
   "liveRejectedRate": "Trop de modifications à la fois : certaines ne sont pas arrivées aux autres.",

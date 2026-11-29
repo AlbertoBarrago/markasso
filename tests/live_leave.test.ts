@@ -147,7 +147,6 @@ describe('leaveLiveSession', () => {
   });
 
   it.each([
-    ['another tab of the same browser joins', 1000, 'replaced', 'replaced'],
     ['the room is full', 1013, 'Room full', 'full'],
   ])('ends the session without reconnecting when %s', (_, code, reason, expected) => {
     const history = new History(createScene());
@@ -191,6 +190,71 @@ describe('leaveLiveSession', () => {
     expect(leaveLiveSession()).toBe(true);
     vi.advanceTimersByTime(60_000);
     expect(FakeSocket.all).toHaveLength(1);
+  });
+});
+
+describe('live tab identity', () => {
+  let tabStore: Map<string, string>;
+  /** realtime.ts loaded afresh: the tab identity is kept per page load. */
+  let live: typeof import('../src/io/realtime');
+  beforeEach(async () => {
+    tabStore = new Map<string, string>();
+    vi.stubGlobal('sessionStorage', {
+      getItem: (k: string) => tabStore.get(k) ?? null,
+      setItem: (k: string, v: string) => tabStore.set(k, v),
+    });
+    vi.resetModules();
+    live = await import('../src/io/realtime');
+  });
+  afterEach(() => {
+    live.leaveLiveSession();
+  });
+  const clientIdOf = (socket: FakeSocket): string | null =>
+    new URL(socket.url).searchParams.get('clientId');
+
+  it('keeps one identity per tab, in sessionStorage, across reconnects', () => {
+    live.joinLiveSession(new History(createScene()), { roomId: 'room-123' });
+    FakeSocket.all[0]!.open();
+    FakeSocket.all[0]!.close(1006);
+    vi.advanceTimersByTime(1000);
+    const [first, second] = FakeSocket.all;
+    expect(clientIdOf(second!)).toBe(clientIdOf(first!));
+    expect([...tabStore.values()]).toContain(clientIdOf(first!));
+    // Nothing shared with the other tabs of the browser.
+    expect([...store.values()]).not.toContain(clientIdOf(first!));
+  });
+
+  it('takes a new identity and reconnects when a duplicated tab took its own', () => {
+    const ended: string[] = [];
+    live.joinLiveSession(new History(createScene()), {
+      roomId: 'room-123',
+      onEnded: (why) => ended.push(why),
+    });
+    FakeSocket.all[0]!.open();
+    FakeSocket.all[0]!.close(1000, 'replaced');
+    vi.advanceTimersByTime(1000);
+    expect(ended).toEqual([]);
+    expect(FakeSocket.all).toHaveLength(2);
+    const [first, second] = FakeSocket.all;
+    expect(clientIdOf(second!)).not.toBe(clientIdOf(first!));
+    expect([...tabStore.values()]).toContain(clientIdOf(second!));
+  });
+
+  it('keeps its identity across reconnects even without sessionStorage', () => {
+    vi.stubGlobal('sessionStorage', {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    });
+    live.joinLiveSession(new History(createScene()), { roomId: 'room-123' });
+    FakeSocket.all[0]!.open();
+    FakeSocket.all[0]!.close(1006);
+    vi.advanceTimersByTime(1000);
+    const [first, second] = FakeSocket.all;
+    expect(clientIdOf(second!)).toBe(clientIdOf(first!));
   });
 });
 

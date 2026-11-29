@@ -25,7 +25,12 @@ import {
   syncRemotePeers,
   upsertRemoteCursor,
 } from './presence';
-import { readStorage, writeStorage } from './safe_storage';
+import {
+  readSessionStorage,
+  readStorage,
+  writeSessionStorage,
+  writeStorage,
+} from './safe_storage';
 
 export interface PeerInfo {
   id: string;
@@ -64,11 +69,10 @@ const REJECT_REASONS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Why a room closed the session for good: the same browser joined it from
- * another tab (a room holds one connection per client), or it has no place
- * left. Reconnecting would only repeat the refusal, or evict the other tab.
+ * Why a room closed the session for good: it has no place left, and
+ * reconnecting would only repeat the refusal.
  */
-export type LiveEndReason = 'replaced' | 'full';
+export type LiveEndReason = 'full';
 
 interface InitMsg {
   type: 'init';
@@ -114,19 +118,35 @@ const CLIENT_ID_KEY = 'markasso-live-client-id';
 const CLIENT_ID_RE = /^[a-zA-Z0-9_-]{8,64}$/;
 
 /**
- * A stable, per-user identity persisted in localStorage. It is sent to the
- * server on every connect so a peer keeps their name/color across reconnects
- * and the server can enforce that a peer only ever modifies its own
- * properties. It is effectively a secret: only someone who knows it can
- * impersonate that peer.
+ * This tab's identity in live rooms, kept in sessionStorage: it survives a
+ * reload and every reconnect, so the room keeps the tab's seat, name and
+ * agent replies, while two tabs of the same browser are two peers (the room
+ * holds one connection per identity, and used to close one of them). It is
+ * effectively a secret: only someone who knows it can impersonate the tab.
  */
 export function getClientId(): string {
-  const stored = readStorage(CLIENT_ID_KEY);
-  if (stored && CLIENT_ID_RE.test(stored)) return stored;
-  // Without storage the id is new on every call.
-  const id = crypto.randomUUID();
-  writeStorage(CLIENT_ID_KEY, id);
-  return id;
+  if (tabClientId) return tabClientId;
+  const stored = readSessionStorage(CLIENT_ID_KEY);
+  if (stored && CLIENT_ID_RE.test(stored)) tabClientId = stored;
+  else renewClientId();
+  return tabClientId as string;
+}
+
+/**
+ * This page's identity once known. Kept in memory as well, so it holds for
+ * the life of the page even when sessionStorage cannot be read or written:
+ * no new peer on every reconnect, and a renewal always takes effect.
+ */
+let tabClientId: string | null = null;
+
+/**
+ * Gives this tab a new identity. A duplicated tab starts with a copy of the
+ * sessionStorage of its original, identity included: when the room says
+ * another connection took this identity, this tab takes a new one.
+ */
+function renewClientId(): void {
+  tabClientId = crypto.randomUUID();
+  writeSessionStorage(CLIENT_ID_KEY, tabClientId);
 }
 
 /** The Markasso Cloud licence stored by the cloud boards flow, if any. */
@@ -501,16 +521,16 @@ export function joinLiveSession(
       outbox.clear();
       revokeAgentRequestAccess();
       clearCursors();
-      const ended: LiveEndReason | null =
-        event.code === CLOSE_REPLACED && event.reason === 'replaced'
-          ? 'replaced'
-          : event.code === CLOSE_ROOM_FULL
-            ? 'full'
-            : null;
-      if (ended) {
+      if (event.code === CLOSE_ROOM_FULL) {
         leave();
-        opts.onEnded?.(ended);
+        opts.onEnded?.('full');
         return;
+      }
+      if (event.code === CLOSE_REPLACED && event.reason === 'replaced') {
+        // Another tab holds this identity (a duplicate of this one): this
+        // tab becomes a peer of its own instead of ending the session.
+        renewClientId();
+        reconnectAttempt = 0;
       }
       opts.onStatus?.(false);
       scheduleReconnect();
