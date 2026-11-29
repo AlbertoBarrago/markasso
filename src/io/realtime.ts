@@ -18,6 +18,7 @@ import type {
 import { randomAnimalName } from './animal_names';
 import { LICENSE_KEY } from './cloud';
 import { isValidSessionCommand } from './command_validation';
+import { Heartbeat } from './live_heartbeat';
 import { createCommands, LiveOutbox } from './live_outbox';
 import {
   clearCursors,
@@ -79,6 +80,8 @@ interface InitMsg {
   self: string;
   commands: Command[];
   peers: PeerInfo[];
+  /** The room answers pings (see live_heartbeat.ts). */
+  heartbeat?: boolean;
 }
 interface ApplyMsg {
   type: 'apply';
@@ -99,6 +102,7 @@ interface PresenceMsg {
 }
 type ServerMsg =
   | InitMsg
+  | { type: 'pong' }
   | ApplyMsg
   | PresenceMsg
   | CursorMsg
@@ -289,6 +293,8 @@ const RECONNECT_MAX_MS = 10000;
 /** Close codes the room uses (src/worker.ts) when it ends a session. */
 const CLOSE_REPLACED = 1000;
 const CLOSE_ROOM_FULL = 1013;
+/** Close code this tab reports when the room stopped answering pings. */
+const CLOSE_HEARTBEAT_TIMEOUT = 4000;
 
 export function joinLiveSession(
   history: History,
@@ -356,6 +362,7 @@ export function joinLiveSession(
     // Edits already applied here still reach the peers, socket permitting.
     outbox.drain();
     left = true;
+    heartbeat?.stop();
     ready = false;
     document.removeEventListener('markasso-cloud-change', onLicenseChange);
     detachAgentRequests();
@@ -425,6 +432,9 @@ export function joinLiveSession(
     }, delay);
   }
 
+  /** Watches the socket in the room, when the room answers pings. */
+  let heartbeat: Heartbeat | null = null;
+
   function connect(): void {
     if (left) return;
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -480,6 +490,9 @@ export function joinLiveSession(
         seeded = true;
 
         applyPeers(msg.peers);
+        if (msg.heartbeat === true) watch(socket);
+      } else if (msg.type === 'pong') {
+        if (ws === socket) heartbeat?.pong();
       } else if (msg.type === 'apply') {
         // Bare UNDO/REDO from an outdated client: see isSessionCommand.
         if (
@@ -515,26 +528,7 @@ export function joinLiveSession(
       }
     };
 
-    socket.onclose = (event) => {
-      ready = false;
-      // Not sent: the room's log replaces this board when it reconnects.
-      outbox.clear();
-      revokeAgentRequestAccess();
-      clearCursors();
-      if (event.code === CLOSE_ROOM_FULL) {
-        leave();
-        opts.onEnded?.('full');
-        return;
-      }
-      if (event.code === CLOSE_REPLACED && event.reason === 'replaced') {
-        // Another tab holds this identity (a duplicate of this one): this
-        // tab becomes a peer of its own instead of ending the session.
-        renewClientId();
-        reconnectAttempt = 0;
-      }
-      opts.onStatus?.(false);
-      scheduleReconnect();
-    };
+    socket.onclose = (event) => closed(event);
     socket.onerror = () => {
       try {
         socket.close();
@@ -542,6 +536,58 @@ export function joinLiveSession(
         /* noop */
       }
     };
+  }
+
+  /**
+   * Pings `socket` while it is in the room. No answer in time means it died
+   * without a close event (a laptop that slept, a network change): it is
+   * handled as closed right away, without waiting for a close that may take
+   * long to come, and its own late events are detached.
+   */
+  function watch(socket: WebSocket): void {
+    heartbeat?.stop();
+    heartbeat = new Heartbeat({
+      ping: () => {
+        if (ws === socket) send({ type: 'ping' });
+      },
+      onTimeout: () => {
+        if (ws !== socket || left) return;
+        socket.onclose = null;
+        socket.onerror = null;
+        socket.onmessage = null;
+        try {
+          socket.close();
+        } catch {
+          /* already closing */
+        }
+        closed({ code: CLOSE_HEARTBEAT_TIMEOUT, reason: 'heartbeat timeout' });
+      },
+    });
+    heartbeat.start();
+  }
+
+  /** The socket closed (or was given up on): end the session or retry. */
+  function closed(event: { code: number; reason: string }): void {
+    heartbeat?.stop();
+    heartbeat = null;
+    ready = false;
+    // Not sent: the room's log replaces this board when it reconnects.
+    outbox.clear();
+    revokeAgentRequestAccess();
+    clearCursors();
+    if (event.code === CLOSE_ROOM_FULL) {
+      leave();
+      opts.onEnded?.('full');
+      return;
+    }
+    if (event.code === CLOSE_REPLACED && event.reason === 'replaced') {
+      // Another tab holds this identity (a duplicate of this one): this
+      // tab becomes a peer of its own instead of ending the session.
+      renewClientId();
+      reconnectAttempt = 0;
+    }
+    opts.onStatus?.(false);
+    scheduleReconnect();
   }
 
   connect();

@@ -7,6 +7,7 @@ import {
   sanitizeReplyElements,
 } from '../../src/io/agent_requests_protocol';
 import { isValidSessionCommand } from '../../src/io/command_validation';
+import { Heartbeat } from '../../src/io/live_heartbeat';
 import { createCommands, LiveOutbox } from '../../src/io/live_outbox';
 import type { Diagram } from './diagram';
 import { markassoBaseUrl } from './storage';
@@ -26,7 +27,15 @@ export interface PeerInfo {
 }
 
 type ServerMsg =
-  | { type: 'init'; self: string; commands: Command[]; peers: PeerInfo[] }
+  | {
+      type: 'init';
+      self: string;
+      commands: Command[];
+      peers: PeerInfo[];
+      /** The room answers pings (see live_heartbeat.ts). */
+      heartbeat?: boolean;
+    }
+  | { type: 'pong' }
   | { type: 'apply'; command: Command; from: string }
   | { type: 'presence'; peers: PeerInfo[] }
   | { type: 'cursor' }
@@ -221,6 +230,8 @@ export class LiveLink {
   private dropClose: LiveClose | null = null;
   /** One-shot notes for the model's next tool answer (see takeNotices). */
   private notices: string[] = [];
+  /** Watches the socket in the room, when the room answers pings. */
+  private heartbeat: Heartbeat | null = null;
   private inbox: LiveRequest[] = [];
   /**
    * Delivered request ids the agent may answer, each with the elements the
@@ -655,6 +666,9 @@ export class LiveLink {
           settled = true;
           clearTimeout(timer);
           resolve(onInit(msg));
+          if (msg.heartbeat === true) this.watch(socket, attempt);
+        } else if (msg.type === 'pong') {
+          this.heartbeat?.pong();
         } else if (msg.type === 'apply') {
           // Before `init` the room's log already holds it.
           if (!admitted) return;
@@ -779,8 +793,40 @@ export class LiveLink {
     return { seeded, discarded };
   }
 
+  /**
+   * Pings the socket of this attempt while it is in the room. No answer in
+   * time means the connection died without a close event: it is dropped
+   * right away, as a close would (its own late events no longer count),
+   * instead of waiting for a close that may take long to come.
+   */
+  private watch(socket: WebSocket, attempt: number): void {
+    this.heartbeat?.stop();
+    this.heartbeat = new Heartbeat({
+      ping: () => {
+        if (attempt === this.attemptId) this.send({ type: 'ping' });
+      },
+      onTimeout: () => {
+        if (attempt !== this.attemptId || this._state !== 'connected') return;
+        this.attemptId++;
+        try {
+          socket.close();
+        } catch {
+          /* already closing */
+        }
+        this.dropped({ code: null, reason: 'heartbeat timeout' });
+      },
+    });
+    this.heartbeat.start();
+  }
+
+  private stopWatching(): void {
+    this.heartbeat?.stop();
+    this.heartbeat = null;
+  }
+
   /** The socket of a joined session closed: retry unless it is final. */
   private dropped(close: LiveClose): void {
+    this.stopWatching();
     this._lastClose = close;
     this.dropClose = close;
     // Not sent: the room's log replaces the diagram when the link is back.
@@ -844,6 +890,7 @@ export class LiveLink {
 
   /** Gives up on the room: waiting calls return, nothing is sent anymore. */
   private lose(): void {
+    this.stopWatching();
     this._state = 'lost';
     this.cancelReconnect();
     this.untrack();
@@ -866,6 +913,7 @@ export class LiveLink {
     // Edits already applied here still reach the peers before the close.
     if (this.open) this.outbox.drain();
     this._state = 'left';
+    this.stopWatching();
     // Late events of any socket of this link are ignored from now on.
     this.attemptId++;
     this.cancelReconnect();

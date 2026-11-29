@@ -593,6 +593,9 @@ export class SessionRoom {
         self,
         commands: this.log.commands,
         peers: this.peerList(),
+        // Answers pings (see src/io/live_heartbeat.ts): clients only ping
+        // rooms that say so, so an older room never looks dead to them.
+        heartbeat: true,
       }),
     );
     this.broadcast({ type: 'presence', peers: this.peerList() });
@@ -643,6 +646,17 @@ export class SessionRoom {
         { type: 'apply', command, from: this.publicIds.get(clientId) },
         /* except */ clientId,
       );
+      return;
+    }
+
+    if (m.type === 'ping') {
+      // To the asking socket only, the one that holds the seat (see
+      // receiveFrom). Not activity: an idle room must still be reclaimed.
+      try {
+        this.socketOf(clientId)?.send(JSON.stringify({ type: 'pong' }));
+      } catch {
+        // socket may be closing
+      }
       return;
     }
 

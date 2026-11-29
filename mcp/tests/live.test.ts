@@ -712,3 +712,61 @@ describe('LiveLink reconnect', () => {
     expect(FakeSocket.last).toBe(attempt);
   });
 });
+
+describe('LiveLink heartbeat', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const pings = (socket: FakeSocket): number =>
+    socket.sent.filter((m) => (m as { type?: string }).type === 'ping').length;
+
+  async function joinWithHeartbeat(heartbeat: boolean) {
+    const pending = LiveLink.join(
+      new Diagram(),
+      'https://markasso.it/?live=room-123',
+      'Claude',
+    );
+    await new Promise((r) => setTimeout(r, 0));
+    const socket = FakeSocket.last!;
+    vi.useFakeTimers();
+    socket.receive({
+      type: 'init',
+      self: 'me',
+      commands: [],
+      peers: [],
+      ...(heartbeat ? { heartbeat: true } : {}),
+    });
+    return { link: (await pending).link, socket };
+  }
+
+  it('pings a room that answers, and stays while it does', async () => {
+    const { link, socket } = await joinWithHeartbeat(true);
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(pings(socket)).toBe(1);
+    socket.receive({ type: 'pong' });
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(pings(socket)).toBe(2);
+    socket.receive({ type: 'pong' });
+    expect(link.state).toBe('connected');
+    link.leave();
+  });
+
+  it('drops and reconnects when the room stops answering', async () => {
+    const { link, socket } = await joinWithHeartbeat(true);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(link.state).toBe('reconnecting');
+    expect(link.lastClose).toEqual({ code: null, reason: 'heartbeat timeout' });
+    expect(socket.readyState).toBe(3);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(FakeSocket.last).not.toBe(socket);
+    link.leave();
+  });
+
+  it('never pings a room that does not say it answers', async () => {
+    const { link, socket } = await joinWithHeartbeat(false);
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(pings(socket)).toBe(0);
+    expect(link.state).toBe('connected');
+    link.leave();
+  });
+});

@@ -241,3 +241,13 @@ describe('live room durability', () => {
     ]);
   });
 });
+
+describe('live room heartbeat', () => {
+  it('says it answers pings, and answers only the peer that asked', async () => {
+    const { alice, bob } = await room();
+    expect(alice.ofType('init')[0]?.heartbeat).toBe(true);
+    alice.receive({ type: 'ping' });
+    expect(alice.ofType('pong')).toEqual([{ type: 'pong' }]);
+    expect(bob.ofType('pong')).toEqual([]);
+  });
+});

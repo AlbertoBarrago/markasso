@@ -258,6 +258,44 @@ describe('live tab identity', () => {
   });
 });
 
+describe('live heartbeat', () => {
+  afterEach(() => {
+    leaveLiveSession();
+  });
+  const pings = (socket: FakeSocket): number =>
+    socket.sent.filter((m) => (m as { type?: string }).type === 'ping').length;
+
+  it('reconnects when the room stops answering pings', () => {
+    const status: boolean[] = [];
+    joinLiveSession(new History(createScene()), {
+      roomId: 'room-123',
+      onStatus: (connected) => status.push(connected),
+    });
+    const socket = FakeSocket.all[0]!;
+    socket.readyState = FakeSocket.OPEN;
+    socket.onopen?.();
+    socket.onmessage?.({
+      data: JSON.stringify({
+        type: 'init',
+        self: 'me',
+        commands: [],
+        peers: [],
+        heartbeat: true,
+      }),
+    });
+    vi.advanceTimersByTime(20_000);
+    expect(pings(socket)).toBe(1);
+    socket.onmessage?.({ data: JSON.stringify({ type: 'pong' }) });
+    vi.advanceTimersByTime(20_000 + 10_000);
+    expect(pings(socket)).toBe(2);
+    // No pong this time: the tab gives up on the socket and reconnects.
+    expect(socket.closed).not.toBeNull();
+    expect(status).toEqual([true, false]);
+    vi.advanceTimersByTime(1000);
+    expect(FakeSocket.all).toHaveLength(2);
+  });
+});
+
 describe('live agent request access', () => {
   afterEach(() => {
     leaveLiveSession();
