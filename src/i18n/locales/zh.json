@@ -60,7 +60,6 @@
   "leaveLiveSession": "退出实时会话",
   "copyLiveLink": "复制链接",
   "liveLeft": "你已退出实时会话。白板会作为副本保留在这里。",
-  "liveReplaced": "此实时会话已在此浏览器的另一个标签页中打开。画板会作为副本保留在这里。",
   "liveFull": "此实时会话已满。画板会作为副本保留在这里。",
   "liveRejectedTooLarge": "图片太大，无法在实时会话中共享：其他人没有收到。",
   "liveRejectedRate": "同时修改太多：部分修改没有传给其他人。",

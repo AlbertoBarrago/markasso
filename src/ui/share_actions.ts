@@ -85,7 +85,8 @@ export function showLiveStatusToast(connected: boolean): void {
 /** Tells why the room ended the live session (see LiveEndReason). */
 export function showLiveEndedToast(reason: LiveEndReason): void {
   document.getElementById('live-status-toast')?.remove();
-  showNoticeToast(t(reason === 'full' ? 'liveFull' : 'liveReplaced'), true);
+  const keys: Record<LiveEndReason, string> = { full: 'liveFull' };
+  showNoticeToast(t(keys[reason]), true);
 }
 
 const REJECT_KEYS: Record<LiveRejectReason, string> = {

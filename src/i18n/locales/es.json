@@ -60,7 +60,6 @@
   "leaveLiveSession": "Salir de la sesión en directo",
   "copyLiveLink": "Copiar enlace",
   "liveLeft": "Has salido de la sesión en directo. La pizarra se queda aquí como copia.",
-  "liveReplaced": "Esta sesión en vivo está abierta en otra pestaña de este navegador. La pizarra se queda aquí como copia.",
   "liveFull": "Esta sesión en vivo está completa. La pizarra se queda aquí como copia.",
   "liveRejectedTooLarge": "La imagen es demasiado grande para la sesión en vivo: los demás no la recibieron.",
   "liveRejectedRate": "Demasiados cambios a la vez: algunos no llegaron a los demás.",
