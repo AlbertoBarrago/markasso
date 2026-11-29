@@ -75,6 +75,8 @@ const CLOSE_LICENCE_REQUIRED = 4402;
 const CLOSE_ROOM_FULL = 1013;
 /** Close code (with reason "replaced") for a socket a newer one replaced. */
 const CLOSE_REPLACED = 1000;
+/** How long a socket given up on may take to report its close. */
+const CLOSE_WAIT_MS = 2000;
 const RECONNECT_BASE_MS = 1000;
 const RECONNECT_MAX_MS = 10_000;
 /**
@@ -807,13 +809,21 @@ export class LiveLink {
       },
       onTimeout: () => {
         if (attempt !== this.attemptId || this._state !== 'connected') return;
-        this.attemptId++;
+        // Closed first: a close the room sent meanwhile (a final one, say)
+        // still arrives with its code through the close listener. A dead
+        // socket may never report its close, so after a moment it is
+        // dropped anyway, and its own late events no longer count.
         try {
           socket.close();
         } catch {
           /* already closing */
         }
-        this.dropped({ code: null, reason: 'heartbeat timeout' });
+        const fallback = setTimeout(() => {
+          if (attempt !== this.attemptId || this._state !== 'connected') return;
+          this.attemptId++;
+          this.dropped({ code: null, reason: 'heartbeat timeout' });
+        }, CLOSE_WAIT_MS);
+        fallback.unref?.();
       },
     });
     this.heartbeat.start();

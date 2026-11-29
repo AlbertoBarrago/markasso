@@ -44,17 +44,19 @@ describe('Heartbeat', () => {
     expect(pings).toBe(1);
   });
 
-  it('asks again after a wake from sleep before giving up', () => {
+  it('asks again after each wake from sleep, and gives up only on time', () => {
     beat.start();
     vi.advanceTimersByTime(20_000);
     expect(pings).toBe(1);
-    // The machine slept: the clock jumps, the timeout check runs late.
-    vi.setSystemTime(Date.now() + 60_000);
+    // The machine slept twice: each time the timeout check runs late.
+    for (const ping of [2, 3]) {
+      vi.setSystemTime(Date.now() + 60_000);
+      vi.advanceTimersByTime(10_000);
+      expect(timeouts).toBe(0);
+      expect(pings).toBe(ping);
+    }
+    // Awake now: a check on time with no pong gives up.
     vi.advanceTimersByTime(10_000);
-    expect(timeouts).toBe(0);
-    expect(pings).toBe(2);
-    beat.pong();
-    vi.advanceTimersByTime(20_000 + 10_000);
     expect(timeouts).toBe(1);
   });
 

@@ -13,8 +13,9 @@ export const HEARTBEAT_INTERVAL_MS = 20_000;
 export const HEARTBEAT_TIMEOUT_MS = 10_000;
 /**
  * How late the timeout check may run before it counts as a wake from sleep
- * (timers do not run while a machine or a background tab sleeps): the old
- * ping then proves nothing, and a fresh one gets a full timeout.
+ * (timers do not run while a machine or a background tab sleeps, and run
+ * late in a throttled one): the old ping then proves nothing, and a fresh
+ * one gets a full timeout. Only a check that runs on time can give up.
  */
 const SLEEP_SLACK_MS = 5_000;
 
@@ -39,8 +40,6 @@ export class Heartbeat {
   private nextPing: Timer | null = null;
   private deadline: Timer | null = null;
   private pingSentAt = 0;
-  /** A fresh ping already followed a wake from sleep. */
-  private retried = false;
   private stopped = true;
 
   constructor(private readonly options: HeartbeatOptions) {
@@ -60,7 +59,6 @@ export class Heartbeat {
   pong(): void {
     if (this.stopped) return;
     this.clear('deadline');
-    this.retried = false;
     this.armPing();
   }
 
@@ -88,9 +86,8 @@ export class Heartbeat {
     if (this.stopped) return;
     this.deadline = null;
     const late = this.now() - this.pingSentAt - this.timeoutMs;
-    if (late > SLEEP_SLACK_MS && !this.retried) {
+    if (late > SLEEP_SLACK_MS) {
       // Woke from sleep: the ping may never have had a chance. Ask again.
-      this.retried = true;
       this.ping();
       return;
     }

@@ -296,6 +296,40 @@ describe('live heartbeat', () => {
   });
 });
 
+describe('live heartbeat on a dead socket', () => {
+  afterEach(() => {
+    leaveLiveSession();
+  });
+
+  it('treats a dead socket as closed even when it never reports it', () => {
+    const status: boolean[] = [];
+    joinLiveSession(new History(createScene()), {
+      roomId: 'room-123',
+      onStatus: (connected) => status.push(connected),
+    });
+    const socket = FakeSocket.all[0]!;
+    socket.readyState = FakeSocket.OPEN;
+    socket.onopen?.();
+    socket.onmessage?.({
+      data: JSON.stringify({
+        type: 'init',
+        self: 'me',
+        commands: [],
+        peers: [],
+        heartbeat: true,
+      }),
+    });
+    // A dead connection: closing it reports nothing.
+    socket.close = () => {};
+    vi.advanceTimersByTime(30_000);
+    expect(status).toEqual([true]);
+    vi.advanceTimersByTime(2000);
+    expect(status).toEqual([true, false]);
+    vi.advanceTimersByTime(1000);
+    expect(FakeSocket.all).toHaveLength(2);
+  });
+});
+
 describe('live agent request access', () => {
   afterEach(() => {
     leaveLiveSession();

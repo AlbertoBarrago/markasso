@@ -295,6 +295,8 @@ const CLOSE_REPLACED = 1000;
 const CLOSE_ROOM_FULL = 1013;
 /** Close code this tab reports when the room stopped answering pings. */
 const CLOSE_HEARTBEAT_TIMEOUT = 4000;
+/** How long a socket given up on may take to report its close. */
+const CLOSE_WAIT_MS = 2000;
 
 export function joinLiveSession(
   history: History,
@@ -434,6 +436,8 @@ export function joinLiveSession(
 
   /** Watches the socket in the room, when the room answers pings. */
   let heartbeat: Heartbeat | null = null;
+  /** Sockets whose close was handled, so it is never handled twice. */
+  const closedSockets = new WeakSet<WebSocket>();
 
   function connect(): void {
     if (left) return;
@@ -528,7 +532,10 @@ export function joinLiveSession(
       }
     };
 
-    socket.onclose = (event) => closed(event);
+    socket.onclose = (event) => {
+      closedSockets.add(socket);
+      closed(event);
+    };
     socket.onerror = () => {
       try {
         socket.close();
@@ -545,6 +552,8 @@ export function joinLiveSession(
    * long to come, and its own late events are detached.
    */
   function watch(socket: WebSocket): void {
+    // A callback of the init (onStatus, onPeers) may have left already.
+    if (left || ws !== socket) return;
     heartbeat?.stop();
     heartbeat = new Heartbeat({
       ping: () => {
@@ -552,15 +561,25 @@ export function joinLiveSession(
       },
       onTimeout: () => {
         if (ws !== socket || left) return;
-        socket.onclose = null;
-        socket.onerror = null;
-        socket.onmessage = null;
+        // Closed first: a close the room sent meanwhile (replaced, say)
+        // still arrives with its code. A dead socket may never report its
+        // close, so after a moment it is handled as closed anyway.
         try {
-          socket.close();
+          socket.close(CLOSE_HEARTBEAT_TIMEOUT, 'heartbeat timeout');
         } catch {
           /* already closing */
         }
-        closed({ code: CLOSE_HEARTBEAT_TIMEOUT, reason: 'heartbeat timeout' });
+        setTimeout(() => {
+          if (ws !== socket || left || closedSockets.has(socket)) return;
+          closedSockets.add(socket);
+          socket.onclose = null;
+          socket.onerror = null;
+          socket.onmessage = null;
+          closed({
+            code: CLOSE_HEARTBEAT_TIMEOUT,
+            reason: 'heartbeat timeout',
+          });
+        }, CLOSE_WAIT_MS);
       },
     });
     heartbeat.start();
