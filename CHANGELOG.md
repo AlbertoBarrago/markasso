@@ -4,6 +4,17 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [1.31.1] - 2026-11-29
+
+### Fixed
+- **Live edits survive a restart of the room ([#221](https://github.com/AlbertoBarrago/markasso/pull/221)).** Every edit is saved before the others see it, so a restart of the room can no longer drop an edit someone already saw. A board accepted earlier always loads whole.
+- **Two tabs in one live session ([#224](https://github.com/AlbertoBarrago/markasso/pull/224)).** Each tab of a browser is a participant of its own, so opening the session in a second tab no longer closes it in the first.
+- **A dead connection is noticed ([#225](https://github.com/AlbertoBarrago/markasso/pull/225)).** After sleep or a network change, a live session that stopped answering reconnects within half a minute instead of looking connected while edits go nowhere. "Connected" now shows once the room has really let the tab in.
+- **Joining a live session is more robust ([#220](https://github.com/AlbertoBarrago/markasso/pull/220), [#223](https://github.com/AlbertoBarrago/markasso/pull/223)).** A connection attempt that was given up on can no longer close the live one, and a dropped attempt no longer leaves a ghost participant behind.
+- **Agent chat access follows the licence ([#222](https://github.com/AlbertoBarrago/markasso/pull/222)).** Removing the licence always turns the chat off, and a tab that reconnects proves its licence again instead of keeping or losing access from an older check.
+
+---
+
 ## [1.31.0] - 2026-11-28
 
 ### Added
