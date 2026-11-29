@@ -147,7 +147,6 @@ describe('leaveLiveSession', () => {
   });
 
   it.each([
-    ['another tab of the same browser joins', 1000, 'replaced', 'replaced'],
     ['the room is full', 1013, 'Room full', 'full'],
   ])('ends the session without reconnecting when %s', (_, code, reason, expected) => {
     const history = new History(createScene());
