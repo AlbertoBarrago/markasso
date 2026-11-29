@@ -125,21 +125,28 @@ const CLIENT_ID_RE = /^[a-zA-Z0-9_-]{8,64}$/;
  * effectively a secret: only someone who knows it can impersonate the tab.
  */
 export function getClientId(): string {
+  if (tabClientId) return tabClientId;
   const stored = readSessionStorage(CLIENT_ID_KEY);
-  if (stored && CLIENT_ID_RE.test(stored)) return stored;
-  return renewClientId();
+  if (stored && CLIENT_ID_RE.test(stored)) tabClientId = stored;
+  else renewClientId();
+  return tabClientId as string;
 }
+
+/**
+ * This page's identity once known. Kept in memory as well, so it holds for
+ * the life of the page even when sessionStorage cannot be read or written:
+ * no new peer on every reconnect, and a renewal always takes effect.
+ */
+let tabClientId: string | null = null;
 
 /**
  * Gives this tab a new identity. A duplicated tab starts with a copy of the
  * sessionStorage of its original, identity included: when the room says
  * another connection took this identity, this tab takes a new one.
  */
-function renewClientId(): string {
-  // Without storage the id is new on every call.
-  const id = crypto.randomUUID();
-  writeSessionStorage(CLIENT_ID_KEY, id);
-  return id;
+function renewClientId(): void {
+  tabClientId = crypto.randomUUID();
+  writeSessionStorage(CLIENT_ID_KEY, tabClientId);
 }
 
 /** The Markasso Cloud licence stored by the cloud boards flow, if any. */
