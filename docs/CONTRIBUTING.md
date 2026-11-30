@@ -13,6 +13,17 @@ Thank you for helping with Markasso. Bug fixes and refinements are welcome; for 
 
 Please keep PRs focused: one feature or fix per PR.
 
+## Re-recording the README demos
+
+When the UI changes in a way the demos show (toolbar, panels, connectors, the agent chat), re-record them:
+
+```
+pnpm demo:record            # both demos
+pnpm demo:record agents     # or: hand
+```
+
+It builds the app, runs it locally with a throwaway live room, records the agent demo (the real MCP server driven over stdio) and the hand-drawing demo with Playwright, and writes `docs/media/markasso-agents-demo.{gif,mp4}`, `docs/media/markasso-demo.{gif,mp4}` and the `/agents` page video and poster in `public/agents/`. It needs `ffmpeg`. Watch the results before committing them, and update the durations in the README if they changed.
+
 ## Commit convention
 
 ```
