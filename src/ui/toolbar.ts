@@ -37,6 +37,7 @@ import {
 } from './share_actions';
 import { initToolbarDrag } from './toolbar_drag';
 import { initTooltips } from './tooltip';
+import { zoomIn, zoomOut, zoomReset } from './zoom_actions';
 
 // ── SVG icons ──────────────────────────────────────────────────────────────────
 const IC = {
@@ -597,19 +598,6 @@ export function initToolbar(
       zoom: vp.zoom,
     });
   };
-  const resetZoom = (): void => {
-    const vp = history.present.viewport;
-    const w = window.innerWidth,
-      h = window.innerHeight;
-    const worldCX = (w / 2 - vp.offsetX) / vp.zoom;
-    const worldCY = (h / 2 - vp.offsetY) / vp.zoom;
-    history.dispatch({
-      type: 'SET_VIEWPORT',
-      zoom: 1,
-      offsetX: w / 2 - worldCX,
-      offsetY: h / 2 - worldCY,
-    });
-  };
   // ── Top-right: live name and people ──────────────────────────────────────────
   const topRight = div('tb-island-topright');
 
@@ -912,7 +900,7 @@ export function initToolbar(
   const standalonePlus = mkBtn('+', t('zoomIn'));
   standaloneFit.addEventListener('click', fitContent);
   standaloneMinus.addEventListener('click', () => zoomOut(history));
-  standaloneZoom.addEventListener('click', resetZoom);
+  standaloneZoom.addEventListener('click', () => zoomReset(history));
   standalonePlus.addEventListener('click', () => zoomIn(history));
   zoomControls.append(
     standaloneFit,
@@ -1050,24 +1038,6 @@ export function initToolbar(
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-// Zoom around the viewport center: the toolbar buttons and Ctrl+Plus/Minus.
-export function zoomIn(history: History): void {
-  zoomByFactor(history, 1.2);
-}
-
-export function zoomOut(history: History): void {
-  zoomByFactor(history, 1 / 1.2);
-}
-
-function zoomByFactor(history: History, factor: number): void {
-  history.dispatch({
-    type: 'ZOOM_VIEWPORT',
-    factor,
-    originX: window.innerWidth / 2,
-    originY: window.innerHeight / 2,
-  });
-}
-
 function div(cls: string): HTMLElement {
   const e = document.createElement('div');
   e.className = cls;

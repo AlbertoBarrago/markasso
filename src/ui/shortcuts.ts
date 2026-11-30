@@ -38,7 +38,7 @@ import {
   ungroupSelection,
 } from './style_actions';
 import { selectedElements } from './style_state';
-import { zoomIn, zoomOut } from './toolbar';
+import { zoomIn, zoomOut, zoomReset } from './zoom_actions';
 
 // The Plus and Minus keys sit on different physical keys per layout (e.g.
 // BracketRight and Slash on Italian), and on US layouts Plus is Shift+=, so
@@ -351,12 +351,7 @@ export function initShortcuts(
       return;
     }
     if (view === 'resetZoom') {
-      history.dispatch({
-        type: 'SET_VIEWPORT',
-        offsetX: 0,
-        offsetY: 0,
-        zoom: 1,
-      });
+      zoomReset(history);
       return;
     }
 

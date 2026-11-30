@@ -3,6 +3,7 @@ import {
   createViewport,
   fitToElements,
   pan,
+  resetZoom,
   screenToWorld,
   worldToScreen,
   zoom,
@@ -189,5 +190,35 @@ describe('fitToElements', () => {
     };
     const vp = fitToElements([rect], 1000, 800, { maxZoom: 2 });
     expect(vp.zoom).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('resetZoom', () => {
+  it('returns to exactly 100%', () => {
+    const vp = resetZoom({ offsetX: 13, offsetY: -7, zoom: 0.7 }, 640, 400);
+    expect(vp.zoom).toBe(1);
+  });
+
+  it('keeps the world point under the origin in place', () => {
+    const before = { offsetX: -250, offsetY: 120, zoom: 2.5 };
+    const [cx, cy] = screenToWorld(before, 640, 400);
+    const [mx, my] = screenToWorld(resetZoom(before, 640, 400), 640, 400);
+    expect(mx).toBeCloseTo(cx);
+    expect(my).toBeCloseTo(cy);
+  });
+
+  it('does not jump to the origin of the board', () => {
+    const vp = resetZoom(
+      { offsetX: -2000, offsetY: -1500, zoom: 0.5 },
+      640,
+      400,
+    );
+    expect(vp.offsetX).not.toBe(0);
+    expect(vp.offsetY).not.toBe(0);
+  });
+
+  it('leaves a viewport already at 100% unchanged', () => {
+    const vp = { offsetX: 42, offsetY: -17, zoom: 1 };
+    expect(resetZoom(vp, 640, 400)).toEqual(vp);
   });
 });
