@@ -19,7 +19,12 @@ const H = 800;
  * @param {{ base: string, outDir: string, log?: (line: string) => void }} options
  */
 export async function recordHandDemo({ base, outDir, log = console.log }) {
-  const browser = await chromium.launch();
+  // Signals are handled by record-demos.mjs, which cleans up after the
+  // recorder unwinds; Playwright's own handler would exit the process first.
+  const browser = await chromium.launch({
+    handleSIGINT: false,
+    handleSIGTERM: false,
+  });
   const context = await browser.newContext({
     viewport: { width: W, height: H },
     colorScheme: 'dark',

@@ -18,15 +18,24 @@
  */
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+} from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { chromium } from '@playwright/test';
 import { recordAgentsDemo } from './demo-agents.mjs';
 import { recordHandDemo } from './demo-hand.mjs';
 
-const repo = new URL('..', import.meta.url).pathname;
+const repo = fileURLToPath(new URL('..', import.meta.url));
 const which = process.argv[2] ?? 'all';
 if (!['all', 'agents', 'hand'].includes(which)) {
   console.error('Usage: pnpm demo:record [agents|hand]');
@@ -43,6 +52,12 @@ try {
   );
   process.exit(1);
 }
+if (!existsSync(chromium.executablePath())) {
+  console.error(
+    "Playwright's Chromium is missing: run pnpm exec playwright install chromium.",
+  );
+  process.exit(1);
+}
 
 const run = (cmd, args) =>
   execFileSync(cmd, args, { cwd: repo, stdio: 'inherit' });
@@ -53,9 +68,48 @@ run('pnpm', ['mcp:build']);
 
 const temp = mkdtempSync(join(tmpdir(), 'markasso-demos-'));
 const state = join(temp, 'state');
+// Encoded files land here first and replace the tracked ones only once every
+// requested output exists, so a failure never leaves a mix of old and new.
+const staging = join(temp, 'out');
+/** Published paths encoded in this run, replaced together by publish(). */
+const outputs = [];
 const port = await freePort();
 const base = `http://localhost:${port}`;
 let room = null;
+let roomStopped = null;
+let forceExit = null;
+let cleaned = null;
+
+/** Stops the room once and waits for it to exit. */
+function stopRoom() {
+  roomStopped ??= room ? stopTree(room) : Promise.resolve();
+  return roomStopped;
+}
+
+/** Stops the room, then removes the temporary files (once). */
+function cleanUp() {
+  cleaned ??= stopRoom().then(() =>
+    rmSync(temp, { recursive: true, force: true }),
+  );
+  return cleaned;
+}
+
+/*
+ * On Ctrl+C the browser gets the signal too and the recorder unwinds on its
+ * own, writing its video as it closes: the cleanup in the finally below runs
+ * after that. The timer covers a recorder that never returns; it must stay
+ * referenced, or Node exits on a hung recorder without running the finally.
+ */
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.once(signal, () => {
+    console.error(`\n${signal}: stopping the room and cleaning up...`);
+    process.exitCode = 130;
+    void stopRoom();
+    forceExit = setTimeout(() => {
+      cleanUp().finally(() => process.exit(130));
+    }, 15_000);
+  });
+}
 
 try {
   seedLicense();
@@ -89,10 +143,15 @@ try {
     const raw = await recordHandDemo({ base, outDir: join(temp, 'hand') });
     encodeHand(raw);
   }
+  publish();
   console.log('Done. Review the files before committing them.');
+} catch (error) {
+  // An interrupted run fails wherever it was; the tracked files are untouched.
+  if (process.exitCode !== 130) throw error;
+  console.error('Interrupted: nothing was replaced.');
 } finally {
-  if (room) stopTree(room);
-  rmSync(temp, { recursive: true, force: true });
+  await cleanUp();
+  clearTimeout(forceExit);
 }
 
 /** A port nothing listens on right now. */
@@ -110,7 +169,10 @@ function freePort() {
 async function waitUp() {
   for (let i = 0; i < 240; i++) {
     try {
-      if ((await fetch(`${base}/`)).status < 500) return;
+      const response = await fetch(`${base}/`);
+      // The title proves it is our worker, not something else on the port.
+      if (response.ok && (await response.text()).includes('<title>Markasso'))
+        return;
     } catch {
       // Not listening yet.
     }
@@ -155,7 +217,7 @@ function seedLicense() {
  * Stops the room and everything it started: workerd does not stay in the
  * process group of the spawned process, so the tree is walked down.
  */
-function stopTree(root) {
+async function stopTree(root) {
   const pids = [String(root.pid)];
   for (let i = 0; i < pids.length; i++) {
     try {
@@ -165,6 +227,14 @@ function stopTree(root) {
       // pgrep exits 1 when there are none.
     }
   }
+  const alive = (pid) => {
+    try {
+      process.kill(Number(pid), 0);
+      return true;
+    } catch {
+      return false;
+    }
+  };
   for (const pid of pids) {
     try {
       process.kill(Number(pid), 'SIGTERM');
@@ -172,6 +242,8 @@ function stopTree(root) {
       // Already gone.
     }
   }
+  for (let i = 0; i < 50 && pids.some(alive); i++) await sleep(100);
+  for (const pid of pids.filter(alive)) process.kill(Number(pid), 'SIGKILL');
 }
 
 function ffmpeg(args) {
@@ -235,34 +307,60 @@ function mp4(raw, start, fps, out) {
   ]);
 }
 
+/** Published path (relative to the repo) to its staged file. */
+function staged(path) {
+  const file = join(staging, path);
+  mkdirSync(dirname(file), { recursive: true });
+  return file;
+}
+
 function encodeAgents(raw) {
   // The first moments are the board loading: trimmed.
   const start = 0.8;
-  const media = join(repo, 'docs/media/markasso-agents-demo');
-  const page = join(repo, 'public/agents/markasso-agents-demo');
-  mp4(raw, start, 30, `${media}.mp4`);
-  gif(raw, start, 48, `${media}.gif`);
-  copyFileSync(`${media}.mp4`, `${page}.mp4`);
+  const paths = {
+    mp4: 'docs/media/markasso-agents-demo.mp4',
+    gif: 'docs/media/markasso-agents-demo.gif',
+    pageMp4: 'public/agents/markasso-agents-demo.mp4',
+    poster: 'public/agents/markasso-agents-demo.jpg',
+  };
+  const mp4File = staged(paths.mp4);
+  mp4(raw, start, 30, mp4File);
+  gif(raw, start, 48, staged(paths.gif));
+  copyFileSync(mp4File, staged(paths.pageMp4));
   // Poster: the finished board with the reply, before the end card.
-  const poster = Math.max(0, duration(`${media}.mp4`) - 5);
+  const poster = Math.max(0, duration(mp4File) - 5);
   ffmpeg([
     '-ss',
     String(poster),
     '-i',
-    `${media}.mp4`,
+    mp4File,
     '-frames:v',
     '1',
     '-q:v',
     '3',
-    `${page}.jpg`,
+    staged(paths.poster),
   ]);
-  console.log(`agents demo: ${duration(`${media}.mp4`).toFixed(1)} s`);
+  outputs.push(...Object.values(paths));
+  console.log(`agents demo: ${duration(mp4File).toFixed(1)} s`);
 }
 
 function encodeHand(raw) {
   const start = 0.6;
-  const media = join(repo, 'docs/media/markasso-demo');
-  mp4(raw, start, 24, `${media}.mp4`);
-  gif(raw, start, 64, `${media}.gif`);
-  console.log(`hand demo: ${duration(`${media}.mp4`).toFixed(1)} s`);
+  const paths = {
+    mp4: 'docs/media/markasso-demo.mp4',
+    gif: 'docs/media/markasso-demo.gif',
+  };
+  mp4(raw, start, 24, staged(paths.mp4));
+  gif(raw, start, 64, staged(paths.gif));
+  outputs.push(...Object.values(paths));
+  console.log(`hand demo: ${duration(staged(paths.mp4)).toFixed(1)} s`);
+}
+
+/** Replaces the tracked files once every staged output exists. */
+function publish() {
+  const missing = outputs.filter((path) => !existsSync(join(staging, path)));
+  if (missing.length > 0)
+    throw new Error(`not encoded, nothing replaced: ${missing.join(', ')}`);
+  for (const path of outputs)
+    copyFileSync(join(staging, path), join(repo, path));
 }
