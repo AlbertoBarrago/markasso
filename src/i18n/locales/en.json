@@ -459,7 +459,7 @@
   "agentsPageDrawTitle": "Agents draw, you edit",
   "agentsPageDrawText": "Real diagrams, not pictures: shapes, connected arrows and icons you can move, restyle and keep editing by hand.",
   "agentsPageLiveTitle": "Live, together",
-  "agentsPageLiveText": "People and agents on the same board. Ask the agent from the People panel and it draws the change while everyone watches.",
+  "agentsPageLiveText": "People and agents on the same board. Ask the agent in the chat and it draws the change while everyone watches.",
   "agentsPageYoursTitle": "Yours",
   "agentsPageYoursText": "Open source, no account. Boards stay on your device as .markasso files, and agents drawing on them are free.",
   "agentsPageCloudText": "Inviting agents into live sessions and syncing cloud boards are part of Markasso Cloud.",

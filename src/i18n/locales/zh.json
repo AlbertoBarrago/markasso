@@ -459,7 +459,7 @@
   "agentsPageDrawTitle": "代理来画，你来编辑",
   "agentsPageDrawText": "真正的图，不是图片：形状、相连的箭头和图标，你可以移动、改样式，继续手动编辑。",
   "agentsPageLiveTitle": "实时协作",
-  "agentsPageLiveText": "成员和代理在同一个白板上。从成员面板向代理提问，它就会在所有人的注视下画出改动。",
+  "agentsPageLiveText": "成员和代理在同一个白板上。在聊天中向代理提问，它就会在所有人的注视下画出改动。",
   "agentsPageYoursTitle": "属于你",
   "agentsPageYoursText": "开源，无需账户。白板以 .markasso 文件的形式留在你的设备上，在上面作画的代理免费使用。",
   "agentsPageCloudText": "邀请代理加入实时会话，以及同步云端白板，都属于 Markasso Cloud 的功能。",
