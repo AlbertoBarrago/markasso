@@ -28,6 +28,8 @@
 ![Zero-dependency core](https://img.shields.io/badge/core%20dependencies-0-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
+[![AlbertoBarrago/markasso MCP server](https://glama.ai/mcp/servers/AlbertoBarrago/markasso/badges/score.svg)](https://glama.ai/mcp/servers/AlbertoBarrago/markasso)
+
 <br/>
 
 [User Manual](./docs/MANUAL.md) · [MCP for AI agents](./mcp/README.md) · [Architecture](./docs/ARCHITECTURE.md) · [Contributing](./docs/CONTRIBUTING.md) · [Report an Issue](https://github.com/AlbertoBarrago/markasso/issues)
