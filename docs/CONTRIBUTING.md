@@ -22,7 +22,7 @@ pnpm demo:record            # both demos
 pnpm demo:record agents     # or: hand
 ```
 
-It builds the app, runs it locally with a throwaway live room, records the agent demo (the real MCP server driven over stdio) and the hand-drawing demo with Playwright, and writes `docs/media/markasso-agents-demo.{gif,mp4}`, `docs/media/markasso-demo.{gif,mp4}` and the `/agents` page video and poster in `public/agents/`. It needs `ffmpeg`. Watch the results before committing them, and update the durations in the README if they changed.
+It builds the app, runs it locally with a throwaway live room, records the agent demo (the real MCP server driven over stdio) and the hand-drawing demo with Playwright, and writes `docs/media/markasso-agents-demo.{gif,mp4}`, `docs/media/markasso-demo.{gif,mp4}` and the `/agents` page video and poster in `public/agents/`. It needs `ffmpeg` and Playwright's Chromium (`pnpm exec playwright install chromium`). Watch the results before committing them, and update the durations in the README if they changed.
 
 ## Commit convention
 

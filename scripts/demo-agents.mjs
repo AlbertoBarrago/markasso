@@ -7,7 +7,7 @@
  */
 import { createRequire } from 'node:module';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 
 // The MCP SDK is a dependency of the mcp/ package only.
@@ -20,6 +20,16 @@ const sdk = (path) =>
   );
 const { Client } = await sdk('client/index.js');
 const { StdioClientTransport } = await sdk('client/stdio.js');
+
+/**
+ * The agent's environment: the demo room as its instance, and never a real
+ * licence from the caller's shell, which would otherwise be sent to the demo
+ * room and checked with Polar.
+ */
+function demoEnv(base) {
+  const { MARKASSO_LICENSE: _ignored, ...env } = process.env;
+  return { ...env, MARKASSO_URL: base };
+}
 
 const W = 1440;
 const H = 900;
@@ -45,7 +55,12 @@ export async function recordAgentsDemo({
   log = console.log,
 }) {
   const link = `${base}/?live=demo${Date.now()}`;
-  const browser = await chromium.launch();
+  // Signals are handled by record-demos.mjs, which cleans up after the
+  // recorder unwinds; Playwright's own handler would exit the process first.
+  const browser = await chromium.launch({
+    handleSIGINT: false,
+    handleSIGTERM: false,
+  });
   const context = await browser.newContext({
     viewport: { width: W, height: H },
     colorScheme: 'dark',
@@ -70,9 +85,11 @@ export async function recordAgentsDemo({
       new StdioClientTransport({
         command: process.execPath,
         args: [
-          new URL('../mcp/dist/markasso-mcp.js', import.meta.url).pathname,
+          fileURLToPath(
+            new URL('../mcp/dist/markasso-mcp.js', import.meta.url),
+          ),
         ],
-        env: { ...process.env, MARKASSO_URL: base },
+        env: demoEnv(base),
       }),
     );
     const call = async (name, args = {}) => {
