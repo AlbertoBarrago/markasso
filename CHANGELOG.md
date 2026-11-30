@@ -4,6 +4,20 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [1.31.2] - 2026-11-30
+
+### Added
+- **Re-record the README demos with one command ([#230](https://github.com/AlbertoBarrago/markasso/pull/230)).** `pnpm demo:record` builds the app, runs it in a throwaway local live room, records the agent demo (the real MCP server) and the hand-drawing demo with Playwright, and encodes them with ffmpeg into the README and `/agents` media. Nothing leaves the machine.
+
+### Changed
+- **New demos ([#227](https://github.com/AlbertoBarrago/markasso/pull/227)).** The README and the `/agents` page show the current app: elbow connectors, the agent chat with its working and listening states, and the theme switch from the menu.
+- **The `/agents` page points to the chat ([#229](https://github.com/AlbertoBarrago/markasso/pull/229)).** It now says to ask the agent in the chat, in every language.
+
+### Fixed
+- **Reset zoom keeps your place ([#228](https://github.com/AlbertoBarrago/markasso/pull/228)).** Shift+0 and the menu's "Reset zoom (100%)" now keep what is at the center of the window in place, like the 100% button and the command palette, instead of jumping to the start of the board.
+
+---
+
 ## [1.31.1] - 2026-11-29
 
 ### Fixed
