@@ -29,6 +29,7 @@ import {
   type StyleControlsMode,
   setStyleControlsMode,
 } from './style_controls_mode';
+import { zoomReset } from './zoom_actions';
 
 // ── Theme ─────────────────────────────────────────────────────────────────
 export type ThemeMode = 'light' | 'dark' | 'device';
@@ -950,14 +951,7 @@ export function initSettings(
       zoom: vp.zoom,
     });
   });
-  onActivate('#sp-reset-zoom', () => {
-    history.dispatch({
-      type: 'SET_VIEWPORT',
-      offsetX: 0,
-      offsetY: 0,
-      zoom: 1,
-    });
-  });
+  onActivate('#sp-reset-zoom', () => zoomReset(history));
 
   // ── Background swatches ──────────────────────────────────────────────────
   function renderBgSwatches(): void {
