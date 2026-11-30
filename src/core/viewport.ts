@@ -164,3 +164,21 @@ export function zoom(
     offsetY: originY - (originY - viewport.offsetY) * actualFactor,
   };
 }
+
+/**
+ * Back to 100%, keeping the world point under (originX, originY) where it is
+ * on screen. Computed directly rather than through zoom() so the result is
+ * exactly 1, not 1 within floating point error.
+ */
+export function resetZoom(
+  viewport: Viewport,
+  originX: number,
+  originY: number,
+): Viewport {
+  const scale = 1 / viewport.zoom;
+  return {
+    zoom: 1,
+    offsetX: originX - (originX - viewport.offsetX) * scale,
+    offsetY: originY - (originY - viewport.offsetY) * scale,
+  };
+}

@@ -23,6 +23,7 @@ import { insertStencil } from './library_insert';
 import { SHAPE_KIND_LABEL_KEYS, shapeKindIcon } from './shape_icons';
 import { copyToClipboard, showShareToast } from './share_actions';
 import { GENERIC_ICON_LABEL_KEYS, genericIconSvg } from './stencil_icons';
+import { zoomReset } from './zoom_actions';
 
 interface PaletteItem {
   id: string;
@@ -321,19 +322,7 @@ export function initCommandPalette(
       hint: 'Shift+0',
       category: 'action',
       icon: `<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><line x1="14" y1="14" x2="18" y2="18"/></svg>`,
-      execute: () => {
-        const vp = history.present.viewport;
-        const w = window.innerWidth,
-          h = window.innerHeight;
-        const worldCX = (w / 2 - vp.offsetX) / vp.zoom;
-        const worldCY = (h / 2 - vp.offsetY) / vp.zoom;
-        history.dispatch({
-          type: 'SET_VIEWPORT',
-          zoom: 1,
-          offsetX: w / 2 - worldCX,
-          offsetY: h / 2 - worldCY,
-        });
-      },
+      execute: () => zoomReset(history),
     });
     items.push({
       id: 'action:connect-ai-agent',
