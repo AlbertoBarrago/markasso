@@ -459,7 +459,7 @@
   "agentsPageDrawTitle": "エージェントが描く、あなたが編集",
   "agentsPageDrawText": "画像ではなく本物の図です。図形、つながった矢印、アイコンを動かしたりスタイルを変えたりして、手で編集し続けられます。",
   "agentsPageLiveTitle": "ライブで、一緒に",
-  "agentsPageLiveText": "メンバーとエージェントが同じボードに。メンバーパネルからエージェントに頼むと、みんなが見ている前で変更を描きます。",
+  "agentsPageLiveText": "メンバーとエージェントが同じボードに。チャットでエージェントに頼むと、みんなが見ている前で変更を描きます。",
   "agentsPageYoursTitle": "あなたのもの",
   "agentsPageYoursText": "オープンソース、アカウント不要。ボードは .markasso ファイルとしてお使いのデバイスに留まり、そこに描画するエージェントも無料です。",
   "agentsPageCloudText": "ライブセッションにエージェントを招待することや、クラウドボードを同期することは Markasso Cloud に含まれます。",

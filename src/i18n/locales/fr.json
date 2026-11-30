@@ -459,7 +459,7 @@
   "agentsPageDrawTitle": "Les agents dessinent, vous modifiez",
   "agentsPageDrawText": "De vrais diagrammes, pas des images : formes, flèches reliées et icônes que vous pouvez déplacer, restyler et continuer à modifier à la main.",
   "agentsPageLiveTitle": "En direct, ensemble",
-  "agentsPageLiveText": "Des personnes et des agents sur le même tableau. Demandez à l'agent depuis le panneau Personnes : il dessine la modification sous les yeux de tous.",
+  "agentsPageLiveText": "Des personnes et des agents sur le même tableau. Demandez à l'agent dans le chat : il dessine la modification sous les yeux de tous.",
   "agentsPageYoursTitle": "À vous",
   "agentsPageYoursText": "Open source, sans compte. Vos tableaux restent sur votre appareil en fichiers .markasso, et les agents qui y dessinent sont gratuits.",
   "agentsPageCloudText": "Inviter des agents dans des sessions en direct et synchroniser les tableaux cloud font partie de Markasso Cloud.",

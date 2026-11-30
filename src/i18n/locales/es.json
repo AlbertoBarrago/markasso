@@ -459,7 +459,7 @@
   "agentsPageDrawTitle": "Los agentes dibujan, tú editas",
   "agentsPageDrawText": "Diagramas reales, no imágenes: formas, flechas conectadas e iconos que puedes mover, cambiar de estilo y seguir editando a mano.",
   "agentsPageLiveTitle": "En directo, juntos",
-  "agentsPageLiveText": "Personas y agentes en la misma pizarra. Pídeselo al agente desde el panel Personas y dibujará el cambio mientras todos miran.",
+  "agentsPageLiveText": "Personas y agentes en la misma pizarra. Pídeselo al agente en el chat y dibujará el cambio mientras todos miran.",
   "agentsPageYoursTitle": "Tuya",
   "agentsPageYoursText": "Código abierto, sin cuenta. Las pizarras se quedan en tu dispositivo como archivos .markasso, y los agentes que dibujan en ellas son gratis.",
   "agentsPageCloudText": "Invitar agentes a sesiones en directo y sincronizar pizarras en la nube forman parte de Markasso Cloud.",
