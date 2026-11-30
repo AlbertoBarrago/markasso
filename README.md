@@ -8,10 +8,10 @@
 
 <p>
   <a href="docs/media/markasso-agents-demo.mp4">
-    <img src="docs/media/markasso-agents-demo.gif" width="900" alt="Markasso demo: Claude joins a live board through the Markasso MCP and draws a checkout service architecture; a teammate asks it from the People panel to add a Redis cache, and the agent adds it, reconnects the services and replies." />
+    <img src="docs/media/markasso-agents-demo.gif" width="900" alt="Markasso demo: Claude joins a live board through the Markasso MCP and draws a checkout service architecture; a teammate asks it in the chat panel to add a Redis cache, and the agent adds it, reroutes the connections and replies in the chat." />
   </a>
   <br/>
-  <a href="docs/media/markasso-agents-demo.mp4">Watch the 25-second agent demo</a> · <a href="docs/media/markasso-demo.mp4">Drawing by hand (24 s)</a> · <a href="https://markasso.it/agents/">Markasso for AI agents</a>
+  <a href="docs/media/markasso-agents-demo.mp4">Watch the 30-second agent demo</a> · <a href="docs/media/markasso-demo.mp4">Drawing by hand (34 s)</a> · <a href="https://markasso.it/agents/">Markasso for AI agents</a>
 </p>
 
 <a href="https://markasso.it">
