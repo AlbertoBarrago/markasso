@@ -28,6 +28,7 @@
     "flow-gallery": "node scripts/flow-gallery.mjs",
     "roundtrip-check": "node scripts/roundtrip-check.mjs",
     "live:smoke": "node scripts/live-smoke.mjs",
+    "demo:record": "node scripts/record-demos.mjs",
     "tokens": "node scripts/build-tokens.ts"
   },
   "devDependencies": {
