@@ -35,15 +35,13 @@ import {
   showLiveStatusToast,
   showShareToast,
 } from './share_actions';
-import { initToolbarDock, type ToolbarDockControl } from './toolbar_dock';
+import { initToolbarDock } from './toolbar_dock';
 import { initTooltips } from './tooltip';
 
 // ── SVG icons ──────────────────────────────────────────────────────────────────
 const IC = {
   laser: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g stroke="#ff0000"><circle cx="14.5" cy="5.5" r="2" fill="#ff0000"/><path d="M12.8 7.2L4 16M3 9.5l2 .5M6.5 3l.5 2M10 3.5l-.5 1.5"/></g></svg>`,
   zen: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h11v3a4 4 0 01-4 4H7a4 4 0 01-4-4zM14 10h1.5a2 2 0 010 4H14M6 3.5c0 1 1 1 1 2M9.5 3.5c0 1 1 1 1 2"/></svg>`,
-  dockTop: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M5 6.5h10M10 15V9.5M7.5 12l2.5-2.5 2.5 2.5"/></svg>`,
-  dockBottom: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M5 13.5h10M10 5v5.5M7.5 8l2.5 2.5L12.5 8"/></svg>`,
   lock: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 3.75l-3.33 3.33-3.33 1.25-1.25 1.25 5.83 5.83 1.25-1.25 1.25-3.33 3.33-3.33z" fill="currentColor" stroke="none"/><line x1="7.5" y1="12.5" x2="3.75" y2="16.25"/><line x1="12.08" y1="3.33" x2="16.67" y2="7.92"/></svg>`,
   lockOpen: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 3.75l-3.33 3.33-3.33 1.25-1.25 1.25 5.83 5.83 1.25-1.25 1.25-3.33 3.33-3.33z"/><line x1="7.5" y1="12.5" x2="3.75" y2="16.25"/><line x1="12.08" y1="3.33" x2="16.67" y2="7.92"/></svg>`,
   elemLocked: `<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="10" height="8" rx="1.5"/><path d="M7 9V6a3 3 0 0 1 6 0v3"/></svg>`,
@@ -305,25 +303,6 @@ export function initToolbar(
     'K',
   );
   laserItem.id = 'tb-more-laser';
-  // The toolbar's band, chosen here instead of with a drag handle: the item
-  // offers the other band. The dock control exists once the pill is laid out
-  // (initToolbarDock below).
-  let dockControl: ToolbarDockControl | undefined;
-  const dockItem = addMoreItem('', '', () => {
-    if (!dockControl) return;
-    dockControl.setDock(
-      dockControl.dock() === 'top-center' ? 'bottom-center' : 'top-center',
-    );
-    syncDockItem();
-  });
-  dockItem.id = 'tb-more-dock';
-  function syncDockItem(): void {
-    const atTop = dockControl?.dock() === 'top-center';
-    dockItem.innerHTML = `${atTop ? IC.dockBottom : IC.dockTop}<span class="menu-item-label"></span>`;
-    dockItem.querySelector('.menu-item-label')!.textContent = t(
-      atTop ? 'toolbarToBottom' : 'toolbarToTop',
-    );
-  }
   // Zen mode (settings.ts owns its state, shared with Alt+Z and the Exit
   // zen mode button).
   const zenItem = addMoreItem(
@@ -335,7 +314,7 @@ export function initToolbar(
   zenItem.id = 'tb-more-zen';
   zenItem.setAttribute('aria-keyshortcuts', 'Alt+Z');
   // Excalidraw-like order: plain items first, then a titled Generate section,
-  // then the view: where the toolbar sits and zen mode.
+  // then zen mode.
   const generateHeader = div('menu-section-label');
   generateHeader.setAttribute('role', 'presentation');
   generateHeader.textContent = t('generate');
@@ -349,7 +328,6 @@ export function initToolbar(
     generateHeader,
     mermaidItem,
     dockDivider,
-    dockItem,
     zenItem,
   );
   // Live session controls sit in the top-right island (issue #102), where
@@ -523,8 +501,6 @@ export function initToolbar(
   }
   function setMoreOpen(open: boolean, focus = false): void {
     if (!open) closePresets();
-    // The band can change without a click (a window too short for it).
-    else syncDockItem();
     morePanel.classList.toggle('open', open);
     moreToggle.setAttribute('aria-expanded', String(open));
     moreToggle.classList.toggle('open', open);
@@ -935,8 +911,7 @@ export function initToolbar(
   updateToolsLayout();
   window.addEventListener('resize', updateToolsLayout);
   initTooltips(centerPill);
-  dockControl = initToolbarDock(centerPill);
-  syncDockItem();
+  initToolbarDock(centerPill);
 
   // ── Mobile: tools FAB + popup ─────────────────────────────────────────────
   const toolsFab = document.createElement('button');

@@ -56,7 +56,7 @@ La toolbar è dedicata al disegno. Nelle finestre strette penna, testo, nota e g
 
 ### Spostare la toolbar
 
-La toolbar parte in alto al centro. **⋯ Altri strumenti → Sposta la barra in basso** (o **in alto**) la aggancia nell’altra banda, al centro (o il più vicino possibile al centro, se menu, minimappa o pannelli aperti occupano lo spazio).
+La toolbar parte in alto al centro. **Menu → Preferenze → Barra strumenti: In alto / In basso** la aggancia nell’una o nell’altra banda, al centro (o il più vicino possibile al centro, se menu, minimappa o pannelli aperti occupano lo spazio).
 
 La posizione viene ricordata tra le sessioni e si adatta agli ingombri di menu, minimappa, pannelli e controlli visibili. I suggerimenti seguono la toolbar: sopra quando è in basso, sotto quando è in alto; i menu degli strumenti si aprono verso l’interno dello schermo.
 
