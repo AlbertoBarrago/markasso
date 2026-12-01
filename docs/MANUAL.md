@@ -55,12 +55,7 @@ The toolbar is dedicated to drawing. On narrow windows, pen, text, sticky note a
 
 ### Moving the Toolbar
 
-The toolbar starts at the bottom center. Its **move handle** (six dots) docks it at the **top** or the **bottom**, centered (or as close to the center as the menu, minimap and open panels allow).
-
-- **Drag** the handle toward a highlighted target: arrows and a preview show the dock before you release.
-- **Click** the handle, then the desired position to move it without dragging. Press `Escape` or click the handle again to cancel.
-- With the handle focused, **Up / Down** choose top or bottom.
-- **Double-click** the handle or press **Home** to reset to bottom-center.
+The toolbar starts at the bottom center. **⋯ More tools → Move toolbar to the top** (or **to the bottom**) docks it in the other band, centered (or as close to the center as the menu, minimap and open panels allow).
 
 The position is remembered between sessions and adapts to the space occupied by the menu, minimap, panels and visible controls. Hints follow the toolbar: above it when docked at the bottom, below it when docked at the top; tool menus open toward the inside of the screen.
 
@@ -80,7 +75,7 @@ Open Preferences directly with **Cmd+,** on macOS or **Ctrl+,** on other systems
 
 ### Tool Lock
 
-The **pin button** (thumbtack icon) next to the move handle controls what happens after you finish drawing a shape:
+The **pin button** (thumbtack icon) at the start of the toolbar controls what happens after you finish drawing a shape:
 
 - **Unpinned (default):** the tool reverts to Select and the new element is selected: the properties panel opens automatically so you can style it immediately.
 - **Pinned:** the drawing tool stays active so you can place the next shape without re-selecting the tool. Useful for drawing many shapes of the same type in a row.

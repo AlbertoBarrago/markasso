@@ -35,7 +35,6 @@ const BUSY_SELECTORS = [
   '#guide-modal',
   '#mcp-setup-modal',
   '#report-modal',
-  '#star-modal',
   '.settings-panel.open',
   '.tb-more-panel.open',
   '#library-panel.open',

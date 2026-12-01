@@ -41,7 +41,6 @@ import {
 } from './ui/share_actions';
 import { initShortcuts } from './ui/shortcuts';
 import { initShortcutsHelp } from './ui/shortcuts_help';
-import { initStarCta } from './ui/star_cta';
 import { initToolbar } from './ui/toolbar';
 import { initUpdateBanner } from './ui/update_banner';
 import { initWhatsNew } from './ui/whats_new';
@@ -154,14 +153,12 @@ async function bootstrap(): Promise<void> {
   const reportForm = initReportForm(appEl);
   const guide = initGuide(appEl);
   const mcpSetup = initMcpSetup(appEl);
-  const starCta = initStarCta(appEl);
   const { openPreferences, openFile } = initSettings(
     appEl,
     toolbar,
     hist,
     () => reportForm.open(),
     () => guide.open(),
-    () => starCta.open(),
     () => mcpSetup.open(),
   );
   const { selectTool, historyActions, editText } = initCanvasView(canvas, hist);
