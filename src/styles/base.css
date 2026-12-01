@@ -618,7 +618,7 @@ body.agent-chat-open .bottom-controls-right #minimap {
   font-size: var(--text-sm);
 }
 /* Opposite the bottom controls, which sit right by default. */
-.bottom-controls-right .zen-exit {
+#app.bottom-controls-right .zen-exit {
   right: auto;
   left: calc(var(--spacing) * 4);
 }

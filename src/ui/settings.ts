@@ -533,15 +533,7 @@ export function initSettings(
               t('showHistoryControls'),
             )
           }</ul></li>` +
-          checkItem('menuitemcheckbox', 'id="sp-tips-visible"', t('showTips')) +
-          `<li role="none" id="sp-zen-group"><ul role="group">${checkItem(
-            'menuitemcheckbox',
-            'id="sp-zen-mode" aria-keyshortcuts="Alt+Z"',
-            t('zenMode'),
-            kbd(
-              navigator.platform.toUpperCase().includes('MAC') ? '⌥Z' : 'Alt+Z',
-            ),
-          )}</ul></li>`,
+          checkItem('menuitemcheckbox', 'id="sp-tips-visible"', t('showTips')),
         kbd(navigator.platform.toUpperCase().includes('MAC') ? '⌘,' : 'Ctrl+,'),
       )}
       ${parentItem(
@@ -802,7 +794,6 @@ export function initSettings(
     });
     const { gridVisible, gridType } = history.present.appState;
     setChecked(panel.querySelector('#sp-tips-visible')!, current.showTips);
-    setChecked(panel.querySelector('#sp-zen-mode')!, current.zenMode);
     panel.querySelectorAll<HTMLElement>('[data-bottom-side]').forEach((b) => {
       const isActive = b.dataset.bottomSide === current.bottomControlsSide;
       b.classList.toggle('active', isActive);
@@ -958,7 +949,7 @@ export function initSettings(
   // corner panels (hidden there by mobile.css) are not offered either.
   const cornerControls = [
     ...panel.querySelectorAll<HTMLElement>(
-      '#sp-corner-controls, #sp-style-controls, #sp-zen-group',
+      '#sp-corner-controls, #sp-style-controls',
     ),
   ];
   const touch = window.matchMedia('(pointer: coarse)');
@@ -1007,9 +998,6 @@ export function initSettings(
     applySettings(appEl, current);
     syncPanel();
   };
-  panel
-    .querySelector<HTMLElement>('#sp-zen-mode')!
-    .addEventListener('click', () => zenToggle?.());
   // The way out for mouse users: the only new control zen mode shows.
   const zenExit = document.createElement('button');
   zenExit.type = 'button';
