@@ -11,6 +11,7 @@ All notable changes to this project will be documented here.
 - **Zen mode, as in Excalidraw.** `Alt+Z` (`⌥Z` on Mac) or **⋯ More tools → Zen mode** fades out the side panels, the live controls, undo / redo and the minimap, and leaves the toolbar and the zoom level without their island chrome. **Exit zen mode** at the bottom brings everything back; the choice is remembered. Not on touch screens.
 
 ### Changed
+- **Softer chrome, as in Excalidraw.** Buttons have no outline at rest or on hover and the selected one is marked by its accent fill alone; floating panels have a hairline and a soft shadow instead of a full border, in both themes. Colour swatches keep their outline and keyboard focus its ring.
 - **Zen mode is quieter.** It also hides the zoom level, which stayed as stray text without its panel, and the empty-board hints; Exit zen mode sits in the bottom-right corner, as in Excalidraw.
 - **The toolbar band is a preference.** **Preferences → Toolbar: Top / Bottom** replaces Move toolbar in More tools, next to the bottom controls' side. GitHub is the last item of the main menu, after the canvas background, under a divider.
 
