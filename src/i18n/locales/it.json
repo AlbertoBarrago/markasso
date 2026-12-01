@@ -225,6 +225,8 @@
   "curve": "Curva",
   "polygon": "Poligono",
   "showMinimap": "Mostra minimappa",
+  "showZoomControls": "Mostra controlli zoom",
+  "showHistoryControls": "Mostra annulla e ripeti",
   "hintSelect": "Clic per selezionare · Trascina per il marquee · [[Canc]] per eliminare",
   "hintHand": "Trascina per spostare · Scorri per lo zoom · [[Spazio]] sposta anche",
   "hintEraser": "Trascina sugli elementi per cancellarli",

@@ -193,6 +193,8 @@
   "curve": "Kurve",
   "polygon": "Polygon",
   "showMinimap": "Minimap anzeigen",
+  "showZoomControls": "Zoom-Steuerung anzeigen",
+  "showHistoryControls": "Rückgängig und Wiederholen anzeigen",
   "hintSelect": "Klicken zum Auswählen · Ziehen für Marquee · [[Entf]] zum Löschen",
   "hintHand": "Ziehen zum Schwenken · Scrollen zum Zoomen · [[Leertaste]] schwenkt auch",
   "hintEraser": "Über Elemente ziehen zum Löschen",

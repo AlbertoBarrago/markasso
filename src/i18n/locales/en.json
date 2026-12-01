@@ -230,6 +230,8 @@
   "curve": "Curve",
   "polygon": "Polygon",
   "showMinimap": "Show minimap",
+  "showZoomControls": "Show zoom controls",
+  "showHistoryControls": "Show undo and redo",
   "hintSelect": "Click to select · Drag for marquee · [[Del]] to delete",
   "hintHand": "Drag to pan · Scroll to zoom · [[Space]] also pans",
   "hintEraser": "Drag over elements to erase them",

@@ -193,6 +193,8 @@
   "curve": "Courbe",
   "polygon": "Polygone",
   "showMinimap": "Afficher la minimap",
+  "showZoomControls": "Afficher les contrôles de zoom",
+  "showHistoryControls": "Afficher annuler et rétablir",
   "hintSelect": "Clic pour sélectionner · Glisser pour la sélection · [[Suppr]] pour supprimer",
   "hintHand": "Glisser pour déplacer · Défiler pour zoomer · [[Espace]] déplace aussi",
   "hintEraser": "Glissez sur les éléments pour les effacer",

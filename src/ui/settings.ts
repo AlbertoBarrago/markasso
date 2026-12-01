@@ -64,6 +64,10 @@ applyTheme(getThemeMode());
 export interface UISettings {
   bgColor: string;
   showMinimap: boolean;
+  /** The bottom-left zoom level and minimap toggle (bottom_controls.ts). */
+  showZoomControls: boolean;
+  /** The bottom-left Undo / Redo island. */
+  showHistoryControls: boolean;
   showTips: boolean;
   /** Where selection and tool styles live (desktop only). */
   styleControls: StyleControlsMode;
@@ -80,6 +84,8 @@ export function loadSettings(): UISettings {
     bgColor: isResolvedLight() ? CANVAS_BG.light : CANVAS_BG.dark,
     showMinimap: true,
     // Zoom and undo/redo stay in sight by default, as in Excalidraw.
+    showZoomControls: true,
+    showHistoryControls: true,
     showTips: true,
     styleControls: 'panel',
   };
@@ -110,6 +116,8 @@ export function applySettings(appEl: HTMLElement, s: UISettings): void {
   // color change is reflected on the next frame.
   invalidateThemeCache();
   appEl.classList.toggle('minimap-hidden', !s.showMinimap);
+  appEl.classList.toggle('zoom-controls-hidden', !s.showZoomControls);
+  appEl.classList.toggle('history-controls-hidden', !s.showHistoryControls);
   appEl.classList.toggle('tips-hidden', !s.showTips);
   setStyleControlsMode(s.styleControls);
 }
@@ -428,6 +436,16 @@ export function initSettings(
           ) +
           checkItem('menuitemcheckbox', 'id="sp-tips-visible"', t('showTips')) +
           `<li role="none" id="sp-corner-controls"><ul role="group">${
+            checkItem(
+              'menuitemcheckbox',
+              'id="sp-zoom-controls"',
+              t('showZoomControls'),
+            ) +
+            checkItem(
+              'menuitemcheckbox',
+              'id="sp-history-controls"',
+              t('showHistoryControls'),
+            ) +
             separator +
             `<li role="none"><ul role="group" aria-label="${t('styleControls')}">${STYLE_CONTROLS.map(
               (c) =>
@@ -748,6 +766,14 @@ export function initSettings(
     });
     const { gridVisible, gridType } = history.present.appState;
     setChecked(panel.querySelector('#sp-tips-visible')!, current.showTips);
+    setChecked(
+      panel.querySelector('#sp-zoom-controls')!,
+      current.showZoomControls,
+    );
+    setChecked(
+      panel.querySelector('#sp-history-controls')!,
+      current.showHistoryControls,
+    );
     panel
       .querySelectorAll<HTMLElement>('[data-style-controls]')
       .forEach((b) => {
@@ -881,7 +907,11 @@ export function initSettings(
   };
   syncCornerControls();
   touch.addEventListener('change', syncCornerControls);
-  for (const [selector, key] of [['#sp-tips-visible', 'showTips']] as const) {
+  for (const [selector, key] of [
+    ['#sp-tips-visible', 'showTips'],
+    ['#sp-zoom-controls', 'showZoomControls'],
+    ['#sp-history-controls', 'showHistoryControls'],
+  ] as const) {
     panel.querySelector(selector)!.addEventListener('click', () => {
       current = { ...current, [key]: !current[key] };
       saveSettings(current);
