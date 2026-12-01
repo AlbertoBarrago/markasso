@@ -313,6 +313,8 @@ export function initToolbar(
   );
   zenItem.id = 'tb-more-zen';
   zenItem.setAttribute('aria-keyshortcuts', 'Alt+Z');
+  // An on / off setting: checked while zen mode is on (synced on open).
+  zenItem.setAttribute('role', 'menuitemcheckbox');
   // Excalidraw-like order: plain items first, then a titled Generate section,
   // then zen mode.
   const generateHeader = div('menu-section-label');
@@ -480,7 +482,9 @@ export function initToolbar(
 
   const menuItems = (): HTMLButtonElement[] =>
     [
-      ...morePanel.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
+      ...morePanel.querySelectorAll<HTMLButtonElement>(
+        '[role="menuitem"], [role="menuitemcheckbox"]',
+      ),
     ].filter((b) => !b.closest('[hidden]') && b.getClientRects().length > 0);
   function focusMoreTrigger(): void {
     if (!window.matchMedia('(pointer: coarse)').matches) moreToggle.focus();
@@ -501,6 +505,12 @@ export function initToolbar(
   }
   function setMoreOpen(open: boolean, focus = false): void {
     if (!open) closePresets();
+    // Zen mode lives in settings.ts; show its state each time the panel opens.
+    else {
+      const zen = !!document.querySelector('#app.zen-mode');
+      zenItem.classList.toggle('active', zen);
+      zenItem.setAttribute('aria-checked', String(zen));
+    }
     morePanel.classList.toggle('open', open);
     moreToggle.setAttribute('aria-expanded', String(open));
     moreToggle.classList.toggle('open', open);
