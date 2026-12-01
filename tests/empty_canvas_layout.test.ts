@@ -15,14 +15,12 @@ const menu: Rect = { x: 16, y: 16, width: 46, height: 46 };
 const live: Rect = { x: 1218, y: 16, width: 46, height: 46 };
 const pillWidth = 540;
 
-/** The tool pill at each of the six docks (toolbar_docking.ts). */
+/** The tool pill at the two docks (toolbar_docking.ts), and pushed aside. */
 const docks: Record<string, Rect> = {
   'bottom-center': { x: 370, y: 738, width: pillWidth, height: 46 },
-  'bottom-left': { x: 16, y: 738, width: pillWidth, height: 46 },
-  'bottom-right': { x: 724, y: 738, width: pillWidth, height: 46 },
   'top-center': { x: 370, y: 16, width: pillWidth, height: 46 },
-  'top-left': { x: 78, y: 16, width: pillWidth, height: 46 },
-  'top-right': { x: 662, y: 16, width: pillWidth, height: 46 },
+  'bottom-aside': { x: 724, y: 738, width: pillWidth, height: 46 },
+  'top-aside': { x: 78, y: 16, width: pillWidth, height: 46 },
 };
 
 const inputs = (toolbar: Rect | null): HintInput[] => [

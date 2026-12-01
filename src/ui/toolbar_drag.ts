@@ -4,6 +4,7 @@ import { isCompactLayout } from './compact_layout';
 import {
   type DockId,
   nearestDock,
+  parseSavedDock,
   type ToolbarDock,
   toolbarDocks,
 } from './toolbar_docking';
@@ -21,23 +22,11 @@ export function initToolbarDrag(
   let anchor: DockId = 'bottom-center';
   let legacy: { x: number; y: number } | undefined;
   try {
-    const saved: unknown = JSON.parse(readStorage(STORAGE_KEY) ?? 'null');
-    if (
-      typeof saved === 'string' &&
-      /^(top|bottom)-(left|center|right)$/.test(saved)
-    )
-      anchor = saved as DockId;
-    else if (
-      saved &&
-      typeof saved === 'object' &&
-      'x' in saved &&
-      'y' in saved &&
-      typeof saved.x === 'number' &&
-      typeof saved.y === 'number' &&
-      Number.isFinite(saved.x) &&
-      Number.isFinite(saved.y)
-    )
-      legacy = { x: saved.x, y: saved.y };
+    const saved = parseSavedDock(
+      JSON.parse(readStorage(STORAGE_KEY) ?? 'null'),
+    );
+    if (saved && 'anchor' in saved) anchor = saved.anchor;
+    else if (saved) legacy = saved.legacy;
   } catch {
     /* An unreadable saved position: keep the default. */
   }
@@ -80,14 +69,7 @@ export function initToolbarDrag(
     if (!placing && !dragged) return;
     for (const dock of docks) {
       const marker = document.createElement('span');
-      marker.textContent = {
-        'top-left': '↖',
-        'top-center': '↑',
-        'top-right': '↗',
-        'bottom-left': '↙',
-        'bottom-center': '↓',
-        'bottom-right': '↘',
-      }[dock.id];
+      marker.textContent = { 'top-center': '↑', 'bottom-center': '↓' }[dock.id];
       marker.style.left = `${dock.x + pill.offsetWidth / 2}px`;
       marker.style.top = `${dock.y + pill.offsetHeight / 2}px`;
       magnets.append(marker);
@@ -274,22 +256,13 @@ export function initToolbarDrag(
       reset();
       return;
     }
-    if (!e.key.startsWith('Arrow')) return;
+    // Up and down switch band; there is nothing to the left or right.
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
     e.stopPropagation();
-    const [row, align] = anchor.split('-');
-    const aligns = ['left', 'center', 'right'];
-    const index = aligns.indexOf(align!);
-    const nextRow =
-      e.key === 'ArrowUp' ? 'top' : e.key === 'ArrowDown' ? 'bottom' : row;
-    const nextAlign =
-      e.key === 'ArrowLeft'
-        ? aligns[Math.max(0, index - 1)]
-        : e.key === 'ArrowRight'
-          ? aligns[Math.min(2, index + 1)]
-          : align;
+    const next: DockId = e.key === 'ArrowUp' ? 'top-center' : 'bottom-center';
     setPlacing(false);
-    commit(docks.find((d) => d.id === `${nextRow}-${nextAlign}`));
+    commit(docks.find((d) => d.id === next));
   });
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || (!placing && !press)) return;

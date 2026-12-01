@@ -7,6 +7,7 @@ All notable changes to this project will be documented here.
 ## [Unreleased]
 
 ### Changed
+- **The toolbar docks at the top or the bottom.** The left and right positions are gone: the toolbar sits centred in its band, moving aside only when the menu, the minimap or an open panel takes the space. A toolbar saved on the left or right keeps its band.
 - **The first visit no longer blocks the board.** The welcome card is gone: an empty board now shows hints instead, with arrows to the menu, the toolbar and the live session button, plus a few ways in (open a file, connect an AI agent, shortcuts and help). They go away as soon as you draw or pick a tool, and come back on an empty board.
 
 ### Fixed
