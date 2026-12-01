@@ -39,6 +39,7 @@ describe('design tokens', () => {
       'toolbar-hint-transform',
       'toolbar-hint-top',
       'toolbar-hint-center',
+      'bottom-left-reserve',
       'wl-logo-offset',
       'grid-x',
       'grid-y',

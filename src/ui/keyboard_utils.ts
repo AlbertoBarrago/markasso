@@ -147,17 +147,19 @@ export function styleShortcut(e: KeyFields): 'copy' | 'paste' | null {
 
 /**
  * View keys, without Ctrl/Cmd/Alt (Ctrl/Cmd+F belongs to the element
- * search): F fits all, backslash hides the UI, Shift+0 resets the zoom,
- * matched by physical key since Shift turns 0 into ) on US and = on Italian
- * layouts.
+ * search): F and Shift+1 fit all, Shift+2 fits the selection, backslash
+ * hides the UI, Shift+0 resets the zoom. The Shift+digit keys are matched by
+ * physical key, since Shift turns 0 into ) on US and = on Italian layouts.
  */
 export function viewShortcut(
   e: KeyFields,
-): 'fitAll' | 'toggleUi' | 'resetZoom' | null {
+): 'fitAll' | 'fitSelection' | 'toggleUi' | 'resetZoom' | null {
   if (e.ctrlKey || e.metaKey || e.altKey) return null;
   if (e.key === 'f' || e.key === 'F') return 'fitAll';
   if (e.key === '\\') return 'toggleUi';
   if (e.shiftKey && e.code === 'Digit0') return 'resetZoom';
+  if (e.shiftKey && e.code === 'Digit1') return 'fitAll';
+  if (e.shiftKey && e.code === 'Digit2') return 'fitSelection';
   return null;
 }
 

@@ -51,7 +51,7 @@ Il connettore **Freccia / Linea** ha un pulsante dedicato con la freccia nella t
 - **Percorso:** passa un connettore da **Dritto** a **A gomito** (ortogonale) nel pannello proprietà. Vedi Smart Arrow Link più sotto.
 - **Stili delle punte:** ogni estremità può avere una punta aperta, un triangolo vuoto o pieno, un rombo vuoto o pieno, oppure un cerchio.
 
-La toolbar è dedicata al disegno. Nelle finestre strette penna, testo, nota e gomma confluiscono progressivamente nel menu **⋯ Altri strumenti**; mano, selezione, forme base e connettore restano visibili. Il menu contiene, in ordine, **Modelli**, **Libreria**, **Importa Mermaid** e **Inserisci immagine**. I Modelli inseriscono un diagramma già raggruppato al centro della vista. Zoom e annulla/ripristina stanno in pannelli separati negli angoli inferiori, che puoi nascondere dalle Preferenze.
+La toolbar è dedicata al disegno. Nelle finestre strette penna, testo, nota e gomma confluiscono progressivamente nel menu **⋯ Altri strumenti**; mano, selezione, forme base e connettore restano visibili. Il menu contiene, in ordine, **Modelli**, **Libreria**, **Importa Mermaid** e **Inserisci immagine**. I Modelli inseriscono un diagramma già raggruppato al centro della vista. I controlli di zoom, minimappa e annulla/ripristina stanno nell’angolo in basso a sinistra.
 
 ### Spostare la toolbar
 
@@ -64,7 +64,17 @@ La toolbar parte in basso al centro. La **maniglia di spostamento** (sei puntini
 
 La posizione viene ricordata tra le sessioni e si adatta agli ingombri di menu, minimappa, pannelli e controlli visibili. I suggerimenti seguono la toolbar: sopra quando è in basso, sotto quando è in alto; i menu degli strumenti si aprono verso l’interno dello schermo.
 
-In **Menu → Preferenze**, **Mostra controlli zoom** e **Mostra annulla/ripristina** mostrano o nascondono separatamente i pannelli negli angoli inferiori; di default sono visibili entrambi. Sui dispositivi touch non compaiono: annulla/ripristina è nella barra in basso e lo zoom si fa con le dita. Il pannello zoom contiene adatta al contenuto, riduci, percentuale (clic per tornare al 100%) e aumenta. Le preferenze vengono salvate; con annulla/ripristina visibile, la minimappa sale per lasciare spazio.
+Su desktop l’angolo in basso a sinistra mostra sempre due piccoli pannelli. Il primo contiene la percentuale di zoom corrente e il pulsante della minimappa; accanto ci sono **Annulla** e **Ripristina**. Fai clic sulla percentuale per aprire il menu dello zoom:
+
+| Voce | Scorciatoia |
+|------|-------------|
+| Aumenta zoom | `Ctrl+Più` / `⌘+` |
+| Riduci zoom | `Ctrl+Meno` / `⌘-` |
+| Adatta al contenuto | `Shift+1` (oppure `F`) |
+| Zoom sulla selezione | `Shift+2` |
+| Reimposta zoom | `Shift+0` |
+
+Il pulsante della mappa mostra o nasconde la minimappa (anche con `M`), che si apre in una scheda sopra questi pannelli. Sui dispositivi touch i pannelli non compaiono: annulla/ripristina è nella barra in basso e lo zoom si fa con le dita.
 
 Apri direttamente le Preferenze con **⌘,** su macOS o **Ctrl+,** sugli altri sistemi, anche mentre stai scrivendo.
 
@@ -344,11 +354,12 @@ Con un elemento selezionato, il **pannello Proprietà** (icona a cursori nella t
 |--------|-----|
 | Pan | Trascinamento con clic centrale, oppure `Alt+trascina` |
 | Zoom | Rotella del mouse, oppure pizzico su trackpad/touch |
-| Adatta tutti gli elementi | `F` |
+| Adatta tutti gli elementi | `Shift+1` oppure `F` |
+| Zoom sulla selezione | `Shift+2` |
 | Zoom avanti / indietro | `Ctrl+Più` / `Ctrl+Meno` |
 | Reimposta zoom al 100% | `Shift+0` |
 | Mostra/nascondi tutti i pannelli | `\` (backslash) |
-| Minimappa | Angolo in basso a destra: clicca o trascina la minimappa per spostare la vista |
+| Minimappa | Pulsante della mappa nell’angolo in basso a sinistra, oppure `M`: clicca o trascina la minimappa per spostare la vista |
 
 ---
 
@@ -366,7 +377,7 @@ Premi `Ctrl+F` per cercare elementi sul canvas in base alla loro etichetta o al 
 
 ## Minimappa
 
-Un piccolo pannello panoramico nell'angolo in basso a destra mostra tutti gli elementi in scala ridotta. Il rettangolo blu rappresenta la vista corrente. Clicca in un punto qualsiasi della minimappa per spostarti lì; trascina per fare pan in continuo. Premi `M`, oppure usa **Mostra minimappa** nelle Preferenze del menu principale, per mostrarla o nasconderla.
+Una piccola scheda panoramica sopra i controlli in basso a sinistra mostra tutti gli elementi in scala ridotta. Il rettangolo blu rappresenta la vista corrente. Clicca in un punto qualsiasi della minimappa per spostarti lì; trascina per fare pan in continuo. Fai clic sul pulsante della mappa accanto alla percentuale di zoom, premi `M`, oppure usa **Mostra minimappa** nelle Preferenze del menu principale, per mostrarla o nasconderla.
 
 ---
 
@@ -471,7 +482,8 @@ Passa tra i temi **Scuro**, **Chiaro** e **Sistema** da **Menu → Tema**. La tu
 | `Esc` | Torna a Selezione / esci dal gruppo / deseleziona |
 | `G` | Attiva/disattiva griglia |
 | `M` | Mostra/nascondi la minimappa |
-| `F` | Adatta il canvas agli elementi |
+| `Shift+1` / `F` | Adatta il canvas agli elementi |
+| `Shift+2` | Zoom sulla selezione |
 | `Ctrl+Più` | Zoom avanti |
 | `Ctrl+Meno` | Zoom indietro |
 | `Shift+0` | Reimposta zoom al 100% |

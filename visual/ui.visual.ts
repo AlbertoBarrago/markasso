@@ -129,6 +129,15 @@ for (const theme of THEMES) {
       await snap(page, `${theme}-canvas`);
     });
 
+    test('zoom menu', async ({ page }, testInfo) => {
+      // The bottom-left controls are a desktop (fine pointer) feature.
+      test.skip(testInfo.project.name === 'mobile');
+      await openApp(page, { theme, board: true });
+      await page.locator('.bc-zoom-level').click();
+      await expect(page.locator('#bc-zoom-menu')).toBeVisible();
+      await snap(page, `${theme}-zoom-menu`);
+    });
+
     test('empty-canvas hints on a first visit', async ({ page }) => {
       await openApp(page, { theme, board: false });
       await expect(page.locator('#empty-hints .eh-center')).toBeVisible();

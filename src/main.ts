@@ -13,6 +13,7 @@ import {
 import { initSession, loadSession } from './io/session';
 import { decodeScene, isShareHash } from './io/share';
 import { initAgentChatPanel } from './ui/agent_chat_panel';
+import { initBottomControls } from './ui/bottom_controls';
 import { initCanvasView } from './ui/canvas_view';
 import { initCloudBoards } from './ui/cloud_boards';
 import { initCommandPalette } from './ui/command_palette';
@@ -179,6 +180,7 @@ async function bootstrap(): Promise<void> {
     historyActions,
   );
   initMinimap(workspace, hist);
+  initBottomControls(workspace, appEl, hist, historyActions);
   initElementSearch(workspace, hist);
   initLibraryPanel(workspace, hist, canvas);
   initAgentChatPanel(workspace, hist);
