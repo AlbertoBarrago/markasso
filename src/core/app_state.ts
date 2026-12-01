@@ -13,6 +13,7 @@ export type ActiveTool =
   | 'select'
   | 'hand'
   | 'eraser'
+  | 'laser'
   | DrawableTool
   | 'rombo'
   | 'sticky';

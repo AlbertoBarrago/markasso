@@ -35,6 +35,7 @@ Select a tool from the toolbar or press its keyboard shortcut.
 | Flowchart shape | `S` | Draw the flowchart symbol last picked in the Library |
 | Library    | `I` | Open the Library: flowchart shapes and icons (see below) |
 | Eraser     | `0` | Erase elements by clicking or dragging over them |
+| Laser pointer | `K` | Point at things with a red trail that fades (**⋯ More tools**) |
 
 There is no separate curve tool: drag the midpoint handle of a line after placement to bend it into a quadratic bezier (see Connector Editing below).
 
@@ -103,6 +104,10 @@ There is no separate curve tool. Draw a line, then drag the control point (diamo
 
 ### Pen (Freehand)
 Hold and drag to draw. The stroke is automatically smoothed when you release. The pen tool stays active after each stroke so you can keep drawing without re-selecting. Stylus pressure is recorded when available.
+
+### Laser pointer
+
+Pick **⋯ More tools → Laser pointer** or press `K`, then drag: a red trail follows the pointer and fades within a second, so you can point at things while you talk without drawing anything. Nothing is created, undone or saved. In a live session everyone sees the trail, drawn in the color of the person pointing.
 
 ### Eraser
 Select the Eraser tool (`0`) then click or drag over elements to delete them. The topmost element under the cursor is erased first. Locked elements are skipped. A glowing slash trail follows the cursor for visual feedback. Elements highlight as the eraser passes over them.
@@ -474,6 +479,7 @@ Switch between **Dark**, **Light**, and **System** themes from **Menu → Prefer
 | `S` | Flowchart shape (last picked symbol) |
 | `I` | Open / close the Library |
 | `0` | Eraser |
+| `K` | Laser pointer |
 | `?` | Open keyboard shortcuts help dialog |
 | `Escape` | Back to Select / exit group / deselect |
 | `G` | Toggle grid |

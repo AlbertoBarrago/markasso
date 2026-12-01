@@ -25,6 +25,7 @@ import type { History } from '../engine/history';
 import { t } from '../i18n';
 import {
   getRemoteCursors,
+  remoteLaserTrails,
   sendLocalCursor,
   subscribeCursors,
 } from '../io/presence';
@@ -54,6 +55,8 @@ import { followViewport, TEXT_EDITOR_Z_INDEX } from '../tools/editor_overlay';
 import { EllipseTool } from '../tools/ellipse_tool';
 import { EraserTool, type SlashPoint } from '../tools/eraser_tool';
 import { HandTool } from '../tools/hand_tool';
+import { LaserTool } from '../tools/laser_tool';
+import { LASER_COLOR, type LaserTrail } from '../tools/laser_trail';
 import { LineTool } from '../tools/line_tool';
 import { PenTool } from '../tools/pen_tool';
 import { RectangleTool } from '../tools/rectangle_tool';
@@ -75,6 +78,7 @@ const TOOLS: Record<ActiveTool, Tool> = {
   select: new SelectTool(),
   hand: new HandTool(),
   eraser: new EraserTool(),
+  laser: new LaserTool(),
   rectangle: new RectangleTool(),
   ellipse: new EllipseTool(),
   line: new LineTool(),
@@ -185,6 +189,19 @@ export function initCanvasView(
   }
 
   // Event listeners
+  /**
+   * Sends our pointer to the live session, with the laser pointer's pressed
+   * state so peers draw its trail (presence.ts).
+   */
+  const laserTool = TOOLS.laser as LaserTool;
+  function shareCursor(wx: number, wy: number): void {
+    sendLocalCursor(
+      wx,
+      wy,
+      history.present.appState.activeTool === 'laser' && laserTool.pressed,
+    );
+  }
+
   canvas.addEventListener('mousedown', (e) => {
     closeLabelEditor();
     // Commit before another tool can start a history drag transaction.
@@ -208,6 +225,7 @@ export function initCanvasView(
     const [wx, wy] = getWorldCoords(e);
     gesture.begin(getActiveTool());
     getActiveTool().onMouseDown(e, wx, wy, toolCtx);
+    shareCursor(wx, wy);
     needsRender = true;
   });
 
@@ -223,8 +241,8 @@ export function initCanvasView(
       return;
     }
     const [wx, wy] = getWorldCoords(e);
-    sendLocalCursor(wx, wy);
     getActiveTool().onMouseMove(e, wx, wy, toolCtx);
+    shareCursor(wx, wy);
     const cursor = getActiveTool().getCursor(wx, wy, toolCtx);
     canvas.style.cursor = cursor;
     needsRender = true;
@@ -240,6 +258,7 @@ export function initCanvasView(
     if (e.button !== 0) return;
     const [wx, wy] = getWorldCoords(e);
     if (!gesture.cancelled) getActiveTool().onMouseUp(e, wx, wy, toolCtx);
+    shareCursor(wx, wy);
     gesture.end();
     needsRender = true;
   });
@@ -457,6 +476,7 @@ export function initCanvasView(
           wy,
           toolCtx,
         );
+        shareCursor(wx, wy);
         needsRender = true;
 
         // Long-press timer
@@ -529,7 +549,7 @@ export function initCanvasView(
         lastTouchMoveTime = now;
         const [wx, wy] = getWorldCoordsFromTouch(t);
         if (gesture.cancelled) return;
-        sendLocalCursor(wx, wy);
+        shareCursor(wx, wy);
         getActiveTool().onMouseMove(
           syntheticMouse('mousemove', t.clientX, t.clientY),
           wx,
@@ -600,6 +620,7 @@ export function initCanvasView(
             wy,
             toolCtx,
           );
+          shareCursor(wx, wy);
           gesture.end();
           // Touch pan inertia — only when panning, not drawing
           if (history.present.appState.activeTool === 'hand') {
@@ -748,11 +769,19 @@ export function initCanvasView(
   // rAF render loop
   function loop(): void {
     ensureCanvasBuffer();
-    // Keep rendering while eraser slash trail is fading out
+    // Keep rendering while the eraser or laser trails are fading out
     if ((TOOLS.eraser as EraserTool).pruneTrail()) needsRender = true;
+    const now = performance.now();
+    const laserTrails = [
+      { trail: laserTool.trail, color: LASER_COLOR },
+      ...remoteLaserTrails(now),
+    ].filter(({ trail }) => trail.prune(now) || trail.active);
+    if (laserTrails.length > 0) needsRender = true;
     if (needsRender) {
       needsRender = false;
       renderFrame();
+      for (const { trail, color } of laserTrails)
+        drawLaserTrail(ctx2d, trail, history.present.viewport, color, now);
       drawRemoteCursors();
     }
     requestAnimationFrame(loop);
@@ -1015,6 +1044,39 @@ export function initCanvasView(
     historyActions: gesture,
     editText,
   };
+}
+
+/** A laser trail: round segments in screen-pixel widths (laser_trail.ts). */
+function drawLaserTrail(
+  ctx2d: CanvasRenderingContext2D,
+  trail: LaserTrail,
+  viewport: { offsetX: number; offsetY: number; zoom: number },
+  color: string,
+  now: number,
+): void {
+  const dpr = window.devicePixelRatio;
+  ctx2d.save();
+  ctx2d.setTransform(
+    viewport.zoom * dpr,
+    0,
+    0,
+    viewport.zoom * dpr,
+    viewport.offsetX * dpr,
+    viewport.offsetY * dpr,
+  );
+  ctx2d.lineCap = 'round';
+  ctx2d.lineJoin = 'round';
+  ctx2d.strokeStyle = color;
+  ctx2d.shadowColor = color;
+  ctx2d.shadowBlur = 6 / viewport.zoom;
+  for (const { from, to, width } of trail.segments(now)) {
+    ctx2d.lineWidth = width / viewport.zoom;
+    ctx2d.beginPath();
+    ctx2d.moveTo(from.x, from.y);
+    ctx2d.lineTo(to.x, to.y);
+    ctx2d.stroke();
+  }
+  ctx2d.restore();
 }
 
 function drawSlashTrail(

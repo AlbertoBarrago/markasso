@@ -95,6 +95,8 @@ interface CursorMsg {
   y: number;
   color: string;
   name: string;
+  /** Pressed with the laser pointer; absent otherwise and from old clients. */
+  laser?: boolean;
 }
 interface PresenceMsg {
   type: 'presence';
@@ -515,6 +517,7 @@ export function joinLiveSession(
           y: msg.y,
           color: msg.color,
           name: msg.name,
+          laser: msg.laser === true,
         });
       } else if (msg.type === 'presence') {
         applyPeers(msg.peers);

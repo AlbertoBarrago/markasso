@@ -203,6 +203,8 @@
   "hintSelect": "クリックで選択 · ドラッグでマルキー · [[Del]] で削除",
   "hintHand": "ドラッグでパン · スクロールでズーム · [[Space]] でもパン",
   "hintEraser": "要素の上でドラッグして消去",
+  "hintLaser": "ドラッグして指し示す · 軌跡は自然に消えます",
+  "laserPointer": "レーザーポインター",
   "hintRectangle": "ドラッグで描画 · [[Shift]] で正方形",
   "hintEllipse": "ドラッグで描画 · [[Shift]] で円",
   "hintLine": "クリックで点を追加 · ダブルクリックで完了",

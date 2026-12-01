@@ -7,6 +7,7 @@ All notable changes to this project will be documented here.
 ## [Unreleased]
 
 ### Added
+- **Laser pointer, as in Excalidraw.** **⋯ More tools → Laser pointer** or `K`: drag to leave a red trail that fades within a second, to point at things without drawing. In a live session everyone sees it, in the color of the person pointing.
 - **Zen mode, as in Excalidraw.** `Alt+Z` (`⌥Z` on Mac) or **⋯ More tools → Zen mode** fades out the side panels, the live controls, undo / redo and the minimap, and leaves the toolbar and the zoom level without their island chrome. **Exit zen mode** at the bottom brings everything back; the choice is remembered. Not on touch screens.
 
 ### Fixed

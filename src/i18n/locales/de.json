@@ -203,6 +203,8 @@
   "hintSelect": "Klicken zum Auswählen · Ziehen für Marquee · [[Entf]] zum Löschen",
   "hintHand": "Ziehen zum Schwenken · Scrollen zum Zoomen · [[Leertaste]] schwenkt auch",
   "hintEraser": "Über Elemente ziehen zum Löschen",
+  "hintLaser": "Ziehen zum Zeigen · Die Spur verblasst von selbst",
+  "laserPointer": "Laserpointer",
   "hintRectangle": "Ziehen zum Zeichnen · [[Shift]] gedrückt für Quadrat",
   "hintEllipse": "Ziehen zum Zeichnen · [[Shift]] gedrückt für Kreis",
   "hintLine": "Klicken für Punkte · Doppelklick zum Beenden",

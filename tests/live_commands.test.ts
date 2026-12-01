@@ -94,6 +94,16 @@ describe('live room commands', () => {
     expect(carol.ofType('init')[0]?.commands).toEqual([]);
   });
 
+  it('relays the laser pointer flag on cursors, only as a literal true', async () => {
+    const { alice, bob } = await room();
+    alice.receive({ type: 'cursor', x: 10, y: 20, laser: true });
+    alice.receive({ type: 'cursor', x: 11, y: 21 });
+    alice.receive({ type: 'cursor', x: 12, y: 22, laser: 'yes' });
+    const cursors = bob.ofType('cursor');
+    expect(cursors.map((c) => c.laser)).toEqual([true, undefined, undefined]);
+    expect(cursors[0]).toMatchObject({ x: 10, y: 20 });
+  });
+
   it('leaves a malformed command out of a stored log', async () => {
     const { alice } = await room([
       create,

@@ -35,6 +35,7 @@ Seleziona uno strumento dalla toolbar o premi la sua scorciatoia da tastiera.
 | Forma flowchart | `S` | Disegna l'ultimo simbolo flowchart scelto nella Libreria |
 | Libreria    | `I` | Apri la Libreria: forme flowchart e icone (vedi sotto) |
 | Gomma       | `0` | Cancella elementi cliccando o trascinando sopra di essi |
+| Puntatore laser | `K` | Indica le cose con una scia rossa che svanisce (**⋯ Altri strumenti**) |
 
 Non esiste uno strumento curva separato: trascina la maniglia del punto medio di una linea dopo averla tracciata per piegarla in una curva di Bézier quadratica (vedi Modifica dei connettori più sotto).
 
@@ -103,6 +104,10 @@ Non esiste uno strumento curva separato. Disegna una linea, poi trascina il punt
 
 ### Penna (disegno a mano libera)
 Tieni premuto e trascina per disegnare. Il tratto viene smussato automaticamente al rilascio. Lo strumento penna resta attivo dopo ogni tratto così puoi continuare a disegnare senza riselezionarlo. La pressione dello stilo viene registrata quando disponibile.
+
+### Puntatore laser
+
+Scegli **⋯ Altri strumenti → Puntatore laser** o premi `K`, poi trascina: una scia rossa segue il puntatore e svanisce in un secondo, così puoi indicare le cose mentre parli senza disegnare nulla. Non crea elementi, non entra nella cronologia e non si salva. In una sessione live tutti vedono la scia, nel colore di chi la sta usando.
 
 ### Gomma
 Seleziona lo strumento Gomma (`0`) poi clicca o trascina sopra gli elementi per eliminarli. Viene cancellato per primo l'elemento più in alto sotto il cursore. Gli elementi bloccati vengono saltati. Una scia luminosa segue il cursore come feedback visivo. Gli elementi si evidenziano al passaggio della gomma.
@@ -474,6 +479,7 @@ Passa tra i temi **Scuro**, **Chiaro** e **Sistema** da **Menu → Preferenze �
 | `S` | Forma flowchart (ultimo simbolo scelto) |
 | `I` | Apri / chiudi la Libreria |
 | `0` | Gomma |
+| `K` | Puntatore laser |
 | `?` | Apri la finestra di aiuto scorciatoie |
 | `Esc` | Torna a Selezione / esci dal gruppo / deseleziona |
 | `G` | Attiva/disattiva griglia |
