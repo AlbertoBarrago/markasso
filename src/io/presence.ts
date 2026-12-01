@@ -1,4 +1,4 @@
-import { LaserTrail } from '../tools/laser_trail';
+import { LASER_COLOR, LaserTrail } from '../tools/laser_trail';
 import type { PeerInfo } from './realtime';
 
 export interface RemoteCursor {
@@ -140,7 +140,7 @@ export function remoteLaserTrails(
       laserTrails.delete(id);
       continue;
     }
-    out.push({ trail, color: cursors.get(id)?.color ?? '#ff0000' });
+    out.push({ trail, color: cursors.get(id)?.color ?? LASER_COLOR });
   }
   return out;
 }

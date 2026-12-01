@@ -25,6 +25,9 @@ export const DEFAULT_INK = { dark: '#e2e2ef', light: '#000000' } as const;
 /** Default canvas background of each theme, before the user picks one. */
 export const CANVAS_BG = { dark: '#080808', light: '#ffffff' } as const;
 
+/** The laser pointer's trail and icon, in both themes (Excalidraw's red). */
+export const LASER_COLOR = '#ff0000';
+
 /** Dark theme, the default (`:root`). */
 export const DARK: ThemeTokens = {
   'color-accent': '#c42059',
@@ -186,6 +189,7 @@ export const SHORT_VIEWPORT = '(height < 50rem)';
 /** Theme-independent tokens (`:root`). Keys are names without `--`. */
 export const SHARED: ThemeTokens = {
   spacing: SPACING,
+  'color-laser': LASER_COLOR,
 
   'text-2xs': '0.6875rem',
   'text-xs': '0.75rem',

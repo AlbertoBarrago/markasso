@@ -17,8 +17,8 @@ export interface LaserPoint {
 export const LASER_DECAY_MS = 1000;
 /** Points beyond the last this many of a stroke start thinning (DECAY_LENGTH). */
 export const LASER_DECAY_LENGTH = 50;
-/** Excalidraw's DEFAULT_LASER_COLOR. */
-export const LASER_COLOR = '#ff0000';
+/** The trail's color: a design token (Excalidraw's DEFAULT_LASER_COLOR). */
+export { LASER_COLOR } from '../design/tokens';
 /** Width of a fresh segment, in screen pixels. */
 export const LASER_WIDTH = 5;
 
