@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type DockRect,
   nearestDock,
+  parseSavedDock,
   toolbarDocks,
 } from '../src/ui/toolbar_docking';
 
@@ -9,7 +10,7 @@ const viewport = { width: 1280, height: 800 };
 const toolbar = { width: 560, height: 46 };
 function expectClear(obstacles: DockRect[], width = 1280) {
   const docks = toolbarDocks({ width, height: 800 }, toolbar, obstacles);
-  expect(docks.length).toBe(6);
+  expect(docks.length).toBe(2);
   for (const dock of docks) {
     expect(dock.x).toBeGreaterThanOrEqual(16);
     expect(dock.x + toolbar.width).toBeLessThanOrEqual(width - 16);
@@ -28,18 +29,14 @@ function expectClear(obstacles: DockRect[], width = 1280) {
 }
 
 describe('toolbar docking', () => {
-  it('offers the six edge positions and chooses the nearest one', () => {
+  it('offers the top and bottom positions and chooses the nearest one', () => {
     const docks = toolbarDocks(viewport, toolbar, []);
     expect(docks).toEqual([
-      { id: 'top-left', x: 16, y: 16 },
       { id: 'top-center', x: 360, y: 16 },
-      { id: 'top-right', x: 704, y: 16 },
-      { id: 'bottom-left', x: 16, y: 738 },
       { id: 'bottom-center', x: 360, y: 738 },
-      { id: 'bottom-right', x: 704, y: 738 },
     ]);
     expect(nearestDock(docks, { x: 380, y: 200 })?.id).toBe('top-center');
-    expect(nearestDock(docks, { x: 700, y: 600 })?.id).toBe('bottom-right');
+    expect(nearestDock(docks, { x: 700, y: 600 })?.id).toBe('bottom-center');
   });
   it('clears the menu and live controls at the top', () => {
     expectClear([
@@ -67,16 +64,16 @@ describe('toolbar docking', () => {
       { x: 16, y: 72, width: 230, height: 620 },
     ]);
   });
-  it('returns to the edge when a panel is hidden', () => {
-    const obstacle = { x: 16, y: 738, width: 164, height: 46 };
+  it('returns to the centre when a panel is hidden', () => {
+    const obstacle = { x: 400, y: 738, width: 200, height: 46 };
     const before = toolbarDocks(viewport, toolbar, [obstacle]).find(
-      (d) => d.id === 'bottom-left',
+      (d) => d.id === 'bottom-center',
     )!;
     const after = toolbarDocks(viewport, toolbar, []).find(
-      (d) => d.id === 'bottom-left',
+      (d) => d.id === 'bottom-center',
     )!;
-    expect(before.x).toBe(188);
-    expect(after.x).toBe(16);
+    expect(before.x).toBe(608);
+    expect(after.x).toBe(360);
   });
   it('reserves a toolbar and hint envelope beside full-height side panels', () => {
     const envelope = { width: 500, height: 84 };
@@ -106,5 +103,26 @@ describe('toolbar docking', () => {
     ).toEqual([]);
     expect(toolbarDocks({ width: 400, height: 200 }, toolbar, [])).toEqual([]);
     expect(nearestDock([], { x: 0, y: 0 })).toBeUndefined();
+  });
+});
+
+describe('saved toolbar position', () => {
+  it('keeps the band of a left or right dock from before 1.32', () => {
+    for (const align of ['left', 'center', 'right']) {
+      expect(parseSavedDock(`top-${align}`)).toEqual({ anchor: 'top-center' });
+      expect(parseSavedDock(`bottom-${align}`)).toEqual({
+        anchor: 'bottom-center',
+      });
+    }
+  });
+  it('returns free coordinates from older versions as legacy', () => {
+    expect(parseSavedDock({ x: 10, y: 700 })).toEqual({
+      legacy: { x: 10, y: 700 },
+    });
+  });
+  it('ignores anything else', () => {
+    for (const saved of [null, 'middle', 'top-middle', 42, { x: 'a', y: 1 }])
+      expect(parseSavedDock(saved)).toBeNull();
+    expect(parseSavedDock({ x: Number.NaN, y: 1 })).toBeNull();
   });
 });

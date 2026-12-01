@@ -55,11 +55,11 @@ La toolbar è dedicata al disegno. Nelle finestre strette penna, testo, nota e g
 
 ### Spostare la toolbar
 
-La toolbar parte in basso al centro. La **maniglia di spostamento** (sei puntini) permette di agganciarla in **sei posizioni**: in alto o in basso, a sinistra, al centro o a destra.
+La toolbar parte in basso al centro. La **maniglia di spostamento** (sei puntini) permette di agganciarla **in alto** o **in basso**, al centro (o il più vicino possibile al centro, se menu, minimappa o pannelli aperti occupano lo spazio).
 
 - **Trascina** la maniglia verso un punto evidenziato: frecce e anteprima mostrano l’aggancio prima del rilascio.
 - **Fai clic** sulla maniglia, poi sulla posizione desiderata, per spostarla senza trascinare. Premi `Esc` o fai di nuovo clic sulla maniglia per annullare.
-- Con la maniglia selezionata, **← / →** cambiano l’allineamento e **↑ / ↓** scelgono alto o basso.
+- Con la maniglia selezionata, **↑ / ↓** scelgono alto o basso.
 - **Doppio clic** sulla maniglia o **Home** ripristina l’aggancio in basso al centro.
 
 La posizione viene ricordata tra le sessioni e si adatta agli ingombri di menu, minimappa, pannelli e controlli visibili. I suggerimenti seguono la toolbar: sopra quando è in basso, sotto quando è in alto; i menu degli strumenti si aprono verso l’interno dello schermo.
