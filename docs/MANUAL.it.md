@@ -64,7 +64,7 @@ La toolbar parte in basso al centro. La **maniglia di spostamento** (sei puntini
 
 La posizione viene ricordata tra le sessioni e si adatta agli ingombri di menu, minimappa, pannelli e controlli visibili. I suggerimenti seguono la toolbar: sopra quando è in basso, sotto quando è in alto; i menu degli strumenti si aprono verso l’interno dello schermo.
 
-Su desktop l’angolo in basso a sinistra mostra sempre due piccoli pannelli. Il primo contiene la percentuale di zoom corrente e il pulsante della minimappa; accanto ci sono **Annulla** e **Ripristina**. Fai clic sulla percentuale per aprire il menu dello zoom:
+Su desktop l’angolo in basso a sinistra mostra due piccoli pannelli (si possono nascondere da **Menu → Preferenze**: **Mostra controlli zoom**, **Mostra annulla e ripeti**). Il primo contiene la percentuale di zoom corrente e il pulsante della minimappa; accanto ci sono **Annulla** e **Ripristina**. Fai clic sulla percentuale per aprire il menu dello zoom:
 
 | Voce | Scorciatoia |
 |------|-------------|

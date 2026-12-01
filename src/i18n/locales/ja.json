@@ -193,6 +193,8 @@
   "curve": "曲線",
   "polygon": "ポリゴン",
   "showMinimap": "ミニマップを表示",
+  "showZoomControls": "ズーム操作を表示",
+  "showHistoryControls": "元に戻す・やり直しを表示",
   "hintSelect": "クリックで選択 · ドラッグでマルキー · [[Del]] で削除",
   "hintHand": "ドラッグでパン · スクロールでズーム · [[Space]] でもパン",
   "hintEraser": "要素の上でドラッグして消去",

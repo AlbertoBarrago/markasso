@@ -512,6 +512,11 @@ body.ui-hidden #mobile-actions {
 body.ui-hidden #bottom-controls {
   display: none;
 }
+/* Each island can be hidden from Preferences (settings.ts). */
+.zoom-controls-hidden #bottom-controls .bc-zoom,
+.history-controls-hidden #bottom-controls .bc-history {
+  display: none;
+}
 /* The minimap is not drawn below 48rem (overlays.css): no toggle for it. */
 @media (width < 48rem) {
   .bc-map {
