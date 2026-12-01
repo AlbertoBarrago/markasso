@@ -4,6 +4,7 @@ import type { Element } from '../elements/element';
 import type { History } from '../engine/history';
 import { t } from '../i18n';
 import { validateElements, validateViewport } from './element_validation';
+import { readStorage } from './safe_storage';
 
 const STORAGE_KEY = 'markasso-session';
 const DEBOUNCE_MS = 500;
@@ -32,11 +33,7 @@ export interface SessionData {
  * and after its questions, to notice another tab writing meanwhile.
  */
 export function readStoredSession(): string | null {
-  try {
-    return localStorage.getItem(STORAGE_KEY);
-  } catch {
-    return null;
-  }
+  return readStorage(STORAGE_KEY);
 }
 
 export function loadSession(): SessionData | null {

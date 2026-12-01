@@ -206,7 +206,7 @@ export function initCommandPalette(
         id: 'laser',
         label: t('laserPointer'),
         hint: 'K',
-        icon: `<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g style="color: var(--color-laser)"><circle cx="14.5" cy="5.5" r="2" fill="currentColor"/><path d="M12.8 7.2L4 16M3 9.5l2 .5M6.5 3l.5 2M10 3.5l-.5 1.5"/></g></svg>`,
+        icon: `<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g class="laser-ink"><circle cx="14.5" cy="5.5" r="2" fill="currentColor"/><path d="M12.8 7.2L4 16M3 9.5l2 .5M6.5 3l.5 2M10 3.5l-.5 1.5"/></g></svg>`,
       },
       {
         id: 'eraser',

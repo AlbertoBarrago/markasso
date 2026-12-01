@@ -195,11 +195,21 @@ export function initCanvasView(
    */
   const laserTool = TOOLS.laser as LaserTool;
   function shareCursor(wx: number, wy: number): void {
-    sendLocalCursor(
-      wx,
-      wy,
-      history.present.appState.activeTool === 'laser' && laserTool.pressed,
-    );
+    sharedPressed =
+      history.present.appState.activeTool === 'laser' && laserTool.pressed;
+    sharedAt = [wx, wy];
+    sendLocalCursor(wx, wy, sharedPressed);
+  }
+  /** Whether peers last heard the laser as pressed, and where. */
+  let sharedPressed = false;
+  let sharedAt: [number, number] = [0, 0];
+  /**
+   * After a release: tells peers the laser is up, at the release point. A
+   * press that started off the canvas (a toolbar or dialog click) sends
+   * nothing, so the cursor does not jump there.
+   */
+  function shareRelease(wx: number, wy: number): void {
+    if (sharedPressed) shareCursor(wx, wy);
   }
 
   canvas.addEventListener('mousedown', (e) => {
@@ -258,7 +268,7 @@ export function initCanvasView(
     if (e.button !== 0) return;
     const [wx, wy] = getWorldCoords(e);
     if (!gesture.cancelled) getActiveTool().onMouseUp(e, wx, wy, toolCtx);
-    shareCursor(wx, wy);
+    shareRelease(wx, wy);
     gesture.end();
     needsRender = true;
   });
@@ -620,7 +630,7 @@ export function initCanvasView(
             wy,
             toolCtx,
           );
-          shareCursor(wx, wy);
+          shareRelease(wx, wy);
           gesture.end();
           // Touch pan inertia — only when panning, not drawing
           if (history.present.appState.activeTool === 'hand') {
@@ -767,6 +777,7 @@ export function initCanvasView(
   });
 
   // rAF render loop
+  let laserDrawn = false;
   function loop(): void {
     ensureCanvasBuffer();
     // Keep rendering while the eraser or laser trails are fading out
@@ -776,7 +787,17 @@ export function initCanvasView(
       { trail: laserTool.trail, color: LASER_COLOR },
       ...remoteLaserTrails(now),
     ].filter(({ trail }) => trail.prune(now) || trail.active);
-    if (laserTrails.length > 0) needsRender = true;
+    // One more frame once the last trail is gone, or its final segment
+    // would stay painted on an idle canvas.
+    if (laserTrails.length > 0 || laserDrawn) needsRender = true;
+    laserDrawn = laserTrails.length > 0;
+    // A stroke ended without a release (cancelled by a second finger or the
+    // system, or the tool switched mid-drag): peers still think it is down.
+    if (
+      sharedPressed &&
+      !(history.present.appState.activeTool === 'laser' && laserTool.pressed)
+    )
+      shareCursor(...sharedAt);
     if (needsRender) {
       needsRender = false;
       renderFrame();

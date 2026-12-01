@@ -10,8 +10,10 @@ import {
 
 const STORAGE_KEY = 'markasso-toolbar-pos';
 const HINTS = '#hint-bar, #shortcuts-hint';
+// .zen-exit: in zen mode a bottom toolbar on a narrow window would
+// otherwise cover Exit zen mode.
 const OBSTACLES =
-  '.tb-island-topleft, .tb-island-topright, #minimap, #bottom-controls .tb-island';
+  '.tb-island-topleft, .tb-island-topright, #minimap, #bottom-controls .tb-island, .zen-exit';
 
 /** The docked toolbar, once toolbar.ts has laid it out. */
 let control: ToolbarDockControl | null = null;

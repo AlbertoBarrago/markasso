@@ -478,6 +478,11 @@ body.agent-chat-open .bottom-controls-right #minimap {
   visibility: hidden;
 }
 
+/* The laser pointer's icon is drawn in the laser's own red. */
+.laser-ink {
+  color: var(--color-laser);
+}
+
 /* The active entry of More tools (the current tool, zen mode on): the
    selected look of .ui-button (components.css), so it reads the same as the
    selected tool on the pill. */

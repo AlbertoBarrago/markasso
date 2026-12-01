@@ -6,6 +6,7 @@ import { exportMarkasso } from '../io/markasso';
 import { getLiveSessionUrl } from '../io/realtime';
 import { flushSession, loadSession, readStoredSession } from '../io/session';
 import { exportPNG, exportSVG } from '../rendering/export';
+import { imagesReady } from '../rendering/image_cache';
 import {
   type CloudBoardStatus,
   cloudBoardStatus,
@@ -20,8 +21,9 @@ import { leaveLiveFromUi } from './live_leave';
  *
  * - `leaveLive`: a live session is on; replacing the scene would clear the
  *   board for everyone, so the session is left first.
- * - `replaceLocalDrawing`: on a cloud board link the browser still keeps a
- *   drawing of its own, which a new board (on the root URL) replaces.
+ * - `replaceLocalDrawing`: the browser keeps a drawing that is not the one
+ *   on the canvas (behind a cloud board link, or saved by another tab while
+ *   this one shows an empty board), which a new board replaces.
  * - `cloudChanges`: the cloud board has edits not on the server yet, or is
  *   gone from the server (the canvas is its last copy).
  * - `keepLocalBoard`: the local drawing on the canvas only lives in this
@@ -56,6 +58,8 @@ export function newBoardQuestions(s: NewBoardSituation): NewBoardQuestion[] {
       questions.push('cloudChanges');
   } else if (s.elements > 0) {
     questions.push('keepLocalBoard');
+  } else if (s.savedLocalDrawing) {
+    questions.push('replaceLocalDrawing');
   }
   return questions;
 }
@@ -71,6 +75,7 @@ interface Fingerprint {
   stored: string | null;
   cloudId: string | null;
   dirty: boolean;
+  missing: boolean;
 }
 
 function fingerprint(history: History): Fingerprint {
@@ -80,6 +85,7 @@ function fingerprint(history: History): Fingerprint {
     stored: readStoredSession(),
     cloudId: cloud.id,
     dirty: cloud.dirty,
+    missing: cloud.missing,
   };
 }
 
@@ -88,7 +94,8 @@ function sameFingerprint(a: Fingerprint, b: Fingerprint): boolean {
     a.elements === b.elements &&
     a.stored === b.stored &&
     a.cloudId === b.cloudId &&
-    a.dirty === b.dirty
+    a.dirty === b.dirty &&
+    a.missing === b.missing
   );
 }
 
@@ -108,6 +115,8 @@ async function downloadThenConfirm(
   history: History,
   copy: Copy,
 ): Promise<boolean> {
+  // Nothing drawn, nothing to keep: no file would be downloaded.
+  if (copy.elements.length === 0) return true;
   const format = await dialog({
     title: t('newBoardFormatTitle'),
     message: t('newBoardFormatMessage'),
@@ -119,8 +128,12 @@ async function downloadThenConfirm(
   });
   if (format === null) return false;
   const scene = { ...history.present, ...copy };
-  if (format === 'newBoardFormatPng') exportPNG(scene);
-  else if (format === 'newBoardFormatSvg') exportSVG(scene);
+  // A drawing restored from storage may not have drawn its images yet: the
+  // PNG is painted at once, so it waits for them instead of a placeholder.
+  if (format === 'newBoardFormatPng') {
+    await imagesReady(imageSources(copy.elements));
+    exportPNG(scene);
+  } else if (format === 'newBoardFormatSvg') exportSVG(scene);
   else exportMarkasso(copy);
   // The browser only starts the download: starting blank stays a choice.
   return (
@@ -130,6 +143,17 @@ async function downloadThenConfirm(
       choices: [{ key: 'newBoardStart', primary: true }],
     })) === 'newBoardStart'
   );
+}
+
+/** The images an export draws: image elements and embedded icons. */
+function imageSources(elements: ReadonlyArray<Element>): string[] {
+  const sources: string[] = [];
+  for (const el of elements) {
+    if (el.type === 'image') sources.push(el.src);
+    else if (el.type === 'stencil' && el.source.kind === 'embedded')
+      sources.push(el.source.src);
+  }
+  return sources;
 }
 
 /** What is on the canvas now. */
@@ -249,6 +273,9 @@ export async function startNewBoard(history: History): Promise<boolean> {
       await dialog({ title: t('newBoardTitle'), message: t('newBoardBusy') });
       return false;
     }
+    // This tab's own pending autosave first: a drawing stored after it is
+    // another tab's, not this canvas.
+    if (!cloudBoardStatus(history).onRoute) flushSession();
     /** The stored drawing just saved to the cloud: nothing to ask for it. */
     let uploaded: string | null = null;
     for (let round = 0; round < 3; round++) {
@@ -261,8 +288,10 @@ export async function startNewBoard(history: History): Promise<boolean> {
         savedLocalDrawing: before.stored !== null && before.stored !== uploaded,
       });
       for (const question of questions) {
+        // What was stored when the questions were asked: another tab may
+        // write a different drawing while the upload runs.
         const go = await ask(question, history, () => {
-          uploaded = readStoredSession();
+          uploaded = before.stored;
         });
         if (!go) return false;
       }
