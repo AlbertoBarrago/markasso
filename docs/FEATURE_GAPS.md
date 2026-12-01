@@ -32,3 +32,16 @@ Status: `idea` (not evaluated), `wanted` (agreed, not planned), `planned` (has a
 | View mode | A local read-only mode to look around without editing | Read-only only for cloud boards without an edit link | idea |
 | Input: trackpad or mouse | Picks how the wheel behaves (pan or zoom) | One behavior for both: the wheel pans, `Ctrl` + wheel or a pinch zooms | idea |
 | Select on wrap or overlap | Marquee selects elements fully inside or merely touched | Fully inside only | idea |
+
+## Storage
+
+| Feature | What it does | What Markasso has today | Status |
+|---|---|---|---|
+| External storage | Open and autosave a `.markasso` file in the user's own Google Drive, OneDrive or iCloud Drive (asked for by users, 2026-12-01) | Browser storage, file download and upload, Markasso Cloud | wanted |
+
+Notes for the plan of External storage:
+
+- Google Drive (Picker plus Drive API, `drive.file` scope) and OneDrive (Microsoft Graph plus its file picker) work from the browser alone, with no worker in between. Each needs an OAuth app registration and a consent screen review.
+- iCloud Drive has no web API for files: CloudKit JS stores data in the app's own container, not as files the user sees. The File System Access API (a real file in a synced folder) reaches iCloud Drive, Dropbox and OneDrive on desktop Chrome and Edge, not Safari: the cheapest first step.
+- It needs a "where the board lives" abstraction (local, Markasso Cloud, external file) instead of more branches in the cloud code: a refactor of its own.
+- Commercial question first: free saving to Drive removes a reason to pay for Markasso Cloud, which would keep live sessions and agents.
