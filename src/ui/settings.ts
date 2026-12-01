@@ -69,6 +69,8 @@ export interface UISettings {
   showTips: boolean;
   /** Where selection and tool styles live (desktop only). */
   styleControls: StyleControlsMode;
+  /** Which bottom corner holds the zoom, minimap and undo controls. */
+  bottomControlsSide: 'left' | 'right';
 }
 
 const STORAGE_KEY = 'markasso-ui-settings';
@@ -86,6 +88,7 @@ export function loadSettings(): UISettings {
     showHistoryControls: true,
     showTips: true,
     styleControls: 'panel',
+    bottomControlsSide: 'left',
   };
   try {
     const raw = readStorage(STORAGE_KEY);
@@ -96,6 +99,8 @@ export function loadSettings(): UISettings {
       };
       // Unknown values from older or edited storage fall back to the panel.
       if (stored.styleControls !== 'floating') stored.styleControls = 'panel';
+      if (stored.bottomControlsSide !== 'right')
+        stored.bottomControlsSide = 'left';
       return stored;
     }
   } catch {
@@ -117,6 +122,10 @@ export function applySettings(appEl: HTMLElement, s: UISettings): void {
   appEl.classList.toggle('zoom-controls-hidden', !s.showZoomControls);
   appEl.classList.toggle('history-controls-hidden', !s.showHistoryControls);
   appEl.classList.toggle('tips-hidden', !s.showTips);
+  appEl.classList.toggle(
+    'bottom-controls-right',
+    s.bottomControlsSide === 'right',
+  );
   setStyleControlsMode(s.styleControls);
 }
 
@@ -476,6 +485,19 @@ export function initSettings(
             kbd('M'),
           ) +
           `<li role="none" id="sp-corner-controls"><ul role="group">${
+            segmentedRow(
+              t('bottomControlsSide'),
+              (['left', 'right'] as const)
+                .map((side) =>
+                  segment(
+                    `data-bottom-side="${side}"`,
+                    '',
+                    t(side === 'left' ? 'sideLeft' : 'sideRight'),
+                    true,
+                  ),
+                )
+                .join(''),
+            ) +
             checkItem(
               'menuitemcheckbox',
               'id="sp-zoom-controls"',
@@ -748,6 +770,11 @@ export function initSettings(
     });
     const { gridVisible, gridType } = history.present.appState;
     setChecked(panel.querySelector('#sp-tips-visible')!, current.showTips);
+    panel.querySelectorAll<HTMLElement>('[data-bottom-side]').forEach((b) => {
+      const isActive = b.dataset.bottomSide === current.bottomControlsSide;
+      b.classList.toggle('active', isActive);
+      setChecked(b, isActive);
+    });
     setChecked(
       panel.querySelector('#sp-zoom-controls')!,
       current.showZoomControls,
@@ -919,6 +946,17 @@ export function initSettings(
       syncPanel();
     });
   }
+  panel.querySelectorAll<HTMLElement>('[data-bottom-side]').forEach((b) => {
+    b.addEventListener('click', () => {
+      current = {
+        ...current,
+        bottomControlsSide: b.dataset.bottomSide === 'right' ? 'right' : 'left',
+      };
+      saveSettings(current);
+      applySettings(appEl, current);
+      syncPanel();
+    });
+  });
   panel.querySelectorAll<HTMLElement>('[data-style-controls]').forEach((b) => {
     b.addEventListener('click', () => {
       current = {
