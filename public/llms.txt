@@ -2,7 +2,7 @@
 
 > Markasso is the whiteboard your AI agents draw on: an open source, browser-based whiteboard for diagrams (architecture, flowcharts, sketches) with an MCP server, so Claude, Codex, Gemini or any MCP client can create, read and edit real, editable diagrams, alone or live on a board shared with people. No account; boards are local `.markasso` files or share links.
 
-Markasso runs at https://markasso.it (web app) and as a native Mac app. Diagrams are made of shapes, connected arrows, text and icons that stay editable by hand after an agent draws them.
+Markasso runs at https://markasso.it (web app). Diagrams are made of shapes, connected arrows, text and icons that stay editable by hand after an agent draws them.
 
 ## Connect an agent
 
@@ -29,6 +29,5 @@ Also listed in the official MCP Registry as `io.github.AlbertoBarrago/markasso`.
 
 ## Optional
 
-- [Markasso Cloud](https://markasso.it/cloud/): paid add-on for cloud boards synced between web and Mac, and for inviting agents into live sessions
-- [Markasso for Mac](https://markasso.it/mac/): the native app
+- [Markasso Cloud](https://markasso.it/cloud/): paid add-on for cloud boards synced across browsers and devices, and for inviting agents into live sessions
 - [Source code](https://github.com/AlbertoBarrago/markasso): MIT licensed

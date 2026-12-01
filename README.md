@@ -99,11 +99,12 @@ The core (scene, reducer, renderer, tools) stays dependency-free. A dependency i
 - **Diagram libraries**: flowchart shapes, generic architecture icons, the Kubernetes icon set, and official AWS, Azure and Google Cloud packs imported from their ZIP (kept local, never redistributed)
 - **Realtime collaboration**: live sessions over a Cloudflare Durable Object, with remote cursors and shared undo
 - **AI agents**: an MCP server lets agents build diagrams or draw live on a shared board (see above)
-- **Markasso Cloud** (optional, paid): cloud boards synced between web and Mac, AI agents invited into live sessions
-- **Mac app**: a native macOS app with real `.markasso` documents ([markasso.it/mac](https://markasso.it/mac/))
+- **Markasso Cloud** (optional, paid): cloud boards synced across browsers and devices, AI agents invited into live sessions
 - **Import & export**: `.markasso` files, Mermaid (flowchart, sequence, class, state, ER as native elements), images, PNG, SVG, standalone HTML, short share links
 - **Keyboard-first**: command palette (`Ctrl+K`), element search (`Ctrl+F`), one-key tools, hide all panels with `\`
 - **Canvas**: infinite pan and zoom, dot, line and millimeter grids, minimap, dark and light themes, auto-save to `localStorage`
+
+**Markasso for Mac** was an experiment. It is now in maintenance mode: we received no feedback from users, so for now all new development on it is paused and new downloads are closed. Existing installs keep working with `.markasso` files and cloud boards.
 
 Every tool, option and shortcut is documented in the [User Manual](./docs/MANUAL.md) (see the [keyboard shortcut reference](./docs/MANUAL.md#keyboard-shortcut-reference)).
 

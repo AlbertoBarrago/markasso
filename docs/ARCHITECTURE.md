@@ -62,7 +62,7 @@ One Worker (`src/worker.ts`, helpers in `src/worker/`) serves the static assets 
 | `/api/board`, `/api/board/:id` | Cloud boards: create, read, write (version check, conflict on mismatch), delete | D1 `BOARDS_DB` (index), R2 `BOARDS_BUCKET` (scenes) |
 | `POST /api/licence/check` | Markasso Cloud licence check against Polar, cached 6 hours | KV `SHARE_LINKS` |
 | `POST /api/report` | Report a problem: opens a GitHub issue | GitHub API |
-| `/download/mac`, `/download/mac.json` | Latest Mac app build, read from the Sparkle appcast | none |
+| `/mac/`, `/download/mac` | Retired Markasso for Mac page and download (app in maintenance mode): permanent redirect (301) to `/` | none |
 
 Rate limiters guard share links, live sessions, boards and reports. A daily cron (`0 12 * * *`) reclaims live rooms idle for 7 days and cloud boards not written for a year. `CLOUD_ENABLED`, `CLOUD_REQUIRES_LICENSE` and `LIVE_AGENT_REQUIRES_LICENSE` gate the paid features.
 
@@ -74,7 +74,7 @@ Commands from the network are validated with the same code the app uses (`src/io
 
 ## Static Pages
 
-`agents/`, `cloud/` and `mac/` are extra Vite entries (`vite.config.ts`), each a static HTML page with its English copy in the markup, translated at load from `data-i18n` keys. Their code and styles live in `src/site/`: `agents/`, `cloud/` and `mac/` each hold the page's `main.ts` (and its own CSS when it has one), `shared/` the common stylesheet, the motion (`site_fx.ts`) and the Cloud checkout links. `public/` holds files served as is, including `robots.txt`, `sitemap.xml` and `llms.txt`.
+`agents/` and `cloud/` are extra Vite entries (`vite.config.ts`), each a static HTML page with its English copy in the markup, translated at load from `data-i18n` keys. Their code and styles live in `src/site/`: `agents/` and `cloud/` each hold the page's `main.ts` (and its own CSS when it has one), `shared/` the common stylesheet, the motion (`site_fx.ts`) and the Cloud checkout links. `public/` holds files served as is, including `robots.txt`, `sitemap.xml` and `llms.txt`.
 
 ## Technology Stack
 

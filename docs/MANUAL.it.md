@@ -403,21 +403,15 @@ Invitare un agente in una sessione live richiede Markasso Cloud; gli agenti che 
 
 ## Markasso Cloud
 
-Markasso Cloud tiene le tue lavagne sincronizzate tra il browser e l'app per Mac, e ti permette di invitare agenti AI nelle sessioni live. Costa 5 € al mese o 48 € all'anno, senza account: ricevi una chiave di licenza. Dettagli su [markasso.it/cloud](https://markasso.it/cloud/).
+Markasso Cloud tiene le tue lavagne sincronizzate tra browser e dispositivi diversi, e ti permette di invitare agenti AI nelle sessioni live. Costa 5 € al mese o 48 € all'anno, senza account: ricevi una chiave di licenza. Dettagli su [markasso.it/cloud](https://markasso.it/cloud/).
 
-- **Licenza:** incolla la chiave in **Menu → Cloud → Licenza cloud**. La trovi nel portale clienti Polar, raggiungibile dall'email di acquisto. Nell'app per Mac: **Markasso → Impostazioni → Licenza cloud**.
+- **Licenza:** incolla la chiave in **Menu → Cloud → Licenza cloud**. La trovi nel portale clienti Polar, raggiungibile dall'email di acquisto.
 - **Salva nel cloud:** **Menu → Cloud → Salva nel cloud** trasforma la lavagna corrente in una lavagna cloud. Da lì le modifiche si salvano da sole; un pulsante di stato in alto a destra dice se è tutto salvato, in sincronizzazione, offline o in conflitto.
 - **Link:** **Copia link di lettura** mostra la lavagna a chi ha il link; **Copia link di modifica** permette a chi lo ha di modificarla. Le lavagne cloud sono pubbliche tramite link: tieni privato il link di modifica.
-- **Altri dispositivi:** apri il link di modifica in un altro browser o nell'app per Mac (**Apri nell’app per Mac**). Un link di lettura apre la lavagna in sola lettura: **Duplica come nuova lavagna** ne crea una copia tua.
+- **Altri dispositivi:** apri il link di modifica in un altro browser o su un altro dispositivo. Un link di lettura apre la lavagna in sola lettura: **Duplica come nuova lavagna** ne crea una copia tua.
 - **Conflitti:** se la lavagna è cambiata su un altro dispositivo mentre la modificavi, scegli **Mantieni la mia**, **Usa la loro** o **Salva una copia**.
 - **Lavagne:** **Menu → Cloud → Le mie board** elenca le lavagne cloud aperte in questo browser. Scorciatoia: `Ctrl+Shift+O` (`⌘⇧O` su Mac), attiva quando hai salvato una chiave di licenza; compare anche nella schermata di benvenuto.
 - **Limiti:** una lavagna cloud può arrivare a 10 MB e viene cancellata dopo un anno senza modifiche.
-
----
-
-## App per Mac
-
-Markasso è anche un'app nativa per Mac (macOS 26 o successivo): documenti `.markasso` veri con Quick Look e Spotlight, schede e lavagne cloud sincronizzate con il web. Scaricala da **Menu → Markasso per Mac** o da [markasso.it/mac](https://markasso.it/mac/).
 
 ---
 

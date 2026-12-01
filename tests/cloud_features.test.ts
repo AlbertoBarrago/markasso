@@ -29,7 +29,6 @@ describe('cloud build flag', () => {
             'cloudBoards',
             'cloudReadLink',
             'cloudEditLink',
-            'cloudMac',
             'cloudDuplicate',
             'cloudLicense',
             'cloudSubscription',
