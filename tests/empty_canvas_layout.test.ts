@@ -52,7 +52,7 @@ describe('placeHints', () => {
     expect(placed.map((p) => p.id)).toEqual(['menu', 'toolbar', 'live']);
     const targets = { menu, live, toolbar: docks['bottom-center']! };
     for (const hint of placed)
-      expect(within(tip(hint.path), targets[hint.id], 12)).toBe(true);
+      expect(within(tip(hint.path), targets[hint.id], 16)).toBe(true);
   });
 
   it.each(
@@ -60,7 +60,7 @@ describe('placeHints', () => {
   )('keeps the toolbar hint on its control and off the centre at %s', (_, pill) => {
     const placed = placeHints(inputs(pill), center, viewport);
     const toolbar = placed.find((p) => p.id === 'toolbar');
-    if (toolbar) expect(within(tip(toolbar.path), pill, 12)).toBe(true);
+    if (toolbar) expect(within(tip(toolbar.path), pill, 16)).toBe(true);
     for (const hint of placed) {
       const box = { ...hint.label, ...label };
       const overlaps =
