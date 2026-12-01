@@ -55,11 +55,11 @@ The toolbar is dedicated to drawing. On narrow windows, pen, text, sticky note a
 
 ### Moving the Toolbar
 
-The toolbar starts at the bottom center. **⋯ More tools → Move toolbar to the top** (or **to the bottom**) docks it in the other band, centered (or as close to the center as the menu, minimap and open panels allow).
+The toolbar starts at the top center. **⋯ More tools → Move toolbar to the bottom** (or **to the top**) docks it in the other band, centered (or as close to the center as the menu, minimap and open panels allow).
 
 The position is remembered between sessions and adapts to the space occupied by the menu, minimap, panels and visible controls. Hints follow the toolbar: above it when docked at the bottom, below it when docked at the top; tool menus open toward the inside of the screen.
 
-On desktop the bottom-left corner shows two small panels (each can be hidden in **Menu → Preferences**: **Show zoom controls**, **Show undo and redo**; **Bottom controls: Left / Right** moves them to the other corner). The first holds the current zoom percentage and the minimap button; next to it, **Undo** and **Redo**. Click the percentage to open the zoom menu:
+On desktop the bottom-right corner shows two small panels (each can be hidden in **Menu → Preferences**: **Show zoom controls**, **Show undo and redo**; **Bottom controls: Left / Right** moves them to the other corner). The first holds the current zoom percentage and the minimap button; next to it, **Undo** and **Redo**. Click the percentage to open the zoom menu:
 
 | Item | Shortcut |
 |------|----------|
@@ -354,7 +354,7 @@ With an element selected, the **Properties panel** (slider icon in the context t
 | Zoom to selection | `Shift+2` |
 | Reset zoom to 100% | `Shift+0` |
 | Toggle all panels | `\` (backslash) |
-| Minimap | Map button in the bottom-left corner, or `M`: click or drag the minimap to pan |
+| Minimap | Map button in the bottom-right corner (or left, from Preferences), or `M`: click or drag the minimap to pan |
 
 ---
 
@@ -372,7 +372,7 @@ Press `Ctrl+F` to search elements on the canvas by their label or text content. 
 
 ## Minimap
 
-A small overview card above the bottom-left controls shows all elements at a reduced scale. The blue rectangle represents the current viewport. Click anywhere on the minimap to jump there; drag to pan continuously. Click the map button next to the zoom percentage, press `M`, or use **Show minimap** in the main menu's Preferences, to show or hide it.
+A small overview card above the bottom controls shows all elements at a reduced scale. The blue rectangle represents the current viewport. Click anywhere on the minimap to jump there; drag to pan continuously. Click the map button next to the zoom percentage, press `M`, or use **Show minimap** in the main menu's Preferences, to show or hide it.
 
 ---
 

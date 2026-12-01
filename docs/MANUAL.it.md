@@ -55,11 +55,11 @@ La toolbar è dedicata al disegno. Nelle finestre strette penna, testo, nota e g
 
 ### Spostare la toolbar
 
-La toolbar parte in basso al centro. **⋯ Altri strumenti → Sposta la barra in alto** (o **in basso**) la aggancia nell’altra banda, al centro (o il più vicino possibile al centro, se menu, minimappa o pannelli aperti occupano lo spazio).
+La toolbar parte in alto al centro. **⋯ Altri strumenti → Sposta la barra in basso** (o **in alto**) la aggancia nell’altra banda, al centro (o il più vicino possibile al centro, se menu, minimappa o pannelli aperti occupano lo spazio).
 
 La posizione viene ricordata tra le sessioni e si adatta agli ingombri di menu, minimappa, pannelli e controlli visibili. I suggerimenti seguono la toolbar: sopra quando è in basso, sotto quando è in alto; i menu degli strumenti si aprono verso l’interno dello schermo.
 
-Su desktop l’angolo in basso a sinistra mostra due piccoli pannelli (si possono nascondere da **Menu → Preferenze**: **Mostra controlli zoom**, **Mostra annulla e ripeti**; **Controlli in basso: Sinistra / Destra** li sposta nell’altro angolo). Il primo contiene la percentuale di zoom corrente e il pulsante della minimappa; accanto ci sono **Annulla** e **Ripristina**. Fai clic sulla percentuale per aprire il menu dello zoom:
+Su desktop l’angolo in basso a destra mostra due piccoli pannelli (si possono nascondere da **Menu → Preferenze**: **Mostra controlli zoom**, **Mostra annulla e ripeti**; **Controlli in basso: Sinistra / Destra** li sposta nell’altro angolo). Il primo contiene la percentuale di zoom corrente e il pulsante della minimappa; accanto ci sono **Annulla** e **Ripristina**. Fai clic sulla percentuale per aprire il menu dello zoom:
 
 | Voce | Scorciatoia |
 |------|-------------|
@@ -354,7 +354,7 @@ Con un elemento selezionato, il **pannello Proprietà** (icona a cursori nella t
 | Zoom avanti / indietro | `Ctrl+Più` / `Ctrl+Meno` |
 | Reimposta zoom al 100% | `Shift+0` |
 | Mostra/nascondi tutti i pannelli | `\` (backslash) |
-| Minimappa | Pulsante della mappa nell’angolo in basso a sinistra, oppure `M`: clicca o trascina la minimappa per spostare la vista |
+| Minimappa | Pulsante della mappa nell’angolo in basso a destra (o a sinistra, dalle Preferenze), oppure `M`: clicca o trascina la minimappa per spostare la vista |
 
 ---
 
@@ -372,7 +372,7 @@ Premi `Ctrl+F` per cercare elementi sul canvas in base alla loro etichetta o al 
 
 ## Minimappa
 
-Una piccola scheda panoramica sopra i controlli in basso a sinistra mostra tutti gli elementi in scala ridotta. Il rettangolo blu rappresenta la vista corrente. Clicca in un punto qualsiasi della minimappa per spostarti lì; trascina per fare pan in continuo. Fai clic sul pulsante della mappa accanto alla percentuale di zoom, premi `M`, oppure usa **Mostra minimappa** nelle Preferenze del menu principale, per mostrarla o nasconderla.
+Una piccola scheda panoramica sopra i controlli in basso mostra tutti gli elementi in scala ridotta. Il rettangolo blu rappresenta la vista corrente. Clicca in un punto qualsiasi della minimappa per spostarti lì; trascina per fare pan in continuo. Fai clic sul pulsante della mappa accanto alla percentuale di zoom, premi `M`, oppure usa **Mostra minimappa** nelle Preferenze del menu principale, per mostrarla o nasconderla.
 
 ---
 

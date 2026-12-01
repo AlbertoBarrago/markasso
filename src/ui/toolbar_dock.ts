@@ -28,7 +28,8 @@ export interface ToolbarDockControl {
  * the More tools panel (toolbar.ts); there is no drag handle.
  */
 export function initToolbarDock(pill: HTMLElement): ToolbarDockControl {
-  let anchor: DockId = 'bottom-center';
+  // New visitors get the toolbar at the top; a saved band wins.
+  let anchor: DockId = 'top-center';
   let legacy: { x: number; y: number } | undefined;
   try {
     const saved = parseSavedDock(

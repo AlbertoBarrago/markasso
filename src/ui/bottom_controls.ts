@@ -89,7 +89,8 @@ function button(className: string, label: string, html: string) {
 }
 
 /**
- * The desktop controls in the bottom-left corner: the zoom level, which
+ * The desktop controls in a bottom corner (right by default, left from
+ * Preferences): the zoom level, which
  * opens the zoom menu, with the minimap toggle beside it, and Undo / Redo
  * in their own island. The minimap itself is drawn by minimap.ts; this only
  * toggles it (the same `showMinimap` preference as `M` and the menu), and
