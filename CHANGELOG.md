@@ -4,7 +4,7 @@ All notable changes to this project will be documented here.
 
 ---
 
-## [Unreleased]
+## [1.32.0] - 2026-12-01
 
 ### Changed
 - **The toolbar docks at the top or the bottom.** The left and right positions are gone: the toolbar sits centred in its band, moving aside only when the menu, the minimap or an open panel takes the space. A toolbar saved on the left or right keeps its band. New visitors get it at the top; a saved band is kept.
