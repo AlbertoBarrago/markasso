@@ -8,6 +8,7 @@ const HINT_KEYS: Partial<Record<ActiveTool, string>> = {
   select: 'hintSelect',
   hand: 'hintHand',
   eraser: 'hintEraser',
+  laser: 'hintLaser',
   rectangle: 'hintRectangle',
   ellipse: 'hintEllipse',
   line: 'hintLine',

@@ -235,6 +235,8 @@
   "hintSelect": "Clic per selezionare · Trascina per il marquee · [[Canc]] per eliminare",
   "hintHand": "Trascina per spostare · Scorri per lo zoom · [[Spazio]] sposta anche",
   "hintEraser": "Trascina sugli elementi per cancellarli",
+  "hintLaser": "Trascina per indicare · La scia svanisce da sola",
+  "laserPointer": "Puntatore laser",
   "hintRectangle": "Trascina per disegnare · Tieni [[Shift]] per un quadrato",
   "hintEllipse": "Trascina per disegnare · Tieni [[Shift]] per un cerchio",
   "hintLine": "Clic per aggiungere punti · Doppio clic per finire",

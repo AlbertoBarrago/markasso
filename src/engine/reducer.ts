@@ -400,7 +400,7 @@ export function reducer(
       };
 
     case 'SET_TOOL': {
-      const NON_DRAWING = new Set(['select', 'hand', 'eraser']);
+      const NON_DRAWING = new Set(['select', 'hand', 'eraser', 'laser']);
       const isDrawingTool = !NON_DRAWING.has(command.tool);
       const leavingText =
         scene.appState.activeTool === 'text' && command.tool !== 'text';

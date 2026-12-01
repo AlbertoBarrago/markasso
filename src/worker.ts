@@ -672,6 +672,8 @@ export class SessionRoom {
           y,
           name: peer?.name ?? randomAnimalName(),
           color: peer?.color ?? '#a78bfa',
+          // The laser pointer's trail, only ever a literal true.
+          ...(m.laser === true ? { laser: true } : {}),
         },
         /* except */ clientId,
       );

@@ -40,6 +40,7 @@ import { initTooltips } from './tooltip';
 
 // ── SVG icons ──────────────────────────────────────────────────────────────────
 const IC = {
+  laser: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g stroke="#ff0000"><circle cx="14.5" cy="5.5" r="2" fill="#ff0000"/><path d="M12.8 7.2L4 16M3 9.5l2 .5M6.5 3l.5 2M10 3.5l-.5 1.5"/></g></svg>`,
   zen: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h11v3a4 4 0 01-4 4H7a4 4 0 01-4-4zM14 10h1.5a2 2 0 010 4H14M6 3.5c0 1 1 1 1 2M9.5 3.5c0 1 1 1 1 2"/></svg>`,
   dockTop: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M5 6.5h10M10 15V9.5M7.5 12l2.5-2.5 2.5 2.5"/></svg>`,
   dockBottom: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M5 13.5h10M10 5v5.5M7.5 8l2.5 2.5L12.5 8"/></svg>`,
@@ -295,6 +296,15 @@ export function initToolbar(
     t('insertImage'),
     openImagePicker,
   );
+  // The laser pointer, as in Excalidraw's More tools: a pointer, not a tool
+  // that draws, so it lives here rather than on the pill.
+  const laserItem = addMoreItem(
+    IC.laser,
+    t('laserPointer'),
+    () => history.dispatch({ type: 'SET_TOOL', tool: 'laser' }),
+    'K',
+  );
+  laserItem.id = 'tb-more-laser';
   // The toolbar's band, chosen here instead of with a drag handle: the item
   // offers the other band. The dock control exists once the pill is laid out
   // (initToolbarDock below).
@@ -335,6 +345,7 @@ export function initToolbar(
     imageItem,
     libraryItem,
     presetToggle,
+    laserItem,
     generateHeader,
     mermaidItem,
     dockDivider,
@@ -1020,9 +1031,10 @@ export function initToolbar(
     }
     for (const [tool, button] of overflowTools)
       button.classList.toggle('active', tool === activeTool);
+    laserItem.classList.toggle('active', activeTool === 'laser');
     moreToggle.classList.toggle(
       'active',
-      toolBtns.get(activeTool)?.hidden === true,
+      activeTool === 'laser' || toolBtns.get(activeTool)?.hidden === true,
     );
     toolsPopup
       .querySelectorAll<HTMLButtonElement>('.mobile-tools-popup-btn[data-tool]')

@@ -8,7 +8,7 @@ Status: `idea` (not evaluated), `wanted` (agreed, not planned), `planned` (has a
 
 | Feature | What it does | What Markasso has today | Status |
 |---|---|---|---|
-| Laser pointer | A trail that fades, to point at things without drawing; most useful in live sessions, where everyone (and the agent) sees it | Nothing; live sessions show only peers' cursors | idea |
+| Agent laser pointer | An AI agent in a live session points at elements with the laser while it explains | The laser for people (`K`); agents can only edit | idea |
 | Frame | A titled container that groups elements, exports on its own and works as a slide | Groups (`Ctrl+G`), no title or own export | idea |
 | Web embed | An element that shows a live web page or video | Images only | idea |
 | Draw to shape | Freehand strokes recognised as rectangles, ellipses, arrows | The Shape tool (`S`); to be compared before deciding | idea |

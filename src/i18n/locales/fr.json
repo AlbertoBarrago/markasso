@@ -203,6 +203,8 @@
   "hintSelect": "Clic pour sélectionner · Glisser pour la sélection · [[Suppr]] pour supprimer",
   "hintHand": "Glisser pour déplacer · Défiler pour zoomer · [[Espace]] déplace aussi",
   "hintEraser": "Glissez sur les éléments pour les effacer",
+  "hintLaser": "Glissez pour pointer · La trace s’efface seule",
+  "laserPointer": "Pointeur laser",
   "hintRectangle": "Glisser pour dessiner · [[Shift]] maintenu pour un carré",
   "hintEllipse": "Glisser pour dessiner · [[Shift]] maintenu pour un cercle",
   "hintLine": "Clic pour ajouter des points · Double-clic pour terminer",

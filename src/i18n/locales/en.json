@@ -240,6 +240,8 @@
   "hintSelect": "Click to select · Drag for marquee · [[Del]] to delete",
   "hintHand": "Drag to pan · Scroll to zoom · [[Space]] also pans",
   "hintEraser": "Drag over elements to erase them",
+  "hintLaser": "Drag to point · The trail fades by itself",
+  "laserPointer": "Laser pointer",
   "hintRectangle": "Drag to draw · Hold [[Shift]] for a square",
   "hintEllipse": "Drag to draw · Hold [[Shift]] for a circle",
   "hintLine": "Click to add points · Double-click to finish",
