@@ -77,6 +77,8 @@
   "textOptions": "テキストのオプション",
   "moreStyles": "その他のスタイル",
   "showTips": "ヒントを表示",
+  "zenMode": "禅モード",
+  "exitZenMode": "禅モードを終了",
   "fitContent": "コンテンツに合わせる (F)",
   "zoomOut": "縮小",
   "zoomIn": "拡大",

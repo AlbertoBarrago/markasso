@@ -77,6 +77,8 @@
   "textOptions": "Opzioni testo",
   "moreStyles": "Altri stili",
   "showTips": "Mostra suggerimenti",
+  "zenMode": "Modalità zen",
+  "exitZenMode": "Esci dalla modalità zen",
   "fitContent": "Adatta al contenuto (F)",
   "zoomOut": "Riduci zoom",
   "zoomIn": "Aumenta zoom",

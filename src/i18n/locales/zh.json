@@ -77,6 +77,8 @@
   "textOptions": "文本选项",
   "moreStyles": "更多样式",
   "showTips": "显示提示",
+  "zenMode": "禅模式",
+  "exitZenMode": "退出禅模式",
   "fitContent": "适应内容 (F)",
   "zoomOut": "缩小",
   "zoomIn": "放大",
