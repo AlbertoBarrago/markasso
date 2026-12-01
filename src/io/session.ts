@@ -27,6 +27,18 @@ export interface SessionData {
   liveRoom: string | null;
 }
 
+/**
+ * The stored drawing exactly as saved, or null: New board compares it before
+ * and after its questions, to notice another tab writing meanwhile.
+ */
+export function readStoredSession(): string | null {
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export function loadSession(): SessionData | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);

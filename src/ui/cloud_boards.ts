@@ -72,6 +72,45 @@ export function cloudActionAvailable(
 ): boolean {
   return controllers.get(history)?.available(action) ?? false;
 }
+/** A cloud board as seen by New board (new_board.ts). */
+export interface CloudBoardStatus {
+  /** The address is a cloud board link (/b/...), opened or not. */
+  onRoute: boolean;
+  /** The board the client is attached to, if any. */
+  id: string | null;
+  editable: boolean;
+  /** Edits wait to be written, or a write is in flight. */
+  dirty: boolean;
+  /** A create, open or request is in flight: its answer would land later. */
+  busy: boolean;
+  /** The open board is gone from the server (404): the canvas is its last copy. */
+  missing: boolean;
+  /** A local drawing can be saved to a new cloud board (licence stored). */
+  canCreate: boolean;
+}
+
+const NO_CLOUD: CloudBoardStatus = {
+  onRoute: false,
+  id: null,
+  editable: false,
+  dirty: false,
+  busy: false,
+  missing: false,
+  canCreate: false,
+};
+
+export function cloudBoardStatus(history: History): CloudBoardStatus {
+  return controllers.get(history)?.status() ?? NO_CLOUD;
+}
+
+export function cloudSaveNow(history: History): Promise<boolean> {
+  return controllers.get(history)?.saveNow() ?? Promise.resolve(false);
+}
+
+export function cloudDetachToLocal(history: History): void {
+  controllers.get(history)?.detachToLocal();
+}
+
 export function cloudAction(
   history: History,
   action: (typeof CLOUD_ACTIONS)[number],
@@ -163,6 +202,8 @@ function createController(history: History) {
   let creating = false;
   let opened = false;
   let openingFailed = false;
+  /** An open (or Retry of a failed open) is in flight. */
+  let opening = false;
   const client = new CloudClient(browserStorage(), fetch, () => {
     document.dispatchEvent(new Event('markasso-cloud-change'));
     render();
@@ -611,6 +652,7 @@ function createController(history: History) {
   });
   async function open(): Promise<void> {
     history.readOnly = true;
+    opening = true;
     try {
       load(await client.open(new URL(location.href)), true);
       opened = true;
@@ -639,6 +681,8 @@ function createController(history: History) {
       render();
       // Not awaited: the app finishes starting while the notice is shown.
       void dialog(errorDialog(status));
+    } finally {
+      opening = false;
     }
     document.dispatchEvent(new Event('markasso-cloud-change'));
   }
@@ -751,6 +795,55 @@ function createController(history: History) {
   const api = {
     open,
     hasLicense: () => !!client.license,
+    /** What a new board would leave (new_board.ts). */
+    status: (): CloudBoardStatus => ({
+      onRoute: parseBoardUrl(new URL(location.href)) !== null,
+      id: client.id,
+      editable: opened && client.editable,
+      // Edits waiting to be written: a clean board that is merely offline
+      // has none.
+      dirty: client.unsaved || client.writing,
+      busy: creating || opening || client.inFlight,
+      missing: opened && client.error === 404,
+      canCreate: !opened && !!client.license && !history.readOnly,
+    }),
+    /**
+     * Saves the board for good before the canvas is replaced: writes the
+     * open board's pending edits, or creates a board from the local drawing
+     * (with the usual public-link notice). True only once the server has
+     * the current scene.
+     */
+    async saveNow(): Promise<boolean> {
+      if (opened) return client.editable && (await client.settle());
+      await save();
+      if (!opened || !client.id || !(await client.settle())) return false;
+      // The edit link is the only way back to a new board: without it in
+      // this browser, stop on the board so it can be copied first.
+      if (!client.tokenStored) {
+        await dialog({
+          title: t('newBoardTitle'),
+          message: t('newBoardLinkNotStored'),
+        });
+        return false;
+      }
+      return true;
+    },
+    /**
+     * Unlinks the canvas from any cloud board, opened or not (a link that
+     * failed to open), back on the root URL and editable. The caller then
+     * replaces the scene; nothing pending is written after this.
+     */
+    detachToLocal(): void {
+      stopRemoteChecks();
+      client.detach();
+      opened = false;
+      openingFailed = false;
+      openError = 0;
+      history.readOnly = false;
+      window.history.replaceState(null, '', '/');
+      render();
+      document.dispatchEvent(new Event('markasso-cloud-change'));
+    },
     available(action: (typeof CLOUD_ACTIONS)[number]): boolean {
       if (action === 'cloudLicense' || action === 'cloudSubscription')
         return true;
