@@ -59,7 +59,7 @@ The toolbar starts at the bottom center. **⋯ More tools → Move toolbar to th
 
 The position is remembered between sessions and adapts to the space occupied by the menu, minimap, panels and visible controls. Hints follow the toolbar: above it when docked at the bottom, below it when docked at the top; tool menus open toward the inside of the screen.
 
-On desktop the bottom-left corner shows two small panels (each can be hidden in **Menu → Preferences**: **Show zoom controls**, **Show undo and redo**). The first holds the current zoom percentage and the minimap button; next to it, **Undo** and **Redo**. Click the percentage to open the zoom menu:
+On desktop the bottom-left corner shows two small panels (each can be hidden in **Menu → Preferences**: **Show zoom controls**, **Show undo and redo**; **Bottom controls: Left / Right** moves them to the other corner). The first holds the current zoom percentage and the minimap button; next to it, **Undo** and **Redo**. Click the percentage to open the zoom menu:
 
 | Item | Shortcut |
 |------|----------|

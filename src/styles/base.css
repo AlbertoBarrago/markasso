@@ -480,6 +480,22 @@ body.ui-hidden #bottom-controls {
     display: none;
   }
 }
+/* Docked in the bottom-right corner (Preferences): mirrored. */
+.bottom-controls-right #bottom-controls {
+  left: auto;
+  right: calc(var(--spacing) * 4);
+}
+.bottom-controls-right .bc-zoom-menu,
+.bottom-controls-right #minimap {
+  left: auto;
+  right: 0;
+}
+/* On the right the minimap would sit under the library and agent chat
+   panels: it steps aside while they are open. */
+body.library-open .bottom-controls-right #minimap,
+body.agent-chat-open .bottom-controls-right #minimap {
+  display: none;
+}
 /* One popover at a time: the zoom menu covers the minimap's place. */
 #bottom-controls:has(.bc-zoom-menu:not([hidden])) #minimap {
   visibility: hidden;

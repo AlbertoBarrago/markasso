@@ -227,8 +227,16 @@ export function initBottomControls(
 
   // ── Room for the left side panel ─────────────────────────────────────────
   // The context panel shares the left edge: publish how much of the bottom
-  // these controls and the minimap take, so it stops above them.
+  // these controls and the minimap take, so it stops above them. Docked on
+  // the right (Preferences) they leave the left edge free.
   const reserve = (): void => {
+    if (appEl.classList.contains('bottom-controls-right')) {
+      document.documentElement.style.setProperty(
+        '--bottom-left-reserve',
+        '0px',
+      );
+      return;
+    }
     const tops = [root, minimap]
       .filter((el): el is HTMLElement => !!el && el.getClientRects().length > 0)
       .map((el) => el.getBoundingClientRect().top);
