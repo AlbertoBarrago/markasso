@@ -512,6 +512,8 @@ export function initToolbar(
   }
   function setMoreOpen(open: boolean, focus = false): void {
     if (!open) closePresets();
+    // The band can change without a click (a window too short for it).
+    else syncDockItem();
     morePanel.classList.toggle('open', open);
     moreToggle.setAttribute('aria-expanded', String(open));
     moreToggle.classList.toggle('open', open);
