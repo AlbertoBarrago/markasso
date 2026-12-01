@@ -31,7 +31,7 @@ The pre-commit hook (`.husky/pre-commit`) runs `pnpm lint`, stages the fixes of 
 | Path | What lives there |
 |------|------------------|
 | `index.html`, `src/main.ts` | The web app entry |
-| `agents/`, `cloud/`, `mac/` | Static pages served at `/agents/`, `/cloud/`, `/mac/` (code and styles in `src/site/`: one folder per page with its `main.ts`, shared CSS, motion and checkout in `src/site/shared/`) |
+| `agents/`, `cloud/` | Static pages served at `/agents/`, `/cloud/` (code and styles in `src/site/`: one folder per page with its `main.ts`, shared CSS, motion and checkout in `src/site/shared/`) |
 | `src/` | App code (module map below), plus the worker in `src/worker.ts` and `src/worker/` |
 | `mcp/` | The `@markasso/mcp` package: MCP server for AI agents, released on its own (`mcp/README.md`, `mcp/CHANGELOG.md`) |
 | `public/` | Static files served as is: icons, `robots.txt`, `sitemap.xml`, `llms.txt`, page media |
@@ -71,7 +71,7 @@ User event → Tool → Command → History.dispatch → reducer(Scene, Command)
 | `ui/` | DOM init, canvas event hub, toolbar, menu, context panel, library sidebar, command palette, dialogs, live controls, keyboard shortcuts |
 | `i18n/` | UI strings in 8 locales (`locales/*.json`, every locale has exactly the English keys) |
 | `config/` | Build flags (`features.ts`) and Polar checkout links |
-| `worker.ts`, `worker/` | Cloudflare Worker: share links, live rooms (`SessionRoom` Durable Object), cloud boards, licence checks, issue reports, Mac downloads |
+| `worker.ts`, `worker/` | Cloudflare Worker: share links, live rooms (`SessionRoom` Durable Object), cloud boards, licence checks, issue reports |
 
 ### Data flow detail
 

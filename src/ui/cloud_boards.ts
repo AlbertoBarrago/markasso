@@ -31,7 +31,6 @@ import {
   dialog as appDialog,
   type DialogOptions as BaseDialogOptions,
 } from './dialog';
-import { isMacDesktop } from './mac_banner';
 import { copyToClipboard, showShareToast } from './share_actions';
 
 const ALL_CLOUD_ACTIONS = [
@@ -39,7 +38,6 @@ const ALL_CLOUD_ACTIONS = [
   'cloudBoards',
   'cloudReadLink',
   'cloudEditLink',
-  'cloudMac',
   'cloudDuplicate',
   'cloudLicense',
   'cloudSubscription',
@@ -47,13 +45,11 @@ const ALL_CLOUD_ACTIONS = [
 export type CloudAction = (typeof ALL_CLOUD_ACTIONS)[number];
 export const CLOUD_ACTIONS = CLOUD_ENABLED ? ALL_CLOUD_ACTIONS : [];
 /**
- * How menus group the cloud actions: saving, the hand-off to the Mac app,
- * the open cloud board, the account. Every action appears in exactly one group, in this order.
+ * How menus group the cloud actions: saving, the open cloud board, the account. Every action appears in exactly one group, in this order.
  */
 export const CLOUD_GROUPS: readonly (readonly (typeof ALL_CLOUD_ACTIONS)[number][])[] =
   [
     ['cloudSave', 'cloudBoards'],
-    ['cloudMac'],
     ['cloudReadLink', 'cloudEditLink', 'cloudDuplicate'],
     ['cloudLicense', 'cloudSubscription'],
   ];
@@ -766,9 +762,6 @@ function createController(history: History) {
       // action is hidden and the menu points to the licence and pricing.
       if (action === 'cloudSave') return !history.readOnly && !!client.license;
       if (!opened || !client.id) return false;
-      // The markasso:// hand-off only works where the Mac app can be
-      // installed: on phones, tablets and other desktops it would do nothing.
-      if (action === 'cloudMac') return isMacDesktop(navigator);
       return action !== 'cloudEditLink' || client.editable;
     },
     async run(action: (typeof CLOUD_ACTIONS)[number]): Promise<void> {
@@ -809,10 +802,6 @@ function createController(history: History) {
       }
       if (!client.id) return;
       const links = boardLinks(location.origin, client.id, client.token);
-      if (action === 'cloudMac') {
-        location.href = links.mac;
-        return;
-      }
       if (action === 'cloudEditLink' && !client.editable) return;
       const url = action === 'cloudReadLink' ? links.read : links.edit;
       showShareToast(await copyToClipboard(url), url);

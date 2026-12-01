@@ -173,9 +173,6 @@ const ICONS = {
     ) + '<circle cx="10" cy="10" r="2.5"/>',
   ),
   cloudEditLink: svg(p('M13.5 3.5l3 3L7 16H4v-3z') + p('M11.5 5.5l3 3')),
-  cloudMac: svg(
-    '<rect x="4" y="4.5" width="12" height="8.5" rx="1"/>' + p('M2 16h16'),
-  ),
   cloudDuplicate: svg(
     '<rect x="7" y="7" width="9" height="9" rx="1.5"/>' +
       p(
@@ -467,7 +464,6 @@ export function initSettings(
       )}
       ${separator}
       ${item('menu-guide', ICONS.guide, t('guide'))}
-      ${item('menu-mac', ICONS.cloudMac, t('menuMac'))}
       ${item('menu-agents', ICONS.agents, t('menuAgents'))}
       ${item('menu-mcp', ICONS.agent, t('connectAiAgent'))}
       ${item('menu-report', ICONS.report, t('reportProblem'))}
@@ -860,7 +856,6 @@ export function initSettings(
   });
 
   onActivate('#menu-guide', openGuide);
-  onActivate('#menu-mac', () => window.open('/mac/', '_blank', 'noopener'));
   onActivate('#menu-agents', () =>
     window.open('/agents/', '_blank', 'noopener'),
   );

@@ -9,7 +9,7 @@ import en from '../src/i18n/locales/en.json';
  * key itself. (i18n_locales.test.ts already checks every locale has the
  * English keys.)
  */
-const PAGES = ['agents/index.html', 'cloud/index.html', 'mac/index.html'];
+const PAGES = ['agents/index.html', 'cloud/index.html'];
 
 describe.each(PAGES)('%s', (page) => {
   const html = readFileSync(resolve(__dirname, '..', page), 'utf8');

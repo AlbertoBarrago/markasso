@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import worker, { isRoomInactive } from '../src/worker';
+import worker, { isRetiredMacPath, isRoomInactive } from '../src/worker';
 
 const validScene = [
   {
@@ -509,5 +509,38 @@ describe('report quota windows', () => {
     expect(
       (await takeReportSlot(db as unknown as D1Database, 'c', later)).ok,
     ).toBe(false);
+  });
+});
+
+describe('retired Markasso for Mac paths', () => {
+  it.each([
+    '/mac',
+    '/mac/',
+    '/mac/markasso-mac.jpg',
+    '/download/mac',
+    '/download/mac.json',
+  ])('redirects %s to the home page', async (path) => {
+    for (const method of ['GET', 'HEAD']) {
+      const response = await worker.fetch(
+        new Request(`https://markasso.example${path}`, {
+          method,
+        }) as WorkerRequest,
+        createEnv(),
+      );
+      expect(response.status).toBe(301);
+      expect(response.headers.get('Location')).toBe(
+        'https://markasso.example/',
+      );
+    }
+  });
+  it('leaves other paths alone', () => {
+    for (const path of [
+      '/',
+      '/macro',
+      '/machine/',
+      '/download/other',
+      '/b/abc',
+    ])
+      expect(isRetiredMacPath(path)).toBe(false);
   });
 });

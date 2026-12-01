@@ -36,10 +36,6 @@ test.beforeEach(async ({ page }, testInfo) => {
     const file = new URL(route.request().url()).pathname.split('/').pop();
     return route.fulfill({ path: `${fonts}/${file}` });
   });
-  // /mac/ shows the latest Mac release, read live by the worker: pin it.
-  await page.route('**/download/mac.json', (route) =>
-    route.fulfill({ json: { version: '1.0.0' } }),
-  );
 });
 
 interface SeedOptions {
@@ -288,15 +284,12 @@ for (const theme of THEMES) {
       await snap(page, `${theme}-shortcuts`);
     });
 
-    for (const path of ['/agents/', '/mac/', '/cloud/']) {
+    for (const path of ['/agents/', '/cloud/']) {
       test(`page ${path}`, async ({ page }) => {
         await page.addInitScript((theme) => {
           localStorage.setItem('markasso-theme', theme);
         }, theme);
         await page.goto(path);
-        if (path === '/mac/') {
-          await expect(page.locator('#mac-version')).toHaveText('1.0.0 beta');
-        }
         await snap(page, `${theme}-page-${path.replaceAll('/', '')}`, true);
       });
     }

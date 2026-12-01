@@ -23,7 +23,6 @@ import {
 import { boardRequest, purgeBoards } from './worker/boards';
 import { clientKey } from './worker/client_key';
 import { licenseCheck, licenseKeyValid } from './worker/license';
-import { macDownload } from './worker/mac_download';
 import { purgeReportQuotas, takeReportSlot } from './worker/report_quota';
 import { RoomLog } from './worker/room_log';
 
@@ -1175,12 +1174,14 @@ const worker = {
       return response;
     }
 
+    // Markasso for Mac is in maintenance mode: its page and download link are
+    // gone, and old links (shared, indexed, in past release notes) land on
+    // the web app instead of a missing page.
     if (
       (request.method === 'GET' || request.method === 'HEAD') &&
-      (url.pathname === '/download/mac' ||
-        url.pathname === '/download/mac.json')
+      isRetiredMacPath(url.pathname)
     ) {
-      return macDownload(request, env);
+      return Response.redirect(new URL('/', url).href, 301);
     }
 
     if (request.method === 'POST' && isLicenceRoute) {
@@ -1441,5 +1442,18 @@ const worker = {
     );
   },
 } satisfies ExportedHandler<Env>;
+
+/**
+ * Paths of the retired Markasso for Mac page and download link
+ * (`/mac`, `/mac/...`, `/download/mac`, `/download/mac.json`).
+ */
+export function isRetiredMacPath(pathname: string): boolean {
+  return (
+    pathname === '/mac' ||
+    pathname.startsWith('/mac/') ||
+    pathname === '/download/mac' ||
+    pathname === '/download/mac.json'
+  );
+}
 
 export default worker;

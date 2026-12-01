@@ -37,18 +37,11 @@ export function boardLinks(
   origin: string,
   id: string,
   token?: string,
-): { read: string; edit: string; mac: string } {
+): { read: string; edit: string } {
   const read = new URL(`/b/${id}`, origin).href;
   const fragment = token ? `#k=${encodeURIComponent(token)}` : '';
   const edit = read + fragment;
-  return {
-    read,
-    edit,
-    mac:
-      origin === 'https://markasso.it'
-        ? `markasso://board/${id}${fragment}`
-        : `markasso://open?url=${encodeURIComponent(edit)}`,
-  };
+  return { read, edit };
 }
 export function parseBoardUrl(url: URL): { id: string; token?: string } | null {
   const match = /^\/b\/([a-zA-Z0-9]{12})\/?$/.exec(url.pathname);

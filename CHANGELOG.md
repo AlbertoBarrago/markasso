@@ -4,6 +4,13 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [Unreleased]
+
+### Removed
+- **Markasso for Mac is in maintenance mode.** It was an experiment and we received no feedback from users, so new development is paused and new downloads are closed. The `/mac/` page, the download link, the menu entry, the Mac banner and the "Open in the Mac app" action on cloud boards are gone; old `/mac/` and `/download/mac` links go to the home page. Existing installs keep updating and keep working with `.markasso` files and cloud boards.
+
+---
+
 ## [1.31.2] - 2026-11-30
 
 ### Added

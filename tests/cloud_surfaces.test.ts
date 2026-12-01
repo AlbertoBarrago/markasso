@@ -105,7 +105,6 @@ describe.each([false, true])('cloud UI enabled=%s', (enabled) => {
       'cloudBoards',
       'cloudReadLink',
       'cloudEditLink',
-      'cloudMac',
       'cloudDuplicate',
       'cloudLicense',
       'cloudSubscription',

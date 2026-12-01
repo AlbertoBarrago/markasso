@@ -128,8 +128,7 @@ export type CloudPopoverAction =
   | 'cloudRetry'
   | 'cloudDuplicate'
   | 'cloudReadLink'
-  | 'cloudEditLink'
-  | 'cloudMac';
+  | 'cloudEditLink';
 
 /**
  * Actions offered in the status popover, in display order: the fix for the
@@ -147,7 +146,6 @@ export function cloudPopoverActions(
   if (board.hasBoard) {
     actions.push('cloudReadLink');
     if (board.editable) actions.push('cloudEditLink');
-    actions.push('cloudMac');
   }
   return actions;
 }
