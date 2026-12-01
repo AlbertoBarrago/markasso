@@ -64,7 +64,6 @@ applyTheme(getThemeMode());
 export interface UISettings {
   bgColor: string;
   showMinimap: boolean;
-  showZoomControls: boolean;
   showTips: boolean;
   /** Where selection and tool styles live (desktop only). */
   styleControls: StyleControlsMode;
@@ -81,7 +80,6 @@ export function loadSettings(): UISettings {
     bgColor: isResolvedLight() ? CANVAS_BG.light : CANVAS_BG.dark,
     showMinimap: true,
     // Zoom and undo/redo stay in sight by default, as in Excalidraw.
-    showZoomControls: true,
     showTips: true,
     styleControls: 'panel',
   };
@@ -112,7 +110,6 @@ export function applySettings(appEl: HTMLElement, s: UISettings): void {
   // color change is reflected on the next frame.
   invalidateThemeCache();
   appEl.classList.toggle('minimap-hidden', !s.showMinimap);
-  appEl.classList.toggle('show-zoom-controls', s.showZoomControls);
   appEl.classList.toggle('tips-hidden', !s.showTips);
   setStyleControlsMode(s.styleControls);
 }
@@ -432,12 +429,6 @@ export function initSettings(
           checkItem('menuitemcheckbox', 'id="sp-tips-visible"', t('showTips')) +
           `<li role="none" id="sp-corner-controls"><ul role="group">${
             separator +
-            checkItem(
-              'menuitemcheckbox',
-              'id="sp-zoom-controls"',
-              t('showZoomControls'),
-            ) +
-            separator +
             `<li role="none"><ul role="group" aria-label="${t('styleControls')}">${STYLE_CONTROLS.map(
               (c) =>
                 checkItem(
@@ -756,10 +747,6 @@ export function initSettings(
       if (sep) sep.hidden = !visible;
     });
     const { gridVisible, gridType } = history.present.appState;
-    setChecked(
-      panel.querySelector('#sp-zoom-controls')!,
-      current.showZoomControls,
-    );
     setChecked(panel.querySelector('#sp-tips-visible')!, current.showTips);
     panel
       .querySelectorAll<HTMLElement>('[data-style-controls]')
@@ -894,10 +881,7 @@ export function initSettings(
   };
   syncCornerControls();
   touch.addEventListener('change', syncCornerControls);
-  for (const [selector, key] of [
-    ['#sp-zoom-controls', 'showZoomControls'],
-    ['#sp-tips-visible', 'showTips'],
-  ] as const) {
+  for (const [selector, key] of [['#sp-tips-visible', 'showTips']] as const) {
     panel.querySelector(selector)!.addEventListener('click', () => {
       current = { ...current, [key]: !current[key] };
       saveSettings(current);

@@ -20,10 +20,16 @@
   transition:
     opacity 0.15s,
     transform 0.15s;
+  /* Stops above the toolbar band and the bottom-left controls with the
+     minimap (--bottom-left-reserve, bottom_controls.ts). */
   max-height: calc(
     100vh -
     max(calc(var(--spacing) * 20), var(--toolbar-panel-top, 0px)) -
-    max(calc(var(--spacing) * 20), var(--toolbar-panel-bottom, 0px))
+    max(
+      calc(var(--spacing) * 20),
+      var(--toolbar-panel-bottom, 0px),
+      var(--bottom-left-reserve, 0px)
+    )
   );
   overflow-y: auto;
 }

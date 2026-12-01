@@ -1,6 +1,5 @@
 import type { ActiveTool } from '../core/app_state';
 import { ELEMENT_CLIPBOARD_MIME } from '../core/clipboard';
-import { fitToElements } from '../core/viewport';
 import type { History } from '../engine/history';
 import { exportMarkasso } from '../io/markasso';
 import type { SelectTool } from '../tools/select_tool';
@@ -38,7 +37,13 @@ import {
   ungroupSelection,
 } from './style_actions';
 import { selectedElements } from './style_state';
-import { zoomIn, zoomOut, zoomReset } from './zoom_actions';
+import {
+  zoomIn,
+  zoomOut,
+  zoomReset,
+  zoomToFit,
+  zoomToSelection,
+} from './zoom_actions';
 
 // The Plus and Minus keys sit on different physical keys per layout (e.g.
 // BracketRight and Slash on Italian), and on US layouts Plus is Shift+=, so
@@ -337,17 +342,11 @@ export function initShortcuts(
     }
 
     if (view === 'fitAll') {
-      const vp = fitToElements(
-        history.present.elements,
-        window.innerWidth,
-        window.innerHeight,
-      );
-      history.dispatch({
-        type: 'SET_VIEWPORT',
-        offsetX: vp.offsetX,
-        offsetY: vp.offsetY,
-        zoom: vp.zoom,
-      });
+      zoomToFit(history);
+      return;
+    }
+    if (view === 'fitSelection') {
+      zoomToSelection(history);
       return;
     }
     if (view === 'resetZoom') {

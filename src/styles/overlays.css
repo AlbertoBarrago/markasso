@@ -503,10 +503,11 @@
 }
 
 /* ── Minimap ───────────────────────────────────────────────────────────────── */
+/* A card above the bottom-left controls, which hold it (bottom_controls.ts). */
 #minimap {
-  position: fixed;
-  bottom: calc(var(--spacing) * 4);
-  right: calc(var(--spacing) * 4);
+  position: absolute;
+  bottom: calc(100% + var(--spacing) * 3);
+  left: 0;
   z-index: var(--z-raised);
   display: flex;
   border-radius: var(--radius-lg);

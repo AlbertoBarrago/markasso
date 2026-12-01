@@ -26,9 +26,6 @@
   pointer-events: all;
   transform: translateX(0);
 }
-body.agent-chat-open #minimap {
-  display: none;
-}
 @media (prefers-reduced-motion: reduce) {
   #agent-chat-panel {
     transition: none;

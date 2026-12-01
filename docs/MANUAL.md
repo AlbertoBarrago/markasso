@@ -51,7 +51,7 @@ The **Arrow / Line** connector has its own arrow button on the toolbar (`5`), ou
 - **Routing:** switch a connector between **Straight** and **Elbow** (orthogonal) in the properties panel. See Smart Arrow Links below.
 - **Arrowhead styles:** each end can use an open head, a hollow or filled triangle, a hollow or filled diamond, or a circle.
 
-The toolbar is dedicated to drawing. On narrow windows, pen, text, sticky note and eraser progressively move into **⋯ More tools**; hand, select, basic shapes and the connector stay visible. The menu lists **Presets**, **Library**, **Import Mermaid** and **Insert image**. Presets insert a grouped diagram at the center of the viewport. Zoom and undo/redo live in separate panels in the bottom corners, which you can hide from Preferences.
+The toolbar is dedicated to drawing. On narrow windows, pen, text, sticky note and eraser progressively move into **⋯ More tools**; hand, select, basic shapes and the connector stay visible. The menu lists **Presets**, **Library**, **Import Mermaid** and **Insert image**. Presets insert a grouped diagram at the center of the viewport. Zoom, minimap and undo/redo controls sit in the bottom-left corner.
 
 ### Moving the Toolbar
 
@@ -64,7 +64,17 @@ The toolbar starts at the bottom center. Its **move handle** (six dots) docks it
 
 The position is remembered between sessions and adapts to the space occupied by the menu, minimap, panels and visible controls. Hints follow the toolbar: above it when docked at the bottom, below it when docked at the top; tool menus open toward the inside of the screen.
 
-In **Menu → Preferences**, **Show zoom controls** and **Show undo/redo controls** independently show or hide the panels in the bottom corners; both are visible by default. On touch devices they are not offered: undo/redo is in the bottom bar and you zoom with a pinch. The zoom panel offers fit to content, zoom out, the current percentage (click to reset to 100%) and zoom in. Preferences are saved; enabling undo/redo moves the minimap upward to leave room.
+On desktop the bottom-left corner always shows two small panels. The first holds the current zoom percentage and the minimap button; next to it, **Undo** and **Redo**. Click the percentage to open the zoom menu:
+
+| Item | Shortcut |
+|------|----------|
+| Zoom in | `Ctrl+Plus` / `⌘+` |
+| Zoom out | `Ctrl+Minus` / `⌘-` |
+| Zoom to fit | `Shift+1` (also `F`) |
+| Zoom to selection | `Shift+2` |
+| Reset zoom | `Shift+0` |
+
+The map button shows or hides the minimap (also `M`), which opens in a card above these panels. On touch devices the panels are not shown: undo/redo is in the bottom bar and you zoom with a pinch.
 
 Open Preferences directly with **Cmd+,** on macOS or **Ctrl+,** on other systems, including while typing.
 
@@ -345,10 +355,11 @@ With an element selected, the **Properties panel** (slider icon in the context t
 | Pan | Middle-click drag, or `Alt+drag` |
 | Zoom | Scroll wheel, or pinch on trackpad/touch |
 | Zoom in / out | `Ctrl+Plus` / `Ctrl+Minus` |
-| Fit all elements | `F` |
+| Fit all elements | `Shift+1` or `F` |
+| Zoom to selection | `Shift+2` |
 | Reset zoom to 100% | `Shift+0` |
 | Toggle all panels | `\` (backslash) |
-| Minimap | Bottom-right corner: click or drag the minimap to pan |
+| Minimap | Map button in the bottom-left corner, or `M`: click or drag the minimap to pan |
 
 ---
 
@@ -366,7 +377,7 @@ Press `Ctrl+F` to search elements on the canvas by their label or text content. 
 
 ## Minimap
 
-A small overview panel in the bottom-right corner shows all elements at a reduced scale. The blue rectangle represents the current viewport. Click anywhere on the minimap to jump there; drag to pan continuously. Press `M`, or use **Show minimap** in the main menu's Preferences, to show or hide it.
+A small overview card above the bottom-left controls shows all elements at a reduced scale. The blue rectangle represents the current viewport. Click anywhere on the minimap to jump there; drag to pan continuously. Click the map button next to the zoom percentage, press `M`, or use **Show minimap** in the main menu's Preferences, to show or hide it.
 
 ---
 
@@ -471,7 +482,8 @@ Switch between **Dark**, **Light**, and **System** themes from **Menu → Theme*
 | `Escape` | Back to Select / exit group / deselect |
 | `G` | Toggle grid |
 | `M` | Show / hide the minimap |
-| `F` | Fit canvas to elements |
+| `Shift+1` / `F` | Fit canvas to elements |
+| `Shift+2` | Zoom to selection |
 | `Ctrl+Plus` | Zoom in |
 | `Ctrl+Minus` | Zoom out |
 | `Shift+0` | Reset zoom to 100% |

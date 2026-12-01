@@ -41,6 +41,22 @@ describe('view keys', () => {
     expect(viewShortcut(key('\\', 'Backslash'))).toBe('toggleUi');
   });
 
+  it('fits all on Shift+1 and the selection on Shift+2, by physical key', () => {
+    // US gives "!" and "@", Italian "!" and '"', with Shift held.
+    for (const k of ['!', '1'])
+      expect(viewShortcut(key(k, 'Digit1', { shiftKey: true }))).toBe('fitAll');
+    for (const k of ['@', '"', '2'])
+      expect(viewShortcut(key(k, 'Digit2', { shiftKey: true }))).toBe(
+        'fitSelection',
+      );
+    // Without Shift the digits stay tool shortcuts.
+    expect(viewShortcut(key('1', 'Digit1'))).toBeNull();
+    expect(viewShortcut(key('2', 'Digit2'))).toBeNull();
+    expect(
+      viewShortcut(key('!', 'Digit1', { shiftKey: true, metaKey: true })),
+    ).toBeNull();
+  });
+
   it('reset the zoom on Shift+0 whatever the layout makes of it', () => {
     // US gives ")", Italian "=", with Shift held.
     for (const k of [')', '=', '0']) {

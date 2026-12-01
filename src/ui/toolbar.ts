@@ -1,6 +1,5 @@
 import { CLOUD_ENABLED } from '../config/features';
 import type { ActiveTool } from '../core/app_state';
-import { fitToElements } from '../core/viewport';
 import type { History } from '../engine/history';
 import { t } from '../i18n';
 import { cloudPageUrl, LICENSE_KEY } from '../io/cloud';
@@ -37,7 +36,6 @@ import {
 } from './share_actions';
 import { initToolbarDrag } from './toolbar_drag';
 import { initTooltips } from './tooltip';
-import { zoomIn, zoomOut, zoomReset } from './zoom_actions';
 
 // ── SVG icons ──────────────────────────────────────────────────────────────────
 const IC = {
@@ -53,7 +51,6 @@ const IC = {
   rombo: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3l7 7-7 7-7-7z"/></svg>`,
   freehand: `<svg width="18" height="18" aria-hidden="true" focusable="false" role="img" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12.8 3.4l3.8 3.8-7.9 7.9-3.8-3.8z"/><path d="M4.9 11.3c-1.2 1-1.8 2.2-1.8 3.6 0 1.2-.4 2-1.1 2.7 2 .2 4.3-.2 5.8-1.7l.9-.8"/><path d="M11.6 4.6l3.8 3.8"/></svg>`,
   text: `<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4h12v2.5H12v9.5H8V6.5H4z"/></svg>`,
-  fit: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.5"/><path d="M1 5V2h3M12 2h3v3M15 11v3h-3M4 14H1v-3"/></svg>`,
   layers: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 6l8 4 8-4z"/><path d="M2 10l8 4 8-4"/><path d="M2 14l8 4 8-4"/></svg>`,
   hamburger: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="6" x2="17" y2="6"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14" x2="17" y2="14"/></svg>`,
   importImg: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="16" height="14" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="M2 14l4-4 3 3 3-3 4 4"/><path d="M13 7l2-2 2 2M15 5v5"/></svg>`,
@@ -585,19 +582,6 @@ export function initToolbar(
   centerPill.appendChild(lockedSep);
   centerPill.appendChild(lockedIndicator);
 
-  const fitContent = (): void => {
-    const vp = fitToElements(
-      history.present.elements,
-      window.innerWidth,
-      window.innerHeight,
-    );
-    history.dispatch({
-      type: 'SET_VIEWPORT',
-      offsetX: vp.offsetX,
-      offsetY: vp.offsetY,
-      zoom: vp.zoom,
-    });
-  };
   // ── Top-right: live name and people ──────────────────────────────────────────
   const topRight = div('tb-island-topright');
 
@@ -888,28 +872,6 @@ export function initToolbar(
   updateToolsLayout();
   window.addEventListener('resize', updateToolsLayout);
   initTooltips(centerPill);
-  // Optional standalone controls share the same actions as the toolbar.
-  const zoomControls = div('ui-island tb-island');
-  zoomControls.id = 'zoom-controls';
-  zoomControls.setAttribute('role', 'group');
-  zoomControls.setAttribute('aria-label', t('zoomPanel'));
-  const standaloneFit = mkBtn(IC.fit, t('fitContent'));
-  const standaloneMinus = mkBtn('−', t('zoomOut'));
-  const standaloneZoom = mkBtn('', t('resetZoom100'));
-  standaloneZoom.classList.add('tb-zoom-btn');
-  const standalonePlus = mkBtn('+', t('zoomIn'));
-  standaloneFit.addEventListener('click', fitContent);
-  standaloneMinus.addEventListener('click', () => zoomOut(history));
-  standaloneZoom.addEventListener('click', () => zoomReset(history));
-  standalonePlus.addEventListener('click', () => zoomIn(history));
-  zoomControls.append(
-    standaloneFit,
-    standaloneMinus,
-    standaloneZoom,
-    standalonePlus,
-  );
-  container.append(zoomControls);
-  initTooltips(zoomControls);
   initToolbarDrag(centerPill, dragHandle);
 
   // ── Mobile: tools FAB + popup ─────────────────────────────────────────────
@@ -1018,8 +980,6 @@ export function initToolbar(
     mobileLockBtn.classList.toggle('active', toolLocked);
     mobileLockBtn.setAttribute('aria-pressed', String(toolLocked));
     toolsFab.dataset.tool = activeTool;
-    const zoomText = `${Math.round(history.present.viewport.zoom * 100)}%`;
-    standaloneZoom.textContent = zoomText;
     // Locked-elements indicator
     const scene = history.present;
     const hasLockedSelected =
