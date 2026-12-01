@@ -409,17 +409,6 @@ body {
   color: var(--color-accent);
 }
 
-/* Zoom percentage label */
-.tb-zoom {
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text);
-  min-width: 40px;
-  text-align: center;
-  padding: 0 calc(var(--spacing) * 1);
-  user-select: none;
-}
-
 /* UI hide mode (\ toggle) */
 body.ui-hidden #toolbar,
 body.ui-hidden #context-panel,
@@ -476,7 +465,8 @@ body.ui-hidden #bottom-controls {
 }
 /* The minimap is not drawn below 48rem (overlays.css): no toggle for it. */
 @media (width < 48rem) {
-  .bc-map {
+  /* Scoped: .ui-button (components.css, loaded later) would show it. */
+  #bottom-controls .bc-map {
     display: none;
   }
 }
@@ -495,6 +485,11 @@ body.ui-hidden #bottom-controls {
 body.library-open .bottom-controls-right #minimap,
 body.agent-chat-open .bottom-controls-right #minimap {
   display: none;
+}
+/* The open zoom menu rises above the library and agent chat panels
+   (z-raised + 20), which can cover the bottom-right corner. */
+#bottom-controls:has(.bc-zoom-menu:not([hidden])) {
+  z-index: calc(var(--z-raised) + 21);
 }
 /* One popover at a time: the zoom menu covers the minimap's place. */
 #bottom-controls:has(.bc-zoom-menu:not([hidden])) #minimap {

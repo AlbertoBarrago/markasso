@@ -27,9 +27,13 @@
 .menu-segmented-row--stacked .menu-segment {
   flex: 1;
 }
-/* Room for the labelled choices on one line each. */
-#menu-prefs-sub {
+/* Room for the labelled choices on one line each, as a flyout. Inline on
+   phones (.menu-sub--inline) it keeps the menu's width and the choices wrap. */
+#menu-prefs-sub:not(.menu-sub--inline) {
   min-width: 300px;
+}
+.menu-sub--inline .menu-segmented {
+  flex-wrap: wrap;
 }
 /* Look and states come from .ui-button (components.css). */
 .menu-segment {

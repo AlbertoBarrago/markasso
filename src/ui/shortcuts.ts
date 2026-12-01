@@ -187,10 +187,10 @@ export function initShortcuts(
     if (keyBelongsToDialog(e)) return;
     const target = e.target as HTMLElement;
 
-    // Ctrl+Plus / Ctrl+Minus — same as the toolbar zoom buttons; this also
-    // keeps the browser from zooming the page.
+    // Ctrl or Cmd + Plus / Minus, as in Excalidraw and as the zoom menu
+    // shows it: zooms the board and keeps the browser from zooming the page.
     if (!e.ctrlKey && !e.altKey && !e.metaKey) learnZoomKey(e);
-    if (e.ctrlKey && !e.altKey && !e.metaKey) {
+    if ((e.ctrlKey || e.metaKey) && !(e.ctrlKey && e.metaKey) && !e.altKey) {
       const dir = zoomKeyDirection(e);
       if (dir) {
         e.preventDefault();

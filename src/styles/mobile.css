@@ -305,4 +305,11 @@
   #bottom-controls {
     display: none;
   }
+  /* The docked toolbar and zen mode are desktop features: touch layouts have
+     their own bottom bar and no zen mode. */
+  #tb-more-dock,
+  #tb-more-zen,
+  .tb-more-view-divider {
+    display: none;
+  }
 }

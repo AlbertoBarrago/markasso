@@ -56,8 +56,8 @@ const SECTIONS: ShortcutSection[] = [
       { label: 'Toggle minimap', key: 'M' },
       { label: 'Zoom to fit', key: 'Shift+1 / F' },
       { label: 'Zoom to selection', key: 'Shift+2' },
-      { label: 'Zoom in', key: 'Ctrl++' },
-      { label: 'Zoom out', key: 'Ctrl+−' },
+      { label: 'Zoom in', key: `${mod}+` },
+      { label: 'Zoom out', key: `${mod}−` },
       { label: 'Reset zoom', key: 'Shift+0' },
       { label: 'Hide UI', key: '\\' },
     ],
@@ -122,6 +122,11 @@ let overlayEl: HTMLElement | null = null;
 function open(appEl: HTMLElement): void {
   if (overlayEl) return;
   overlayEl = buildModal();
+  // Keyboard users land on Close and get their place back on dismissal.
+  const previous =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
 
   const dismiss = (): void => {
     if (!overlayEl) return;
@@ -131,6 +136,7 @@ function open(appEl: HTMLElement): void {
       () => {
         overlayEl?.remove();
         overlayEl = null;
+        if (previous?.isConnected) previous.focus();
       },
       { once: true },
     );
@@ -151,6 +157,7 @@ function open(appEl: HTMLElement): void {
   document.addEventListener('keydown', onKey);
 
   appEl.appendChild(overlayEl);
+  overlayEl.querySelector<HTMLElement>('.sh-close')?.focus();
 }
 
 /** Binds `?` to the shortcuts help; returns a way to open it from the UI. */
