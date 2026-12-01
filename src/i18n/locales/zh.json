@@ -54,6 +54,7 @@
   "stickyNote": "便利贴 (N)",
   "eraser": "橡皮",
   "lockTool": "锁定工具（绘制后保持激活）",
+  "toolLock": "锁定工具",
   "moreTools": "更多工具",
   "startLiveSession": "开始实时会话",
   "leaveLiveSession": "退出实时会话",

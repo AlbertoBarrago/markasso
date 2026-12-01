@@ -59,6 +59,7 @@
   "stickyNote": "Sticky note (N)",
   "eraser": "Eraser",
   "lockTool": "Lock tool (keep active after drawing)",
+  "toolLock": "Tool lock",
   "moreTools": "More tools",
   "startLiveSession": "Start live session",
   "leaveLiveSession": "Leave live session",

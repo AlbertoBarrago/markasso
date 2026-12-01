@@ -54,6 +54,7 @@
   "stickyNote": "Nota adhesiva (N)",
   "eraser": "Borrador",
   "lockTool": "Bloquear herramienta (mantener activa al dibujar)",
+  "toolLock": "Bloquear herramienta",
   "moreTools": "Más herramientas",
   "startLiveSession": "Iniciar sesión en directo",
   "leaveLiveSession": "Salir de la sesión en directo",
