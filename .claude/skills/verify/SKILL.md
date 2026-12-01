@@ -62,7 +62,7 @@ Boot smoke:
 
 Canvas flow (draw a rectangle):
 
-4. The isolated profile always opens the welcome dialog, and it swallows keyboard shortcuts. Dismiss it with `browser_evaluate` `() => { document.querySelector('.wl-cta')?.click(); }`, `browser_wait_for` 0.5 seconds, then `browser_press_key` `r` to pick the Rectangle tool.
+4. The isolated profile starts on an empty board, which shows the empty-canvas hints (`#empty-hints`). They are not modal: `browser_press_key` `r` picks the Rectangle tool right away, and `browser_evaluate` `() => document.getElementById('empty-hints').hidden` must then be `true`.
 5. `browser_mouse_drag_xy` from (400, 200) to (540, 300). Stay right of x = 260: the style panel covers the left edge of the canvas, and a drag that starts on it selects text instead of drawing.
 6. `browser_wait_for` 1.5 seconds (the session save is debounced), then `browser_evaluate`:
 
