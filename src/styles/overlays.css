@@ -1,25 +1,130 @@
-/* ── Welcome overlay ───────────────────────────────────────────────────────── */
-#welcome-overlay {
+/* ── Empty-canvas hints (empty_canvas_hints.ts) ─────────────────────────── */
+/* Above the canvas, below every island: nothing here takes a click except
+   the centre's buttons, so the board stays usable. */
+#empty-hints {
   position: fixed;
   inset: 0;
-  z-index: var(--z-popover);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* Centred in the space the docked toolbar leaves free: only the side the
-     toolbar is on reserves its band, so the card sits in the middle of what
-     the eye sees rather than of the window. */
-  box-sizing: border-box;
-  padding-top: max(calc(var(--spacing) * 4), var(--toolbar-panel-top, 0px));
-  padding-bottom: max(
-    calc(var(--spacing) * 4),
-    var(--toolbar-panel-bottom, 0px)
-  );
-  pointer-events: all;
+  z-index: calc(var(--z-base) + 2);
+  pointer-events: none;
+  color: var(--color-text-muted);
   animation: wl-in 0.25s ease both;
 }
-#welcome-overlay.wl-out {
-  animation: wl-out 0.2s ease both;
+#empty-hints[hidden] {
+  display: none;
+}
+
+.eh-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.eh-arrows path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eh-label {
+  position: absolute;
+  font-family: var(--font-brand);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  white-space: nowrap;
+}
+.eh-label[hidden] {
+  display: none;
+}
+/* While the labels are measured: laid out, never painted. */
+.eh-measuring .eh-label {
+  display: block;
+  visibility: hidden;
+}
+
+/* Centred in the space the docked toolbar leaves free, like the old card:
+   only the side the toolbar is on reserves its band. */
+.eh-center {
+  position: absolute;
+  inset: max(calc(var(--spacing) * 4), var(--toolbar-panel-top, 0px)) 0
+    max(calc(var(--spacing) * 4), var(--toolbar-panel-bottom, 0px));
+  margin: auto;
+  width: min(360px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  text-align: center;
+}
+
+.eh-brand {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+.eh-brand img {
+  width: 56px;
+  height: 56px;
+}
+.eh-name {
+  font-family: var(--font-brand);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-strong);
+  line-height: var(--leading-tight);
+  letter-spacing: 1px;
+}
+
+.eh-pitch {
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-snug);
+  color: var(--color-text);
+}
+.eh-tagline {
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+
+.eh-actions {
+  list-style: none;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 0.5);
+}
+.eh-actions li {
+  display: flex;
+}
+/* A main menu row (.menu-item) that takes clicks through the hints layer. */
+.eh-action {
+  pointer-events: auto;
+}
+
+@media (pointer: coarse), (width < 40rem) {
+  .eh-name {
+    font-size: var(--text-xl);
+  }
+  .eh-brand img {
+    width: 40px;
+    height: 40px;
+  }
+  /* No keyboard to press them on. */
+  .eh-action .wl-kbd {
+    display: none;
+  }
+}
+
+/* A short window: the storage note goes, the actions stay. */
+@media (height < 50rem) and (pointer: coarse),
+  (width < 40rem) and (height < 50rem) {
+  .eh-tagline {
+    display: none;
+  }
 }
 
 @keyframes wl-in {
@@ -39,102 +144,8 @@
   }
 }
 
-/* Surface and padding come from .ui-card (components.css). Compact gaps
-   on every height: (height < 50rem) misses a 1280x800 window, which must
-   still fit the card without scrolling. */
-.wl-card {
-  width: min(400px, calc(100vw - 32px));
-  /* Short windows scroll the card instead of clipping its actions. */
-  max-height: 100%;
-  overflow-y: auto;
-  gap: calc(var(--spacing) * 3);
-}
-
-.wl-brand {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 2);
-  align-items: center;
-}
-
-/* Full size when the window is tall enough, smaller as it gets shorter, so
-   the shortcuts keep fitting between the reserved toolbar bands. */
-.wl-brand img {
-  width: clamp(56px, calc(100dvh - var(--wl-logo-offset, 700px)), 140px);
-  height: auto;
-}
-/* The Markasso Cloud row makes the card one row taller. */
-.wl-card:has(.wl-shortcut-row--cloud) {
-  --wl-logo-offset: 735px;
-}
-
-.wl-name {
-  font-family: var(--font-brand);
-  font-size: var(--text-3xl);
-  font-weight: var(--font-weight-medium);
-  font-style: normal;
-  font-optical-sizing: auto;
-  color: var(--color-text-strong);
-  line-height: var(--leading-tight);
-  letter-spacing: 1px;
-}
-
-.wl-pitch {
-  font-size: var(--text-base);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-snug);
-  text-align: center;
-  color: var(--color-text);
-}
-
-.wl-tagline {
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
-  text-align: center;
-  color: var(--color-text);
-}
-
-.wl-shortcuts {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 0.5);
-  border-top: 1px solid var(--color-border);
-  padding-top: calc(var(--spacing) * 2);
-}
-
-.wl-shortcut-row {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 2);
-  padding: calc(var(--spacing) * 1);
-  border-radius: var(--radius-md);
-  transition: background 0.1s;
-}
-.wl-shortcut-row:hover {
-  background: var(--color-hover);
-}
-
-.wl-shortcut-icon {
-  font-size: var(--text-base);
-  width: 22px;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.wl-shortcut-icon--search {
-  font-size: var(--text-lg);
-  line-height: var(--leading-none);
-}
-
-.wl-shortcut-label {
-  flex: 1;
-  font-size: var(--text-sm);
-  color: var(--color-text);
-}
-
-/* Key caps (welcome card, shortcuts help, command palette, canvas hint):
-   the hover tint as fill, which is the accent in the light theme. */
+/* Key caps (empty-canvas hints, shortcuts help, command palette, canvas
+   hint): the hover tint as fill, which is the accent in the light theme. */
 .wl-kbd {
   font-size: var(--text-2xs);
   font-family: inherit;
@@ -148,81 +159,11 @@
   flex-shrink: 0;
 }
 
-.wl-actions {
-  display: flex;
-  /* Stacked, the primary action on top: the labels are long in some languages. */
-  flex-direction: column-reverse;
-  gap: calc(var(--spacing) * 2);
-  width: 100%;
-}
-
-.wl-agent {
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
-  background: transparent;
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
-  font-family: inherit;
-  cursor: pointer;
-  transition: background 0.12s;
-}
-.wl-agent:hover {
-  background: var(--color-hover);
-}
-
-.wl-cta {
-  width: 100%;
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
-  background: var(--color-accent);
-  color: var(--color-text-on-accent);
-  border: none;
-  border-radius: var(--radius-lg);
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
-  font-family: inherit;
-  cursor: pointer;
-  transition: opacity 0.12s;
-}
-.wl-cta:hover {
-  opacity: 0.88;
-}
-
-@media (pointer: coarse), (width < 40rem) {
-  .wl-shortcuts {
-    display: none;
-  }
-  .wl-card {
-    gap: calc(var(--spacing) * 3);
-  }
-  .wl-brand {
-    gap: calc(var(--spacing) * 1);
-  }
-  .wl-brand img {
-    width: 56px;
-    height: 56px;
-  }
-  .wl-name {
-    font-size: var(--text-xl);
-  }
-}
-
-/* A short window: the shortcuts go, the pitch and the actions stay. */
-@media (height < 50rem) {
-  .wl-brand {
-    gap: calc(var(--spacing) * 1);
-  }
-  .wl-shortcuts {
-    display: none;
-  }
-}
-
 /* ── What's new overlay ───────────────────────────────────────────────────── */
 #whats-new-overlay {
   position: fixed;
   inset: 0;
-  /* Above the welcome card, which it can replace on load. */
+  /* Above the empty-canvas hints. */
   z-index: calc(var(--z-popover) + 20);
   display: flex;
   /* Upper part of the screen rather than the middle: the card reads as an

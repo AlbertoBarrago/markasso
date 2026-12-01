@@ -30,7 +30,7 @@ const BUSY_SELECTORS = [
   '#cmd-palette-overlay',
   '#el-search-overlay',
   '#shortcuts-help',
-  '#welcome-overlay',
+  '#empty-hints:not([hidden])',
   '#whats-new-overlay',
   '#guide-modal',
   '#mcp-setup-modal',

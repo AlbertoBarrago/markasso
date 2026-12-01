@@ -153,7 +153,8 @@ function open(appEl: HTMLElement): void {
   appEl.appendChild(overlayEl);
 }
 
-export function initShortcutsHelp(appEl: HTMLElement): void {
+/** Binds `?` to the shortcuts help; returns a way to open it from the UI. */
+export function initShortcutsHelp(appEl: HTMLElement): { open: () => void } {
   window.addEventListener('keydown', (e) => {
     if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
       const target = e.target as HTMLElement;
@@ -163,4 +164,5 @@ export function initShortcutsHelp(appEl: HTMLElement): void {
       open(appEl);
     }
   });
+  return { open: () => open(appEl) };
 }

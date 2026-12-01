@@ -4,6 +4,16 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [Unreleased]
+
+### Changed
+- **The first visit no longer blocks the board.** The welcome card is gone: an empty board now shows hints instead, with arrows to the menu, the toolbar and the live session button, plus a few ways in (open a file, connect an AI agent, shortcuts and help). They go away as soon as you draw or pick a tool, and come back on an empty board.
+
+### Fixed
+- **The live disconnected status no longer uses a dash.** It now reads "Live session disconnected, reconnecting…", in every language.
+
+---
+
 ## [1.31.3] - 2026-12-01
 
 ### Removed
