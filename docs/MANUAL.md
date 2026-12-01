@@ -56,7 +56,7 @@ The toolbar is dedicated to drawing. On narrow windows, pen, text, sticky note a
 
 ### Moving the Toolbar
 
-The toolbar starts at the top center. **⋯ More tools → Move toolbar to the bottom** (or **to the top**) docks it in the other band, centered (or as close to the center as the menu, minimap and open panels allow).
+The toolbar starts at the top center. **Menu → Preferences → Toolbar: Top / Bottom** docks it in either band, centered (or as close to the center as the menu, minimap and open panels allow).
 
 The position is remembered between sessions and adapts to the space occupied by the menu, minimap, panels and visible controls. Hints follow the toolbar: above it when docked at the bottom, below it when docked at the top; tool menus open toward the inside of the screen.
 
