@@ -14,6 +14,7 @@ All notable changes to this project will be documented here.
 - **The toolbar band is a preference.** **Preferences → Toolbar: Top / Bottom** replaces Move toolbar in More tools, next to the bottom controls' side. GitHub is the last item of the main menu, after the canvas background, under a divider.
 
 ### Fixed
+- **More tools shows what is on.** The current tool (the laser pointer, or a tool moved there on narrow windows) and zen mode, when on, are highlighted like the selected tool on the toolbar.
 - **The shortcuts help lists the current shortcuts.** The toolbar handle keys are gone, Tool lock (`Q`), Zoom to fit (`Shift+1` / `F`) and Zoom to selection (`Shift+2`) are listed.
 
 ---
