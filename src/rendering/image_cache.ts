@@ -31,3 +31,16 @@ export function getCachedImage(src: string): HTMLImageElement | null {
   }
   return img;
 }
+
+/**
+ * Resolves once every source has loaded or failed (never rejects), so a
+ * one-shot export does not paint the loading placeholder.
+ */
+export async function imagesReady(sources: Iterable<string>): Promise<void> {
+  const pending: Promise<unknown>[] = [];
+  for (const src of sources) {
+    const img = getCachedImage(src);
+    if (img && !img.complete) pending.push(img.decode().catch(() => {}));
+  }
+  await Promise.all(pending);
+}

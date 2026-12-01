@@ -319,10 +319,11 @@ describe('startNewBoard', () => {
 
   it('saving a local drawing to the cloud does not ask about that same drawing again', async () => {
     mocks.status.mockReturnValue({ ...local, canCreate: true });
+    // The browser keeps this same drawing, autosaved.
+    mocks.stored.mockReturnValue('{"elements":["a"]}');
     mocks.saveNow.mockImplementationOnce(() => {
       // Now a saved cloud board; the browser still keeps the same drawing.
       mocks.status.mockReturnValue(cloudBoard);
-      mocks.stored.mockReturnValue('{"elements":["a"]}');
       return Promise.resolve(true);
     });
     const history = boardWithHistory();
@@ -388,5 +389,52 @@ describe('startNewBoard', () => {
     expect(await startNewBoard(history)).toBe(true);
     expect(mocks.leaveLive).not.toHaveBeenCalled();
     expect(address).toBe('https://markasso.it/');
+  });
+
+  it('asks when another tab stores a drawing while the upload runs', async () => {
+    mocks.status.mockReturnValue({ ...local, canCreate: true });
+    mocks.stored.mockReturnValue('A');
+    mocks.saveNow.mockImplementationOnce(() => {
+      mocks.status.mockReturnValue(cloudBoard);
+      mocks.stored.mockReturnValue('B');
+      return Promise.resolve(true);
+    });
+    const history = boardWithHistory();
+    answers('newBoardSaveCloud', null);
+    expect(await startNewBoard(history)).toBe(false);
+    expect(mocks.dialog.mock.calls[1]![0].message).toBe('newBoardLocalDrawing');
+    expect(mocks.detach).not.toHaveBeenCalled();
+  });
+
+  it("protects another tab's drawing from an empty board", async () => {
+    mocks.stored.mockReturnValue('theirs');
+    const history = new History(createScene());
+    answers(null);
+    expect(await startNewBoard(history)).toBe(false);
+    expect(mocks.dialog.mock.calls[0]![0].message).toBe('newBoardLocalDrawing');
+    expect(mocks.flushSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks again when the cloud board goes missing during a question', async () => {
+    mocks.status.mockReturnValue(cloudBoard);
+    mocks.stored.mockReturnValue('mine');
+    const history = boardWithHistory();
+    mocks.dialog.mockImplementationOnce(() => {
+      mocks.status.mockReturnValue({ ...cloudBoard, missing: true });
+      return Promise.resolve('newBoardReplace');
+    });
+    answers('newBoardReplace', null);
+    expect(await startNewBoard(history)).toBe(false);
+    expect(mocks.dialog.mock.calls[2]![0].message).toBe('newBoardCloudMissing');
+    expect(mocks.detach).not.toHaveBeenCalled();
+  });
+
+  it('skips the download when there is nothing drawn', async () => {
+    mocks.status.mockReturnValue({ ...cloudBoard, dirty: true });
+    const history = new History(createScene());
+    answers('newBoardDownload');
+    expect(await startNewBoard(history)).toBe(true);
+    expect(mocks.dialog).toHaveBeenCalledTimes(1);
+    expect(mocks.exportPNG).not.toHaveBeenCalled();
   });
 });

@@ -803,7 +803,8 @@ function createController(history: History) {
       // Edits waiting to be written: a clean board that is merely offline
       // has none.
       dirty: client.unsaved || client.writing,
-      busy: creating || opening || client.inFlight,
+      // A PUT still reading its response is past inFlight but not done.
+      busy: creating || opening || client.inFlight || client.writing,
       missing: opened && client.error === 404,
       canCreate: !opened && !!client.license && !history.readOnly,
     }),
@@ -835,7 +836,9 @@ function createController(history: History) {
      */
     detachToLocal(): void {
       stopRemoteChecks();
-      client.detach();
+      // reset(), not detach(): the old board's state and error would stay
+      // on the status button of the new, local one.
+      client.reset();
       opened = false;
       openingFailed = false;
       openError = 0;

@@ -70,9 +70,10 @@ export interface UISettings {
   showHistoryControls: boolean;
   showTips: boolean;
   /**
-   * Zen mode, as in Excalidraw (Alt+Z): side panels, live controls, undo /
-   * redo and the minimap fade out; the toolbar, the menu and the zoom level
-   * stay, without their island chrome.
+   * Zen mode, as in Excalidraw (Alt+Z): side panels, live controls, the
+   * zoom, minimap and undo / redo controls and the empty-board hints fade
+   * out; the toolbar and the menu stay, without their island chrome, and
+   * Exit zen mode shows in the bottom-right corner.
    */
   zenMode: boolean;
   /** Where selection and tool styles live (desktop only). */

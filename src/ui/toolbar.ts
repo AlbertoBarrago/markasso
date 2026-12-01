@@ -43,7 +43,7 @@ import { initTooltips } from './tooltip';
 // ── SVG icons ──────────────────────────────────────────────────────────────────
 const IC = {
   newBoard: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15M10 9v6M7 12h6"/></svg>`,
-  laser: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g style="color: var(--color-laser)"><circle cx="14.5" cy="5.5" r="2" fill="currentColor"/><path d="M12.8 7.2L4 16M3 9.5l2 .5M6.5 3l.5 2M10 3.5l-.5 1.5"/></g></svg>`,
+  laser: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="laser-ink"><circle cx="14.5" cy="5.5" r="2" fill="currentColor"/><path d="M12.8 7.2L4 16M3 9.5l2 .5M6.5 3l.5 2M10 3.5l-.5 1.5"/></g></svg>`,
   zen: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h11v3a4 4 0 01-4 4H7a4 4 0 01-4-4zM14 10h1.5a2 2 0 010 4H14M6 3.5c0 1 1 1 1 2M9.5 3.5c0 1 1 1 1 2"/></svg>`,
   lock: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 3.75l-3.33 3.33-3.33 1.25-1.25 1.25 5.83 5.83 1.25-1.25 1.25-3.33 3.33-3.33z" fill="currentColor" stroke="none"/><line x1="7.5" y1="12.5" x2="3.75" y2="16.25"/><line x1="12.08" y1="3.33" x2="16.67" y2="7.92"/></svg>`,
   lockOpen: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 3.75l-3.33 3.33-3.33 1.25-1.25 1.25 5.83 5.83 1.25-1.25 1.25-3.33 3.33-3.33z"/><line x1="7.5" y1="12.5" x2="3.75" y2="16.25"/><line x1="12.08" y1="3.33" x2="16.67" y2="7.92"/></svg>`,
@@ -334,9 +334,9 @@ export function initToolbar(
   generateHeader.textContent = t('generate');
   const dockDivider = div('menu-divider tb-more-view-divider');
   dockDivider.setAttribute('role', 'separator');
+  // Before the tools that overflow into this menu on narrow windows too.
+  moreRoot.prepend(newBoardItem, newBoardDivider);
   moreRoot.append(
-    newBoardItem,
-    newBoardDivider,
     imageItem,
     libraryItem,
     presetToggle,
@@ -362,7 +362,7 @@ export function initToolbar(
    * Copies a prompt that makes an MCP-enabled agent join this room. With the
    * cloud on and no licence stored the room refuses agents
    * (SessionRoom.awaitAgentAuth), so it opens the /cloud page instead and
-   * the controls' label says why. Shared by the live island and People.
+   * the item's label says why. Run from People -> Invite AI agent.
    */
   function inviteAgent(): void {
     if (inviteAgentLocked()) {
@@ -897,8 +897,9 @@ export function initToolbar(
    * Moves secondary tools into More tools when the toolbar does not fit. An
    * open menu is only closed when its content changes; otherwise it follows
    * its trigger, so a virtual keyboard resizing the window keeps it open.
+   * True when tools moved in or out of the menu.
    */
-  function updateToolsLayout(): void {
+  function updateToolsLayout(): boolean {
     const overflowBefore = secondaryTools
       .map((tool) => toolBtns.get(tool)!.hidden)
       .join();
@@ -915,10 +916,15 @@ export function initToolbar(
       .join();
     if (overflowAfter !== overflowBefore) setMoreOpen(false);
     else if (morePanel.classList.contains('open')) positionMorePanel();
+    return overflowAfter !== overflowBefore;
   }
   container.append(centerPill, topRight, topLeft);
   updateToolsLayout();
-  window.addEventListener('resize', updateToolsLayout);
+  // The active tool may have moved into More tools, or out of it: its
+  // trigger's active state follows.
+  window.addEventListener('resize', () => {
+    if (updateToolsLayout()) sync();
+  });
   initTooltips(centerPill);
   initToolbarDock(centerPill);
 
