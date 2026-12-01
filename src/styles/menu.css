@@ -153,46 +153,6 @@
   margin: calc(var(--spacing) * 1);
 }
 
-.menu-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--spacing) * 2);
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
-}
-.menu-version {
-  font-size: var(--text-2xs);
-  margin-left: calc(var(--spacing) * 1);
-  color: var(--color-text-muted);
-  letter-spacing: 0.04em;
-}
-.menu-footer-link {
-  text-decoration: none;
-  display: flex;
-  padding: calc(var(--spacing) * 1);
-  border-radius: var(--radius-md);
-  color: var(--color-text-muted);
-  transition:
-    background 0.1s,
-    color 0.1s;
-}
-.menu-footer-link:hover {
-  background: var(--color-hover);
-  color: var(--color-text);
-}
-.menu-footer-coffee {
-  border: none;
-  background: none;
-  cursor: pointer;
-  color: var(--color-warning);
-}
-.menu-footer-coffee svg {
-  margin-right: calc(var(--spacing) * 1);
-}
-.menu-footer-coffee:hover {
-  color: color-mix(in srgb, var(--color-warning) 80%, var(--color-text));
-}
-
 .menu-section-label {
   padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3)
     calc(var(--spacing) * 1);

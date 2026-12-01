@@ -8,6 +8,8 @@ All notable changes to this project will be documented here.
 
 ### Changed
 - **The toolbar docks at the top or the bottom.** The left and right positions are gone: the toolbar sits centred in its band, moving aside only when the menu, the minimap or an open panel takes the space. A toolbar saved on the left or right keeps its band.
+- **The toolbar moves from the More tools panel.** The drag handle is gone: **⋯ More tools → Move toolbar to the top / to the bottom** switches band. The panel now lists Insert image, Library and Templates, then a Generate section with Import Mermaid.
+- **GitHub is a menu item.** The menu footer is gone: GitHub sits with Guide and Report a problem, with the version beside it, and the Buy me a coffee button and its support dialog are removed.
 - **The first visit no longer blocks the board.** The welcome card is gone: an empty board now shows hints instead, with arrows to the menu, the toolbar and the live session button, plus a few ways in (open a file, connect an AI agent, shortcuts and help). They go away as soon as you draw or pick a tool, and come back on an empty board.
 - **Zoom and undo controls now sit together in the bottom-left corner.** Click the zoom percentage to open a zoom menu (zoom in, zoom out, zoom to fit, zoom to selection, reset zoom); the map button next to it shows or hides the minimap, which opens in a card above. **Zoom to selection** (`Shift+2`) is new, and `Shift+1` now zooms to fit alongside `F`. The "Show zoom controls" preference is gone: on desktop the controls are always there, while touch layouts keep their bottom bar. Each of the two panels can be hidden from Preferences (Show zoom controls, Show undo and redo).
 

@@ -175,14 +175,6 @@ button.cp-color-more.cp-color-more-filled:hover {
   white-space: pre;
 }
 
-/* ── Support modal (star_cta.ts) ──────────────────────────────────────── */
-.star-logo img {
-  border-radius: var(--radius-md);
-}
-.star-coffee-btn svg {
-  flex-shrink: 0;
-}
-
 /* ── Clipboard fallback (share_actions.ts) ────────────────────────────── */
 /* The textarea execCommand('copy') selects: rendered, but off screen. */
 .clipboard-fallback {

@@ -34,12 +34,13 @@ import {
   showLiveStatusToast,
   showShareToast,
 } from './share_actions';
-import { initToolbarDrag } from './toolbar_drag';
+import { initToolbarDock, type ToolbarDockControl } from './toolbar_dock';
 import { initTooltips } from './tooltip';
 
 // ── SVG icons ──────────────────────────────────────────────────────────────────
 const IC = {
-  dragHandle: `<svg class="drag-handle" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M10 13a1 1 0 100-2 1 1 0 000 2zm-4 0a1 1 0 100-2 1 1 0 000 2zm1-5a1 1 0 11-2 0 1 1 0 012 0zm3 1a1 1 0 100-2 1 1 0 000 2zm1-5a1 1 0 11-2 0 1 1 0 012 0zM6 5a1 1 0 100-2 1 1 0 000 2z"></path></svg>`,
+  dockTop: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M5 6.5h10M10 15V9.5M7.5 12l2.5-2.5 2.5 2.5"/></svg>`,
+  dockBottom: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M5 13.5h10M10 5v5.5M7.5 8l2.5 2.5L12.5 8"/></svg>`,
   lock: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 3.75l-3.33 3.33-3.33 1.25-1.25 1.25 5.83 5.83 1.25-1.25 1.25-3.33 3.33-3.33z" fill="currentColor" stroke="none"/><line x1="7.5" y1="12.5" x2="3.75" y2="16.25"/><line x1="12.08" y1="3.33" x2="16.67" y2="7.92"/></svg>`,
   lockOpen: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 3.75l-3.33 3.33-3.33 1.25-1.25 1.25 5.83 5.83 1.25-1.25 1.25-3.33 3.33-3.33z"/><line x1="7.5" y1="12.5" x2="3.75" y2="16.25"/><line x1="12.08" y1="3.33" x2="16.67" y2="7.92"/></svg>`,
   elemLocked: `<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="10" height="8" rx="1.5"/><path d="M7 9V6a3 3 0 0 1 6 0v3"/></svg>`,
@@ -139,18 +140,6 @@ export function initToolbar(
   centerPill.setAttribute('role', 'toolbar');
   centerPill.setAttribute('aria-label', 'Drawing tools');
   const toolBtns = new Map<ActiveTool, HTMLButtonElement>();
-
-  // Drag handle: docks the toolbar; double-click resets to bottom-center
-  const dragHandle = mkBtn(IC.dragHandle, t('moveToolbarHint'));
-  dragHandle.classList.add('tb-drag-handle');
-  dragHandle.setAttribute('aria-label', t('moveToolbar'));
-  dragHandle.setAttribute('aria-pressed', 'false');
-  centerPill.appendChild(dragHandle);
-
-  // Separator after the drag handle
-  const dragSep = document.createElement('span');
-  dragSep.className = 'tb-separator';
-  centerPill.appendChild(dragSep);
 
   // Lock button (no shortcut badge)
   const lockBtn = document.createElement('button');
@@ -285,12 +274,60 @@ export function initToolbar(
     button.dataset.preset = def.id;
     presetList.appendChild(button);
   }
-  addMoreItem(IC.library, t('library'), () => toggleLibrary(), 'I');
+  const libraryItem = addMoreItem(
+    IC.library,
+    t('library'),
+    () => toggleLibrary(),
+    'I',
+  );
   const mermaidIcon =
     '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="7" height="5" rx="1"/><rect x="12" y="14" width="7" height="5" rx="1"/><path d="M4.5 6v4h11v4M14 16l1.5-2 1.5 2"/></svg>';
-  addMoreItem(mermaidIcon, t('importMermaid'), showMermaidDialog).id =
-    'tb-more-mermaid';
-  addMoreItem(IC.importImg, t('insertImage'), openImagePicker);
+  const mermaidItem = addMoreItem(
+    mermaidIcon,
+    t('importMermaid'),
+    showMermaidDialog,
+  );
+  mermaidItem.id = 'tb-more-mermaid';
+  const imageItem = addMoreItem(
+    IC.importImg,
+    t('insertImage'),
+    openImagePicker,
+  );
+  // The toolbar's band, chosen here instead of with a drag handle: the item
+  // offers the other band. The dock control exists once the pill is laid out
+  // (initToolbarDock below).
+  let dockControl: ToolbarDockControl | undefined;
+  const dockItem = addMoreItem('', '', () => {
+    if (!dockControl) return;
+    dockControl.setDock(
+      dockControl.dock() === 'top-center' ? 'bottom-center' : 'top-center',
+    );
+    syncDockItem();
+  });
+  dockItem.id = 'tb-more-dock';
+  function syncDockItem(): void {
+    const atTop = dockControl?.dock() === 'top-center';
+    dockItem.innerHTML = `${atTop ? IC.dockBottom : IC.dockTop}<span class="menu-item-label"></span>`;
+    dockItem.querySelector('.menu-item-label')!.textContent = t(
+      atTop ? 'toolbarToBottom' : 'toolbarToTop',
+    );
+  }
+  // Excalidraw-like order: plain items first, then a titled Generate section,
+  // then where the toolbar sits.
+  const generateHeader = div('menu-section-label');
+  generateHeader.setAttribute('role', 'presentation');
+  generateHeader.textContent = t('generate');
+  const dockDivider = div('menu-divider');
+  dockDivider.setAttribute('role', 'separator');
+  moreRoot.append(
+    imageItem,
+    libraryItem,
+    presetToggle,
+    generateHeader,
+    mermaidItem,
+    dockDivider,
+    dockItem,
+  );
   // Live session controls sit in the top-right island (issue #102), where
   // the name chip and People appear during a session, instead of this menu:
   // starting a session and inviting an agent are frequent and about who is
@@ -872,7 +909,8 @@ export function initToolbar(
   updateToolsLayout();
   window.addEventListener('resize', updateToolsLayout);
   initTooltips(centerPill);
-  initToolbarDrag(centerPill, dragHandle);
+  dockControl = initToolbarDock(centerPill);
+  syncDockItem();
 
   // ── Mobile: tools FAB + popup ─────────────────────────────────────────────
   const toolsFab = document.createElement('button');

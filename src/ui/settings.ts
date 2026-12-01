@@ -246,11 +246,6 @@ export const ICONS = {
       'M3 4a1 1 0 011-1h12a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1zM10 9v5M10 6.5h.01',
     ),
   ),
-  coffee: svg(
-    p(
-      'M6 2v3M10 2v3M14 2v3M4 7h12l-1.5 9a2 2 0 01-2 1.5h-5a2 2 0 01-2-1.5zM16 9h2a2 2 0 010 4h-2',
-    ),
-  ),
   lang: svg(
     p(
       'M10 2a8 8 0 100 16A8 8 0 0010 2zM2 10h16M10 2c-2 4-2 10 0 16M10 2c2 4 2 10 0 16',
@@ -282,7 +277,6 @@ export function initSettings(
   history: History,
   openReportForm: () => void,
   openGuide: () => void,
-  openSupport: () => void,
   openMcpSetup: () => void,
 ): { openPreferences: () => void; openFile: () => void } {
   let current = loadSettings();
@@ -477,6 +471,7 @@ export function initSettings(
       ${item('menu-agents', ICONS.agents, t('menuAgents'))}
       ${item('menu-mcp', ICONS.agent, t('connectAiAgent'))}
       ${item('menu-report', ICONS.report, t('reportProblem'))}
+      ${item('menu-github', ICONS.github, 'GitHub', '', hint(`v${pkg.version}`))}
       ${separator}
       <li role="none" class="menu-section-label" id="menu-bg-label" aria-hidden="true">${t('canvasBg')}</li>
       <li role="none">
@@ -492,13 +487,6 @@ export function initSettings(
         </ul>
       </li>
     </ul>
-    <div class="menu-footer">
-      <button class="menu-footer-link menu-footer-coffee" id="menu-coffee">${ICONS.coffee} Buy me a coffee</button>
-      <a class="menu-footer-link" id="menu-github" href="https://github.com/AlbertoBarrago/markasso" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub, v${pkg.version}">
-        ${ICONS.github}
-        <span class="menu-version">v${pkg.version}</span>
-      </a>
-    </div>
   `;
 
   // ── Menu navigation ──────────────────────────────────────────────────────
@@ -519,31 +507,6 @@ export function initSettings(
     document.getElementById(parent.getAttribute('aria-controls')!)!;
 
   let openParent: HTMLElement | null = null;
-  /** The item Tab left for the footer; Shift+Tab returns to it. */
-  let lastItem: HTMLElement | null = null;
-  // The footer controls (GitHub, coffee) sit outside the menu: Tab moves
-  // between them natively, and leaving them either way ends at the menu.
-  const footerControls = [
-    ...panel.querySelectorAll<HTMLElement>('.menu-footer-link'),
-  ];
-  for (const [i, el] of footerControls.entries()) {
-    el.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        close();
-      } else if (e.key === 'Tab' && e.shiftKey && i === 0) {
-        e.preventDefault();
-        (lastItem ?? itemsOf(mainMenu)[0])?.focus();
-      } else if (
-        e.key === 'Tab' &&
-        !e.shiftKey &&
-        i === footerControls.length - 1
-      ) {
-        close();
-      }
-    });
-  }
-
   function closeSubmenu(): void {
     if (!openParent) return;
     openParent.setAttribute('aria-expanded', 'false');
@@ -650,14 +613,8 @@ export function initSettings(
         }
         break;
       case 'Tab':
-        // Tab reaches the footer controls, outside the menu.
-        if (!e.shiftKey) {
-          lastItem = target;
-          footerControls[0]?.focus();
-          break;
-        }
-        // Shift+Tab closes and hands focus back to the menu button; the
-        // browser then moves it on from there.
+        // Tab leaves the menu: it closes and hands focus back to the menu
+        // button; the browser then moves it on from there.
         close();
         return;
       case ' ':
@@ -875,9 +832,13 @@ export function initSettings(
   );
   onActivate('#menu-mcp', openMcpSetup);
   onActivate('#menu-report', openReportForm);
-  // The link opens itself; this only closes the menu.
-  onActivate('#menu-github', () => {});
-  onActivate('#menu-coffee', openSupport);
+  onActivate('#menu-github', () =>
+    window.open(
+      'https://github.com/AlbertoBarrago/markasso',
+      '_blank',
+      'noopener',
+    ),
+  );
   panel
     .querySelector<HTMLElement>('#menu-clear')!
     .addEventListener('click', (e) => {
