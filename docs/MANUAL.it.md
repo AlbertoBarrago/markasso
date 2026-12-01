@@ -11,6 +11,12 @@
 
 ---
 
+## Per iniziare
+
+Su una lavagna vuota Markasso ti mostra dove sono le cose: le frecce indicano il menu (in alto a sinistra), la toolbar e il pulsante della sessione live (in alto a destra). Al centro trovi alcuni modi per partire: apri un file, collega un agente AI oppure apri scorciatoie e aiuto (anche con `?`). Se hai salvato una licenza Markasso Cloud, lì compaiono anche le tue lavagne cloud. I suggerimenti non bloccano mai la lavagna: spariscono appena disegni o scegli uno strumento, e tornano quando la lavagna è di nuovo vuota con lo strumento Selezione attivo.
+
+---
+
 ## Strumenti
 
 Seleziona uno strumento dalla toolbar o premi la sua scorciatoia da tastiera.
@@ -410,7 +416,7 @@ Markasso Cloud tiene le tue lavagne sincronizzate tra browser e dispositivi dive
 - **Link:** **Copia link di lettura** mostra la lavagna a chi ha il link; **Copia link di modifica** permette a chi lo ha di modificarla. Le lavagne cloud sono pubbliche tramite link: tieni privato il link di modifica.
 - **Altri dispositivi:** apri il link di modifica in un altro browser o su un altro dispositivo. Un link di lettura apre la lavagna in sola lettura: **Duplica come nuova lavagna** ne crea una copia tua.
 - **Conflitti:** se la lavagna è cambiata su un altro dispositivo mentre la modificavi, scegli **Mantieni la mia**, **Usa la loro** o **Salva una copia**.
-- **Lavagne:** **Menu → Cloud → Le mie board** elenca le lavagne cloud aperte in questo browser. Scorciatoia: `Ctrl+Shift+O` (`⌘⇧O` su Mac), attiva quando hai salvato una chiave di licenza; compare anche nella schermata di benvenuto.
+- **Lavagne:** **Menu → Cloud → Le mie board** elenca le lavagne cloud aperte in questo browser. Scorciatoia: `Ctrl+Shift+O` (`⌘⇧O` su Mac), attiva quando hai salvato una chiave di licenza; compare anche tra i suggerimenti della lavagna vuota.
 - **Limiti:** una lavagna cloud può arrivare a 10 MB e viene cancellata dopo un anno senza modifiche.
 
 ---

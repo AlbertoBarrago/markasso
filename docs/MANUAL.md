@@ -11,6 +11,12 @@
 
 ---
 
+## Getting started
+
+On an empty board Markasso shows where things are: arrows point to the menu (top left), the toolbar and the live session button (top right). In the middle you find a few ways in: open a file, connect an AI agent, or open shortcuts and help (also with `?`). With a Markasso Cloud licence stored, your cloud boards are listed there too. The hints never block the board: they go away as soon as you draw or pick a tool, and come back whenever the board is empty again with the Select tool active.
+
+---
+
 ## Tools
 
 Select a tool from the toolbar or press its keyboard shortcut.
@@ -410,7 +416,7 @@ Markasso Cloud keeps your boards in sync across browsers and devices, and lets y
 - **Links:** **Copy read link** shows the board to anyone who has it; **Copy edit link** lets anyone who has it change the board. Cloud boards are public by link: keep the edit link private.
 - **Other devices:** open the edit link in another browser or on another device. A read link opens the board read-only: **Duplicate as a new board** makes your own copy.
 - **Conflicts:** if the board changed on another device while you were editing, choose **Keep mine**, **Take theirs** or **Save a copy**.
-- **Boards:** **Menu → Cloud → Boards** lists the cloud boards opened in this browser. Shortcut: `Ctrl+Shift+O` (`⌘⇧O` on Mac), available once a licence key is stored; the welcome card lists it too.
+- **Boards:** **Menu → Cloud → Boards** lists the cloud boards opened in this browser. Shortcut: `Ctrl+Shift+O` (`⌘⇧O` on Mac), available once a licence key is stored; the empty-board hints list it too.
 - **Limits:** a cloud board can be up to 10 MB and is deleted after a year without changes.
 
 ---

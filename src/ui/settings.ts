@@ -154,7 +154,8 @@ function p(d: string): string {
   return `<path d="${d}"/>`;
 }
 
-const ICONS = {
+/** Menu icons, shared with the empty-canvas hints' actions. */
+export const ICONS = {
   // Cloud submenu: one distinct glyph per action instead of the shared link.
   cloud: svg(
     p('M6 15.5H5a3.5 3.5 0 01-.5-6.97A5 5 0 0114.3 7 3.5 3.5 0 0115 14H6z'),

@@ -40,7 +40,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 interface SeedOptions {
   theme: Theme;
-  /** Load the fixture board; false gives a first visit (welcome card). */
+  /** Load the fixture board; false gives a first visit (empty-canvas hints). */
   board: boolean;
   /** Extra user settings, merged over the defaults the suite seeds. */
   settings?: Record<string, unknown>;
@@ -129,10 +129,10 @@ for (const theme of THEMES) {
       await snap(page, `${theme}-canvas`);
     });
 
-    test('welcome card on a first visit', async ({ page }) => {
+    test('empty-canvas hints on a first visit', async ({ page }) => {
       await openApp(page, { theme, board: false });
-      await expect(page.locator('#welcome-overlay')).toBeVisible();
-      await snap(page, `${theme}-welcome`);
+      await expect(page.locator('#empty-hints .eh-center')).toBeVisible();
+      await snap(page, `${theme}-empty-hints`);
     });
 
     test('release notice for a returning visitor', async ({ page }) => {
