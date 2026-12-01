@@ -589,24 +589,24 @@ body.agent-chat-open .bottom-controls-right #minimap {
   }
 }
 
-/* ── Zen mode (Alt+Z, settings.ts), as in Excalidraw ──────────────────────
-   Side panels, the top-right live controls, undo / redo, the minimap and
-   the hints fade out; the toolbar and the zoom level stay, without their
-   island chrome; an Exit zen mode button is the only new control. */
+/* ── Zen mode (Alt+Z, settings.ts), after Excalidraw's ─────────────────────
+   Side panels, the top-right live controls, the bottom controls (zoom,
+   minimap, undo / redo), the hint bar and the empty-canvas hints fade out;
+   the toolbar stays, without its island chrome; an Exit zen mode button is
+   the only new control. Unlike Excalidraw, the zoom level goes too: alone
+   and chrome-less it read as stray text. */
 #app.zen-mode #context-panel,
 #app.zen-mode #floating-style-bar,
 #app.zen-mode .tb-island-topright,
 #app.zen-mode .cloud-status-island--floating,
-#app.zen-mode .bc-history,
-#app.zen-mode .bc-map,
-#app.zen-mode #minimap,
-#app.zen-mode #hint-bar {
+#app.zen-mode #bottom-controls,
+#app.zen-mode #hint-bar,
+#app.zen-mode #empty-hints {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
-#app.zen-mode .tb-island-tools,
-#app.zen-mode .bc-zoom {
+#app.zen-mode .tb-island-tools {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
@@ -623,11 +623,6 @@ body.agent-chat-open .bottom-controls-right #minimap {
   padding: 0 calc(var(--spacing) * 3);
   height: 36px;
   font-size: var(--text-sm);
-}
-/* Opposite the bottom controls, which sit right by default. */
-#app.bottom-controls-right .zen-exit {
-  right: auto;
-  left: calc(var(--spacing) * 4);
 }
 #app.zen-mode .zen-exit {
   display: flex;
