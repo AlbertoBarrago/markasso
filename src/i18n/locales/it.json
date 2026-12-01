@@ -131,7 +131,7 @@
   "agentRequestNotListening": "L'agente non è in ascolto: la vedrà alla sua prossima azione",
   "shareLiveCopied": "Link live copiato!",
   "liveStartedCopied": "Link live copiato! Da Persone puoi ricopiarlo o invitare un agente AI.",
-  "liveDisconnected": "Sessione live disconnessa — riconnessione…",
+  "liveDisconnected": "Sessione live disconnessa, riconnessione…",
   "liveReconnected": "Sessione live riconnessa",
   "shareCopyLink": "Copia link",
   "saveMarkasso": "Salva .markasso",

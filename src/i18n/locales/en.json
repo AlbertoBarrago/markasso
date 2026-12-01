@@ -136,7 +136,7 @@
   "agentRequestNotListening": "The agent is not listening: it sees this with its next action",
   "shareLiveCopied": "Live link copied!",
   "liveStartedCopied": "Live link copied! Copy it again or invite an AI agent from People.",
-  "liveDisconnected": "Live session disconnected — reconnecting…",
+  "liveDisconnected": "Live session disconnected, reconnecting…",
   "liveReconnected": "Live session reconnected",
   "shareCopyLink": "Copy link",
   "saveMarkasso": "Save .markasso",

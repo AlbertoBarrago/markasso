@@ -346,7 +346,7 @@
   "libraryStorageError": "このブラウザではアイコンパックを保存できません。",
   "libraryDownloadFrom": "ダウンロード：",
   "liveName": "あなたの名前",
-  "liveDisconnected": "ライブセッションが切断されました — 再接続中…",
+  "liveDisconnected": "ライブセッションが切断されました。再接続中…",
   "liveReconnected": "ライブセッションに再接続しました",
   "whatsNewAria": "Markasso の新機能",
   "whatsNewTitle": "新機能",
