@@ -13,6 +13,7 @@ import {
 import { initSession, loadSession } from './io/session';
 import { decodeScene, isShareHash } from './io/share';
 import { initAgentChatPanel } from './ui/agent_chat_panel';
+import { initBottomControls } from './ui/bottom_controls';
 import { initCanvasView } from './ui/canvas_view';
 import { initCloudBoards } from './ui/cloud_boards';
 import { initCommandPalette } from './ui/command_palette';
@@ -20,6 +21,7 @@ import { initContextMenu } from './ui/context_menu';
 import { initContextPanel } from './ui/context_panel';
 import { confirmDialog } from './ui/dialog';
 import { initElementSearch } from './ui/element_search';
+import { initEmptyCanvasHints } from './ui/empty_canvas_hints';
 import { initFloatingStyleBar } from './ui/floating_style_bar';
 import { initGuide } from './ui/guide';
 import { initHintBar } from './ui/hint_bar';
@@ -39,10 +41,8 @@ import {
 } from './ui/share_actions';
 import { initShortcuts } from './ui/shortcuts';
 import { initShortcutsHelp } from './ui/shortcuts_help';
-import { initStarCta } from './ui/star_cta';
 import { initToolbar } from './ui/toolbar';
 import { initUpdateBanner } from './ui/update_banner';
-import { initWelcome } from './ui/welcome';
 import { initWhatsNew } from './ui/whats_new';
 
 function printConsoleGreeting(): void {
@@ -153,14 +153,12 @@ async function bootstrap(): Promise<void> {
   const reportForm = initReportForm(appEl);
   const guide = initGuide(appEl);
   const mcpSetup = initMcpSetup(appEl);
-  const starCta = initStarCta(appEl);
   const { openPreferences, openFile } = initSettings(
     appEl,
     toolbar,
     hist,
     () => reportForm.open(),
     () => guide.open(),
-    () => starCta.open(),
     () => mcpSetup.open(),
   );
   const { selectTool, historyActions, editText } = initCanvasView(canvas, hist);
@@ -179,10 +177,11 @@ async function bootstrap(): Promise<void> {
     historyActions,
   );
   initMinimap(workspace, hist);
+  initBottomControls(workspace, appEl, hist, historyActions);
   initElementSearch(workspace, hist);
   initLibraryPanel(workspace, hist, canvas);
   initAgentChatPanel(workspace, hist);
-  initShortcutsHelp(appEl);
+  const shortcutsHelp = initShortcutsHelp(appEl);
   initHintBar(appEl, hist);
   initIdleTips(appEl, hist);
   initSession(hist, {
@@ -195,12 +194,14 @@ async function bootstrap(): Promise<void> {
   // People arriving through a shared or live link see the board first; the
   // notice stays unseen and shows on their next plain visit.
   const invited = !!cloudRoute || sharedElements !== null || joinLive;
-  // A first visit (nothing drawn, no notice seen) gets the welcome card, not
-  // the release highlights.
-  const showedWhatsNew = !invited && initWhatsNew(appEl, session !== null);
-  const showedWelcome =
-    !invited && !showedWhatsNew && !session && !sharedElements;
-  if (showedWelcome) initWelcome(appEl, hist, () => mcpSetup.open());
+  // The release highlights show on a returning visit; a first visit (no
+  // session yet) gets only the empty-canvas hints below.
+  if (!invited) initWhatsNew(appEl, session !== null);
+  initEmptyCanvasHints(appEl, hist, {
+    openFile,
+    connectAgent: () => mcpSetup.open(),
+    openHelp: shortcutsHelp.open,
+  });
   initUpdateBanner();
 
   // Join a live session if the URL points to one (…?live=roomId)

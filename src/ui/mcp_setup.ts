@@ -44,6 +44,7 @@ export function initMcpSetup(appEl: HTMLElement): McpSetupHandle {
         </ul>
         <p class="mcp-live">${t('mcpLiveHint')}</p>
         <a class="mcp-docs" href="${MCP_DOCS_URL}" target="_blank" rel="noopener noreferrer">${t('mcpDocs')}</a>
+        <a class="mcp-docs" href="/agents/" target="_blank" rel="noopener">${t('menuAgents')}</a>
       </div>
     `;
 

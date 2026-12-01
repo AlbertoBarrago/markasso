@@ -300,9 +300,9 @@
 }
 
 /* Touch layouts have undo/redo in the bottom bar and pinch zoom: the
-   optional corner panels would overlap it (settings.ts hides their toggles). */
+   bottom-left controls would overlap it. */
 @media (pointer: coarse) {
-  .show-zoom-controls #zoom-controls {
+  #bottom-controls {
     display: none;
   }
 }

@@ -91,7 +91,7 @@ describe.each([false, true])('cloud UI enabled=%s', (enabled) => {
     const element = root as unknown as HTMLElement;
     const noop = () => {};
     expect(() =>
-      initSettings(element, element, history, noop, noop, noop, noop),
+      initSettings(element, element, history, noop, noop, noop),
     ).toThrow('menu ready');
     const menu = nodes.find((node) =>
       node.innerHTML.includes('id="menu-list"'),

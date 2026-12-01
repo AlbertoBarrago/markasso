@@ -40,7 +40,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 interface SeedOptions {
   theme: Theme;
-  /** Load the fixture board; false gives a first visit (welcome card). */
+  /** Load the fixture board; false gives a first visit (empty-canvas hints). */
   board: boolean;
   /** Extra user settings, merged over the defaults the suite seeds. */
   settings?: Record<string, unknown>;
@@ -129,10 +129,19 @@ for (const theme of THEMES) {
       await snap(page, `${theme}-canvas`);
     });
 
-    test('welcome card on a first visit', async ({ page }) => {
+    test('zoom menu', async ({ page }, testInfo) => {
+      // The bottom-left controls are a desktop (fine pointer) feature.
+      test.skip(testInfo.project.name === 'mobile');
+      await openApp(page, { theme, board: true });
+      await page.locator('.bc-zoom-level').click();
+      await expect(page.locator('#bc-zoom-menu')).toBeVisible();
+      await snap(page, `${theme}-zoom-menu`);
+    });
+
+    test('empty-canvas hints on a first visit', async ({ page }) => {
       await openApp(page, { theme, board: false });
-      await expect(page.locator('#welcome-overlay')).toBeVisible();
-      await snap(page, `${theme}-welcome`);
+      await expect(page.locator('#empty-hints .eh-center')).toBeVisible();
+      await snap(page, `${theme}-empty-hints`);
     });
 
     test('release notice for a returning visitor', async ({ page }) => {

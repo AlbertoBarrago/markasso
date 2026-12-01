@@ -1,18 +1,42 @@
-/* ── Theme toggle (Light / Dark / Device) ─────────────────────────────────── */
-.menu-theme-toggle {
+/* ── Segmented rows in Preferences (theme, style controls) ────────────────── */
+.menu-segmented-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+.menu-segmented {
   display: flex;
   gap: calc(var(--spacing) * 1);
-  width: 100%;
-  padding: 0 calc(var(--spacing) * 2) calc(var(--spacing) * 2);
+  margin-left: auto;
 }
-.menu-theme-toggle > li {
+.menu-segmented > li {
   display: flex;
+}
+.menu-segmented-row--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(var(--spacing) * 1);
+}
+.menu-segmented-row--stacked .menu-segmented {
+  margin-left: 0;
+}
+.menu-segmented-row--stacked .menu-segmented > li,
+.menu-segmented-row--stacked .menu-segment {
   flex: 1;
+}
+/* Room for the labelled choices on one line each. */
+#menu-prefs-sub {
+  min-width: 300px;
 }
 /* Look and states come from .ui-button (components.css). */
-.menu-theme-btn {
-  flex: 1;
-  height: 32px;
+.menu-segment {
+  white-space: nowrap;
+  height: 28px;
+  min-width: 32px;
+  padding: 0 calc(var(--spacing) * 2);
   gap: calc(var(--spacing) * 1);
   font-size: var(--text-2xs);
 }

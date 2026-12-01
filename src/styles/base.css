@@ -85,28 +85,11 @@ body {
   transform: translateX(-50%);
   z-index: var(--z-raised);
 }
-/* Moved by the user (toolbar_drag.ts sets left/top inline) */
+/* Docked (toolbar_dock.ts sets left/top inline) */
 .tb-island-tools--moved {
   bottom: auto;
   transform: none;
 }
-.tb-drag-handle {
-  cursor: grab;
-}
-.tb-island-tools--dragging,
-.tb-island-tools--dragging .tb-drag-handle {
-  cursor: grabbing;
-}
-/* Place mode: the next click positions the toolbar */
-body.toolbar-placing,
-body.toolbar-placing * {
-  cursor: crosshair !important;
-}
-.tb-drag-handle[aria-pressed="true"] {
-  background: var(--color-hover);
-  color: var(--color-text);
-}
-
 /* The hints sit where the toolbar panels open */
 :root:has(.tb-more-panel.open) #shortcuts-hint,
 :root:has(.tb-more-panel.open) #hint-bar {
@@ -437,14 +420,6 @@ body.toolbar-placing * {
   user-select: none;
 }
 
-.tb-zoom-btn {
-  width: auto;
-  min-width: 40px;
-  padding: 0 calc(var(--spacing) * 2);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-}
-
 /* UI hide mode (\ toggle) */
 body.ui-hidden #toolbar,
 body.ui-hidden #context-panel,
@@ -452,61 +427,78 @@ body.ui-hidden #mobile-actions {
   display: none !important;
 }
 
-/* Dock targets are visual guides and never intercept canvas input. */
-.toolbar-dock-preview {
-  position: fixed;
-  /* Below the magnets and the guide (+1, +2), above the toolbar islands. */
-  z-index: calc(var(--z-chrome) - 1);
-  pointer-events: none;
-  border: 2px dashed var(--color-accent);
-  border-radius: var(--radius-xl);
-  background: var(--color-accent-subtle);
-}
-.toolbar-dock-magnets span {
-  position: fixed;
-  z-index: calc(var(--z-chrome) + 1);
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 26px;
-  color: var(--color-accent);
-  font-size: var(--text-xl);
-  border: 2px solid var(--color-accent);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-island);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-/* Bottom-right corner: zoom controls, with the minimap stacked above. */
-#zoom-controls {
+/* ── Bottom-left controls (bottom_controls.ts) ─────────────────────────
+   Zoom level + minimap toggle, then Undo / Redo; the zoom menu and the
+   minimap open above them. */
+#bottom-controls {
   position: fixed;
   bottom: calc(var(--spacing) * 4);
-  right: calc(var(--spacing) * 4);
+  left: calc(var(--spacing) * 4);
   z-index: var(--z-raised);
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--spacing) * 2);
+}
+#bottom-controls .tb-island {
+  display: flex;
+  align-items: center;
+}
+.bc-zoom-level {
+  width: auto;
+  min-width: 56px;
+  padding: 0 calc(var(--spacing) * 3);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.bc-zoom-menu {
+  position: absolute;
+  bottom: calc(100% + var(--spacing) * 2);
+  left: 0;
+  width: 248px;
+  padding: calc(var(--spacing) * 1);
+  box-shadow: var(--shadow-popover);
+  display: flex;
+  flex-direction: column;
+}
+.bc-zoom-menu[hidden] {
   display: none;
 }
-.show-zoom-controls #zoom-controls {
-  display: flex;
+.bc-zoom-menu .menu-item-hint {
+  margin-left: auto;
 }
-.show-zoom-controls #minimap {
-  bottom: calc(var(--spacing) * 20);
+body.ui-hidden #bottom-controls {
+  display: none;
 }
-
-.toolbar-dock-guide {
-  position: fixed;
-  z-index: calc(var(--z-chrome) + 2);
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  max-width: calc(100vw - 48px);
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-island);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  text-align: center;
-  pointer-events: none;
+/* Each island can be hidden from Preferences (settings.ts). */
+.zoom-controls-hidden #bottom-controls .bc-zoom,
+.history-controls-hidden #bottom-controls .bc-history {
+  display: none;
+}
+/* The minimap is not drawn below 48rem (overlays.css): no toggle for it. */
+@media (width < 48rem) {
+  .bc-map {
+    display: none;
+  }
+}
+/* Docked in the bottom-right corner (Preferences): mirrored. */
+.bottom-controls-right #bottom-controls {
+  left: auto;
+  right: calc(var(--spacing) * 4);
+}
+.bottom-controls-right .bc-zoom-menu,
+.bottom-controls-right #minimap {
+  left: auto;
+  right: 0;
+}
+/* On the right the minimap would sit under the library and agent chat
+   panels: it steps aside while they are open. */
+body.library-open .bottom-controls-right #minimap,
+body.agent-chat-open .bottom-controls-right #minimap {
+  display: none;
+}
+/* One popover at a time: the zoom menu covers the minimap's place. */
+#bottom-controls:has(.bc-zoom-menu:not([hidden])) #minimap {
+  visibility: hidden;
 }
 
 /* Tool overflow opens toward the canvas, like the other toolbar panels. */
