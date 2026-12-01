@@ -27,6 +27,7 @@ import {
 import { buildLiveInvitePrompt } from './mcp_clients';
 import { createRowMorph } from './morph_row';
 import { initPeopleList } from './people_list';
+import { toggleZenMode } from './settings';
 import {
   copyToClipboard,
   showLiveEndedToast,
@@ -39,6 +40,7 @@ import { initTooltips } from './tooltip';
 
 // ── SVG icons ──────────────────────────────────────────────────────────────────
 const IC = {
+  zen: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h11v3a4 4 0 01-4 4H7a4 4 0 01-4-4zM14 10h1.5a2 2 0 010 4H14M6 3.5c0 1 1 1 1 2M9.5 3.5c0 1 1 1 1 2"/></svg>`,
   dockTop: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M5 6.5h10M10 15V9.5M7.5 12l2.5-2.5 2.5 2.5"/></svg>`,
   dockBottom: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M5 13.5h10M10 5v5.5M7.5 8l2.5 2.5L12.5 8"/></svg>`,
   lock: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 3.75l-3.33 3.33-3.33 1.25-1.25 1.25 5.83 5.83 1.25-1.25 1.25-3.33 3.33-3.33z" fill="currentColor" stroke="none"/><line x1="7.5" y1="12.5" x2="3.75" y2="16.25"/><line x1="12.08" y1="3.33" x2="16.67" y2="7.92"/></svg>`,
@@ -312,8 +314,18 @@ export function initToolbar(
       atTop ? 'toolbarToBottom' : 'toolbarToTop',
     );
   }
+  // Zen mode (settings.ts owns its state, shared with Alt+Z and the Exit
+  // zen mode button).
+  const zenItem = addMoreItem(
+    IC.zen,
+    t('zenMode'),
+    toggleZenMode,
+    navigator.platform.toUpperCase().includes('MAC') ? '⌥Z' : 'Alt+Z',
+  );
+  zenItem.id = 'tb-more-zen';
+  zenItem.setAttribute('aria-keyshortcuts', 'Alt+Z');
   // Excalidraw-like order: plain items first, then a titled Generate section,
-  // then where the toolbar sits.
+  // then the view: where the toolbar sits and zen mode.
   const generateHeader = div('menu-section-label');
   generateHeader.setAttribute('role', 'presentation');
   generateHeader.textContent = t('generate');
@@ -327,6 +339,7 @@ export function initToolbar(
     mermaidItem,
     dockDivider,
     dockItem,
+    zenItem,
   );
   // Live session controls sit in the top-right island (issue #102), where
   // the name chip and People appear during a session, instead of this menu:
