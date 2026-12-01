@@ -54,6 +54,7 @@
   "stickyNote": "Note autocollante (N)",
   "eraser": "Gomme",
   "lockTool": "Verrouiller l'outil (garder actif après dessin)",
+  "toolLock": "Verrouiller l'outil",
   "moreTools": "Autres outils",
   "startLiveSession": "Démarrer une session en direct",
   "leaveLiveSession": "Quitter la session en direct",

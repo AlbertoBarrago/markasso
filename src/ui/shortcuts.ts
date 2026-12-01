@@ -120,6 +120,14 @@ export function initShortcuts(
     ['0', () => history.dispatch({ type: 'SET_TOOL', tool: 'eraser' })],
     ['g', () => history.dispatch({ type: 'TOGGLE_GRID' })],
     ['m', () => toggleMinimap()],
+    [
+      'q',
+      () =>
+        history.dispatch({
+          type: 'SET_TOOL_LOCK',
+          locked: !history.present.appState.toolLocked,
+        }),
+    ],
   ]);
 
   // Space bar handling: hold to activate hand tool temporarily

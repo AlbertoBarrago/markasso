@@ -75,7 +75,7 @@ Open Preferences directly with **Cmd+,** on macOS or **Ctrl+,** on other systems
 
 ### Tool Lock
 
-The **pin button** (thumbtack icon) at the start of the toolbar controls what happens after you finish drawing a shape:
+The **pin button** (thumbtack icon) at the start of the toolbar, **Menu → Preferences → Tool lock** or `Q` control what happens after you finish drawing a shape:
 
 - **Unpinned (default):** the tool reverts to Select and the new element is selected: the properties panel opens automatically so you can style it immediately.
 - **Pinned:** the drawing tool stays active so you can place the next shape without re-selecting the tool. Useful for drawing many shapes of the same type in a row.
@@ -435,7 +435,7 @@ Markasso Cloud keeps your boards in sync across browsers and devices, and lets y
 
 ## Theme
 
-Switch between **Dark**, **Light**, and **System** themes from **Menu → Theme**. Your preference is saved across sessions.
+Switch between **Dark**, **Light**, and **System** themes from **Menu → Preferences → Theme**. Your preference is saved across sessions.
 
 ---
 
@@ -476,6 +476,7 @@ Switch between **Dark**, **Light**, and **System** themes from **Menu → Theme*
 | `?` | Open keyboard shortcuts help dialog |
 | `Escape` | Back to Select / exit group / deselect |
 | `G` | Toggle grid |
+| `Q` | Tool lock |
 | `M` | Show / hide the minimap |
 | `Shift+1` / `F` | Fit canvas to elements |
 | `Shift+2` | Zoom to selection |

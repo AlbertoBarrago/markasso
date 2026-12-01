@@ -54,6 +54,7 @@
   "stickyNote": "Haftnotiz (N)",
   "eraser": "Radierer",
   "lockTool": "Werkzeug sperren (nach dem Zeichnen aktiv lassen)",
+  "toolLock": "Werkzeug sperren",
   "moreTools": "Weitere Werkzeuge",
   "startLiveSession": "Live-Sitzung starten",
   "leaveLiveSession": "Live-Sitzung verlassen",

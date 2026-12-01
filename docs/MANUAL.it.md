@@ -75,7 +75,7 @@ Apri direttamente le Preferenze con **⌘,** su macOS o **Ctrl+,** sugli altri s
 
 ### Blocco strumento
 
-Il **pulsante a puntina** (icona puntina da disegno) all’inizio della toolbar controlla cosa succede dopo aver finito di disegnare una forma:
+Il **pulsante a puntina** (icona puntina da disegno) all’inizio della toolbar, **Menu → Preferenze → Blocca strumento** o `Q` controllano cosa succede dopo aver finito di disegnare una forma:
 
 - **Non fissato (predefinito):** lo strumento torna a Selezione e il nuovo elemento viene selezionato: il pannello proprietà si apre automaticamente per poterlo stilizzare subito.
 - **Fissato:** lo strumento di disegno resta attivo così puoi posizionare la forma successiva senza riselezionarlo. Utile per disegnare più forme dello stesso tipo di seguito.
@@ -435,7 +435,7 @@ Markasso Cloud tiene le tue lavagne sincronizzate tra browser e dispositivi dive
 
 ## Tema
 
-Passa tra i temi **Scuro**, **Chiaro** e **Sistema** da **Menu → Tema**. La tua preferenza viene salvata tra una sessione e l'altra.
+Passa tra i temi **Scuro**, **Chiaro** e **Sistema** da **Menu → Preferenze → Tema**. La tua preferenza viene salvata tra una sessione e l'altra.
 
 ---
 
@@ -476,6 +476,7 @@ Passa tra i temi **Scuro**, **Chiaro** e **Sistema** da **Menu → Tema**. La tu
 | `?` | Apri la finestra di aiuto scorciatoie |
 | `Esc` | Torna a Selezione / esci dal gruppo / deseleziona |
 | `G` | Attiva/disattiva griglia |
+| `Q` | Blocca strumento |
 | `M` | Mostra/nascondi la minimappa |
 | `Shift+1` / `F` | Adatta il canvas agli elementi |
 | `Shift+2` | Zoom sulla selezione |

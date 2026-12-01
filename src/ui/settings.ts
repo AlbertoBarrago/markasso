@@ -1,6 +1,5 @@
 import pkg from '../../package.json';
 import type { GridType } from '../core/app_state';
-import { fitToElements } from '../core/viewport';
 import { CANVAS_BG, DEFAULT_INK } from '../design/tokens';
 import type { History } from '../engine/history';
 import { getLocale, LOCALES, type Locale, setLocale, t } from '../i18n';
@@ -29,7 +28,6 @@ import {
   type StyleControlsMode,
   setStyleControlsMode,
 } from './style_controls_mode';
-import { zoomReset } from './zoom_actions';
 
 // ── Theme ─────────────────────────────────────────────────────────────────
 export type ThemeMode = 'light' | 'dark' | 'device';
@@ -121,6 +119,17 @@ export function applySettings(appEl: HTMLElement, s: UISettings): void {
   appEl.classList.toggle('tips-hidden', !s.showTips);
   setStyleControlsMode(s.styleControls);
 }
+
+/** The theme choices of Preferences, shown as icons with a tooltip. */
+const THEME_MODES: {
+  mode: ThemeMode;
+  icon: 'sun' | 'moon' | 'device';
+  labelKey: string;
+}[] = [
+  { mode: 'light', icon: 'sun', labelKey: 'themeLight' },
+  { mode: 'dark', icon: 'moon', labelKey: 'themeDark' },
+  { mode: 'device', icon: 'device', labelKey: 'themeDevice' },
+];
 
 const STYLE_CONTROLS: { mode: StyleControlsMode; labelKey: string }[] = [
   { mode: 'panel', labelKey: 'styleControlsPanel' },
@@ -218,17 +227,7 @@ export const ICONS = {
   prefs: svg(p('M3 5h14M3 10h14M3 15h14M7 3v4M13 8v4M10 13v4')),
   chevron: svg(p('M8 5l5 5-5 5')),
   check: svg(p('M4 10.5l4 4 8-9')),
-  fit: svg(
-    p(
-      'M3 7V4a1 1 0 011-1h3M13 3h3a1 1 0 011 1v3M17 13v3a1 1 0 01-1 1h-3M7 17H4a1 1 0 01-1-1v-3',
-    ),
-  ),
-  zoomReset: svg(`<circle cx="9" cy="9" r="5.5"/>${p('M13 13l4 4M7 9h4')}`),
   guide: svg(p('M10 2a8 8 0 100 16A8 8 0 0010 2zM10 7v4M10 13h.01')),
-  // Four-point spark: the /agents page, apart from the robot of Connect AI agent.
-  agents: svg(
-    p('M10 2l1.8 4.7 4.7 1.8-4.7 1.8L10 15l-1.8-4.7-4.7-1.8 4.7-1.8z'),
-  ),
   agent: svg(
     p(
       'M4 7h12a2 2 0 012 2v5a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2zM10 4v3M7.5 11.5h.01M12.5 11.5h.01',
@@ -352,6 +351,25 @@ export function initSettings(
   // Shown only; the item exposes the shortcut through aria-keyshortcuts.
   const kbd = (key: string): string =>
     `<kbd class="menu-item-kbd" aria-hidden="true">${key}</kbd>`;
+  /**
+   * A labelled row of mutually exclusive buttons (theme, style controls), as
+   * in Excalidraw's preferences: the label on the left, the choices on the
+   * right. Each choice is a menuitemradio, so arrow keys walk through them.
+   * Choices with text labels (`stacked`) go on their own line, full width.
+   */
+  const segmentedRow = (
+    label: string,
+    segments: string,
+    stacked = false,
+  ): string =>
+    `<li role="none" class="menu-segmented-row${stacked ? ' menu-segmented-row--stacked' : ''}"><span class="menu-item-label" aria-hidden="true">${label}</span><ul class="menu-segmented" role="group" aria-label="${label}">${segments}</ul></li>`;
+  const segment = (
+    attrs: string,
+    icon: string,
+    label: string,
+    showLabel = false,
+  ): string =>
+    `<li role="none"><button class="ui-button menu-segment" role="menuitemradio" tabindex="-1" aria-checked="false" aria-label="${label}"${showLabel ? '' : ` title="${label}"`} ${attrs}>${icon}${showLabel ? label : ''}</button></li>`;
 
   /**
    * The Cloud submenu: the licence note, then three groups (saving, the open
@@ -411,7 +429,37 @@ export function initSettings(
         'menu-prefs',
         ICONS.prefs,
         t('preferences'),
-        checkItem('menuitemcheckbox', 'id="sp-grid-visible"', t('grid')) +
+        segmentedRow(
+          t('theme'),
+          THEME_MODES.map((m) =>
+            segment(`data-mode="${m.mode}"`, ICONS[m.icon], t(m.labelKey)),
+          ).join(''),
+        ) +
+          `<li role="none" id="sp-style-controls"><ul role="group">${segmentedRow(
+            t('styleControls'),
+            STYLE_CONTROLS.map((c) =>
+              segment(
+                `data-style-controls="${c.mode}"`,
+                '',
+                t(c.labelKey),
+                true,
+              ),
+            ).join(''),
+            true,
+          )}</ul></li>` +
+          separator +
+          checkItem(
+            'menuitemcheckbox',
+            'id="sp-tool-lock" aria-keyshortcuts="Q"',
+            t('toolLock'),
+            kbd('Q'),
+          ) +
+          checkItem(
+            'menuitemcheckbox',
+            'id="sp-grid-visible" aria-keyshortcuts="G"',
+            t('grid'),
+            kbd('G'),
+          ) +
           `<li role="none" id="sp-grid-types"><ul role="group" aria-label="${t('grid')}">${GRID_TYPES.map(
             (g) =>
               checkItem(
@@ -421,14 +469,12 @@ export function initSettings(
                 hint(g.label),
               ),
           ).join('')}</ul></li>` +
-          separator +
           checkItem(
             'menuitemcheckbox',
             'id="sp-minimap-visible" aria-keyshortcuts="M"',
             t('showMinimap'),
             kbd('M'),
           ) +
-          checkItem('menuitemcheckbox', 'id="sp-tips-visible"', t('showTips')) +
           `<li role="none" id="sp-corner-controls"><ul role="group">${
             checkItem(
               'menuitemcheckbox',
@@ -439,20 +485,9 @@ export function initSettings(
               'menuitemcheckbox',
               'id="sp-history-controls"',
               t('showHistoryControls'),
-            ) +
-            separator +
-            `<li role="none"><ul role="group" aria-label="${t('styleControls')}">${STYLE_CONTROLS.map(
-              (c) =>
-                checkItem(
-                  'menuitemradio',
-                  `data-style-controls="${c.mode}"`,
-                  t(c.labelKey),
-                ),
-            ).join('')}</ul></li>`
+            )
           }</ul></li>` +
-          separator +
-          item('sp-fit-to-content', ICONS.fit, t('fitToContent')) +
-          item('sp-reset-zoom', ICONS.zoomReset, t('resetZoom100')),
+          checkItem('menuitemcheckbox', 'id="sp-tips-visible"', t('showTips')),
         kbd(navigator.platform.toUpperCase().includes('MAC') ? '⌘,' : 'Ctrl+,'),
       )}
       ${parentItem(
@@ -468,7 +503,6 @@ export function initSettings(
       )}
       ${separator}
       ${item('menu-guide', ICONS.guide, t('guide'))}
-      ${item('menu-agents', ICONS.agents, t('menuAgents'))}
       ${item('menu-mcp', ICONS.agent, t('connectAiAgent'))}
       ${item('menu-report', ICONS.report, t('reportProblem'))}
       ${item('menu-github', ICONS.github, 'GitHub', '', hint(`v${pkg.version}`))}
@@ -476,15 +510,6 @@ export function initSettings(
       <li role="none" class="menu-section-label" id="menu-bg-label" aria-hidden="true">${t('canvasBg')}</li>
       <li role="none">
         <ul class="menu-bg-swatches" id="menu-bg-swatches" role="group" aria-labelledby="menu-bg-label"></ul>
-      </li>
-      ${separator}
-      <li role="none" class="menu-section-label" id="menu-theme-label" aria-hidden="true">${t('theme')}</li>
-      <li role="none">
-        <ul class="menu-theme-toggle" role="group" aria-labelledby="menu-theme-label">
-          <li role="none"><button class="ui-button menu-theme-btn" role="menuitemradio" tabindex="-1" aria-checked="false" data-mode="light">${ICONS.sun}${t('themeLight')}</button></li>
-          <li role="none"><button class="ui-button menu-theme-btn" role="menuitemradio" tabindex="-1" aria-checked="false" data-mode="dark">${ICONS.moon}${t('themeDark')}</button></li>
-          <li role="none"><button class="ui-button menu-theme-btn" role="menuitemradio" tabindex="-1" aria-checked="false" data-mode="device">${ICONS.device}${t('themeDevice')}</button></li>
-        </ul>
       </li>
     </ul>
   `;
@@ -734,9 +759,15 @@ export function initSettings(
     panel
       .querySelectorAll<HTMLElement>('[data-style-controls]')
       .forEach((b) => {
-        setChecked(b, b.dataset.styleControls === current.styleControls);
+        const isActive = b.dataset.styleControls === current.styleControls;
+        b.classList.toggle('active', isActive);
+        setChecked(b, isActive);
       });
     setChecked(panel.querySelector('#sp-grid-visible')!, gridVisible);
+    setChecked(
+      panel.querySelector('#sp-tool-lock')!,
+      history.present.appState.toolLocked,
+    );
     const gridTypes = panel.querySelector<HTMLElement>('#sp-grid-types')!;
     if (!gridVisible && gridTypes.contains(document.activeElement)) {
       panel.querySelector<HTMLElement>('#sp-grid-visible')!.focus();
@@ -774,7 +805,7 @@ export function initSettings(
     }
 
     const curMode = getThemeMode();
-    panel.querySelectorAll<HTMLElement>('.menu-theme-btn').forEach((b) => {
+    panel.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => {
       const isActive = b.dataset.mode === curMode;
       b.classList.toggle('active', isActive);
       setChecked(b, isActive);
@@ -827,9 +858,6 @@ export function initSettings(
   });
 
   onActivate('#menu-guide', openGuide);
-  onActivate('#menu-agents', () =>
-    window.open('/agents/', '_blank', 'noopener'),
-  );
   onActivate('#menu-mcp', openMcpSetup);
   onActivate('#menu-report', openReportForm);
   onActivate('#menu-github', () =>
@@ -857,14 +885,25 @@ export function initSettings(
   panel
     .querySelector<HTMLElement>('#sp-minimap-visible')!
     .addEventListener('click', () => minimapToggle?.());
+  panel
+    .querySelector<HTMLElement>('#sp-tool-lock')!
+    .addEventListener('click', () => {
+      history.dispatch({
+        type: 'SET_TOOL_LOCK',
+        locked: !history.present.appState.toolLocked,
+      });
+      syncPanel();
+    });
   // Touch layouts have undo/redo in the bottom bar and pinch zoom, so the
   // corner panels (hidden there by mobile.css) are not offered either.
-  const cornerControls = panel.querySelector<HTMLElement>(
-    '#sp-corner-controls',
-  )!;
+  const cornerControls = [
+    ...panel.querySelectorAll<HTMLElement>(
+      '#sp-corner-controls, #sp-style-controls',
+    ),
+  ];
   const touch = window.matchMedia('(pointer: coarse)');
   const syncCornerControls = (): void => {
-    cornerControls.hidden = touch.matches;
+    for (const group of cornerControls) group.hidden = touch.matches;
   };
   syncCornerControls();
   touch.addEventListener('change', syncCornerControls);
@@ -909,20 +948,6 @@ export function initSettings(
       syncPanel();
     });
   });
-  onActivate('#sp-fit-to-content', () => {
-    const vp = fitToElements(
-      history.present.elements,
-      window.innerWidth,
-      window.innerHeight,
-    );
-    history.dispatch({
-      type: 'SET_VIEWPORT',
-      offsetX: vp.offsetX,
-      offsetY: vp.offsetY,
-      zoom: vp.zoom,
-    });
-  });
-  onActivate('#sp-reset-zoom', () => zoomReset(history));
 
   // ── Background swatches ──────────────────────────────────────────────────
   function renderBgSwatches(): void {
@@ -963,7 +988,7 @@ export function initSettings(
   });
 
   // ── Theme toggle ─────────────────────────────────────────────────────────
-  panel.querySelectorAll<HTMLButtonElement>('.menu-theme-btn').forEach((b) => {
+  panel.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => {
     b.addEventListener('click', () => {
       // Re-rendering the swatches drops focus; keep it on this item.
       const hadFocus = document.activeElement === b;

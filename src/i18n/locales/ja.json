@@ -54,6 +54,7 @@
   "stickyNote": "付箋 (N)",
   "eraser": "消しゴム",
   "lockTool": "ツールをロック（描画後も維持）",
+  "toolLock": "ツールをロック",
   "moreTools": "その他のツール",
   "startLiveSession": "ライブセッションを開始",
   "leaveLiveSession": "ライブセッションを退出",
