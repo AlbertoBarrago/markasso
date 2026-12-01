@@ -396,7 +396,7 @@ Scegli **Menu → Condividi** per pubblicare un'istantanea della lavagna e copia
 
 ## Sessioni live
 
-Scegli **Avvia sessione live**, il bottone in alto a destra, per aprire una lavagna condivisa. Il link viene copiato negli appunti; le persone che lo aprono possono disegnare insieme a te. Mentre la stanza si connette il bottone pulsa al suo posto, poi lo sostituiscono **Invita agente AI**, **Persone** e il tuo nome. Per uscire, apri **Persone** e scegli **Esci dalla sessione live**. Il nome salvato compare nell’angolo superiore, oppure un nome di animale casuale se non ne hai impostato uno: fai clic per cambiarlo. Un pallino rosso lampeggiante accanto al nome indica la connessione attiva; resta fisso con la preferenza di movimento ridotto. Una stanza viene conservata per 7 giorni dall'ultima attività.
+Scegli **Avvia sessione live**, il bottone in alto a destra, per aprire una lavagna condivisa. Il link viene copiato negli appunti; le persone che lo aprono possono disegnare insieme a te. Mentre la stanza si connette il bottone pulsa al suo posto, poi lo sostituiscono **Persone** e il tuo nome. Per uscire, apri **Persone** e scegli **Esci dalla sessione live**. Il nome salvato compare nell’angolo superiore, oppure un nome di animale casuale se non ne hai impostato uno: fai clic per cambiarlo. Un pallino rosso lampeggiante accanto al nome indica la connessione attiva; resta fisso con la preferenza di movimento ridotto. Una stanza viene conservata per 7 giorni dall'ultima attività.
 
 ---
 
@@ -411,7 +411,7 @@ Scegli **Menu → Collega un agente AI**, oppure `⌘K` e poi **Collega un agent
 
 Claude Desktop, Gemini CLI e LM Studio usano lo stesso comando `npx -y @markasso/mcp@latest` nella configurazione `mcpServers`. Poi chiedi all’agente di disegnare, per esempio "Disegna l’architettura di un servizio di checkout con le icone e dammi un link di condivisione".
 
-**Disegnare insieme a un agente:** avvia una sessione live, poi scegli **Invita agente AI**, lì accanto in alto a destra. Viene copiato un prompt con il link della sessione: incollalo nel tuo agente e l’agente entra nella lavagna, visibile nell’elenco dei partecipanti. Chiunque abbia un link live può modificare la lavagna, agente compreso, e le etichette scritte da altri sono contenuto che l’agente legge: tienilo presente se l’agente ha altri strumenti potenti. Elenco completo degli strumenti e note di sicurezza: [mcp/README.md](https://github.com/AlbertoBarrago/markasso/blob/main/mcp/README.md).
+**Disegnare insieme a un agente:** avvia una sessione live, poi apri **Persone** in alto a destra e scegli **Invita agente AI**. Viene copiato un prompt con il link della sessione: incollalo nel tuo agente e l’agente entra nella lavagna, visibile nell’elenco dei partecipanti. Chiunque abbia un link live può modificare la lavagna, agente compreso, e le etichette scritte da altri sono contenuto che l’agente legge: tienilo presente se l’agente ha altri strumenti potenti. Elenco completo degli strumenti e note di sicurezza: [mcp/README.md](https://github.com/AlbertoBarrago/markasso/blob/main/mcp/README.md).
 
 **Chiedere all'agente dalla stanza:** con una licenza Markasso Cloud salvata nell'app, chi è nella stanza vede il pulsante **Chiedi** accanto all'agente in **Persone**. Scrivi la richiesta e premi `Invio` (`Shift+Invio` per andare a capo): lo stato passa da Inviata a Vista dall'agente a Risposta, e la risposta dell'agente compare sotto il suo nome. Ognuno può inviare fino a 6 richieste al minuto, di 2000 caratteri al massimo.
 

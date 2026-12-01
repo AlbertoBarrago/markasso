@@ -147,7 +147,7 @@
   "mcpExample1": "Dessine l’architecture d’un service de paiement avec des icônes, de gauche à droite, et donne-moi un lien de partage.",
   "mcpExample2": "Transforme ce processus en logigramme avec début, fin et décisions.",
   "mcpExample3": "Rejoins ma session en direct et ajoute au tableau la base de données manquante.",
-  "mcpLiveHint": "Pour dessiner à plusieurs, démarrez une session en direct avec le bouton en haut à droite, puis choisissez Inviter un agent IA juste à côté et collez le prompt copié dans votre agent.",
+  "mcpLiveHint": "Pour dessiner à plusieurs, démarrez une session en direct avec le bouton en haut à droite, puis ouvrez Personnes, choisissez Inviter un agent IA et collez le prompt copié dans votre agent.",
   "mcpDocs": "Configuration complète, outils et notes de sécurité",
   "clearCanvas": "Effacer le canevas",
   "clearCanvasTitle": "Effacer la toile ?",

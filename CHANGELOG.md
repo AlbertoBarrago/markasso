@@ -11,6 +11,7 @@ All notable changes to this project will be documented here.
 - **Laser pointer, as in Excalidraw.** **⋯ More tools → Laser pointer** or `K`: drag to leave a red trail that fades within a second, to point at things without drawing. In a live session everyone sees it, in the color of the person pointing.
 
 ### Changed
+- **Invite AI agent** lives only in **People** during a live session: the robot button beside it in the top-right corner, which copied the same prompt, is gone.
 - **Softer chrome, as in Excalidraw.** Buttons have no outline at rest or on hover and the selected one is marked by its accent fill alone; floating panels have a hairline and a soft shadow instead of a full border, in both themes. Colour swatches keep their outline and keyboard focus its ring.
 - **Zen mode is quieter.** It also hides the zoom level, which stayed as stray text without its panel, and the empty-board hints; Exit zen mode sits in the bottom-right corner, as in Excalidraw.
 - **The toolbar band is a preference.** **Preferences → Toolbar: Top / Bottom** replaces Move toolbar in More tools, next to the bottom controls' side. GitHub is the last item of the main menu, after the canvas background, under a divider.

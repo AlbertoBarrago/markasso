@@ -147,7 +147,7 @@
   "mcpExample1": "Zeichne die Architektur eines Checkout-Dienstes mit Icons, von links nach rechts, und gib mir einen Teilen-Link.",
   "mcpExample2": "Mach aus diesem Prozess ein Flussdiagramm mit Start, Ende und Entscheidungen.",
   "mcpExample3": "Tritt meiner Live-Sitzung bei und ergänze die fehlende Datenbank auf dem Board.",
-  "mcpLiveHint": "Um gemeinsam zu zeichnen, starte eine Live-Sitzung über den Button oben rechts, wähle dann daneben KI-Agent einladen und füge den kopierten Prompt in deinen Agenten ein.",
+  "mcpLiveHint": "Um gemeinsam zu zeichnen, starte eine Live-Sitzung über den Button oben rechts, öffne dann Personen, wähle KI-Agent einladen und füge den kopierten Prompt in deinen Agenten ein.",
   "mcpDocs": "Vollständige Einrichtung, Werkzeuge und Sicherheitshinweise",
   "clearCanvas": "Leinwand leeren",
   "clearCanvasTitle": "Leinwand leeren?",

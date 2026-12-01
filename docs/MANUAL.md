@@ -396,7 +396,7 @@ Choose **Menu → Share** to publish a snapshot of the board and copy a short li
 
 ## Live Sessions
 
-Choose **Start live session**, the button at the top right, to open a shared board. Its link is copied to the clipboard; people opening it can draw with you. While the room connects the button pulses in place, then **Invite AI agent**, **People** and your name take its place. To leave, open **People** and choose **Leave live session**. Your stored name appears in the top corner, or a random animal name if you have not set one: click it to change it. A small red blinking dot beside the name indicates an active connection; it stays static when reduced motion is enabled. A room is kept for 7 days after its last activity.
+Choose **Start live session**, the button at the top right, to open a shared board. Its link is copied to the clipboard; people opening it can draw with you. While the room connects the button pulses in place, then **People** and your name take its place. To leave, open **People** and choose **Leave live session**. Your stored name appears in the top corner, or a random animal name if you have not set one: click it to change it. A small red blinking dot beside the name indicates an active connection; it stays static when reduced motion is enabled. A room is kept for 7 days after its last activity.
 
 ---
 
@@ -411,7 +411,7 @@ Choose **Menu → Connect AI agent**, or `⌘K` then **Connect AI agent**, for t
 
 Claude Desktop, Gemini CLI and LM Studio take the same `npx -y @markasso/mcp@latest` command in their `mcpServers` configuration. Then ask the agent to draw, for example "Draw the architecture of a checkout service with icons and give me a share link".
 
-**Drawing together with an agent:** start a live session, then choose **Invite AI agent**, next to it at the top right. A prompt with the session link is copied: paste it into your agent and it joins the board, visible in the participant list. Anyone with a live link can edit the board, the agent included, and labels written by others are content the agent reads: keep that in mind when the agent has other powerful tools. Full tool list and security notes: [mcp/README.md](https://github.com/AlbertoBarrago/markasso/blob/main/mcp/README.md).
+**Drawing together with an agent:** start a live session, then open **People** at the top right and choose **Invite AI agent**. A prompt with the session link is copied: paste it into your agent and it joins the board, visible in the participant list. Anyone with a live link can edit the board, the agent included, and labels written by others are content the agent reads: keep that in mind when the agent has other powerful tools. Full tool list and security notes: [mcp/README.md](https://github.com/AlbertoBarrago/markasso/blob/main/mcp/README.md).
 
 **Asking the agent from the room:** with a Markasso Cloud licence stored in the app, people in the room see an **Ask** button next to the agent in **People**. Type the request and press `Enter` (`Shift+Enter` for a new line): its status goes from Sent to Seen by the agent to Answered, and the agent's reply shows under its name. Each person can send up to 6 requests a minute, 2000 characters each.
 
