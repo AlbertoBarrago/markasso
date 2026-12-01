@@ -26,7 +26,7 @@ import {
   viewShortcut,
 } from './keyboard_utils';
 import { toggleLibrary } from './library_panel';
-import { toggleMinimap } from './settings';
+import { toggleMinimap, toggleZenMode } from './settings';
 import {
   copyStyle,
   duplicateSelection,
@@ -135,6 +135,20 @@ export function initShortcuts(
   let previousTool: ActiveTool | null = null;
 
   window.addEventListener('keydown', (e) => {
+    // Alt+Z: zen mode, as in Excalidraw. Matched by physical key, since Alt
+    // turns Z into another character on macOS; never while typing, where
+    // Option+Z is a character.
+    if (
+      e.altKey &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      e.code === 'KeyZ' &&
+      !isEditableTarget(e.target)
+    ) {
+      e.preventDefault();
+      toggleZenMode();
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key === ',') {
       e.preventDefault();
       // The menu would open on top of the dialog, behind its overlay.

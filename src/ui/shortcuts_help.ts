@@ -20,6 +20,7 @@ const SECTIONS: ShortcutSection[] = [
       { label: 'Flowchart shape', key: 'S' },
       { label: 'Library (shapes and icons)', key: 'I' },
       { label: 'Eraser', key: '0' },
+      { label: 'Tool lock', key: 'Q' },
     ],
   },
   {
@@ -53,7 +54,8 @@ const SECTIONS: ShortcutSection[] = [
       { label: 'Cloud boards', key: `${mod}⇧O` },
       { label: 'Toggle grid', key: 'G' },
       { label: 'Toggle minimap', key: 'M' },
-      { label: 'Fit to content', key: 'F' },
+      { label: 'Zoom to fit', key: 'Shift+1 / F' },
+      { label: 'Zoom to selection', key: 'Shift+2' },
       { label: 'Zoom in', key: 'Ctrl++' },
       { label: 'Zoom out', key: 'Ctrl+−' },
       { label: 'Reset zoom', key: 'Shift+0' },
@@ -65,8 +67,6 @@ const SECTIONS: ShortcutSection[] = [
     items: [
       { label: 'Cancel / Deselect', key: 'Esc' },
       { label: 'Keyboard shortcuts', key: '?' },
-      { label: 'Dock toolbar (handle focused)', key: '← / → / ↑ / ↓' },
-      { label: 'Reset toolbar (handle focused)', key: 'Home' },
     ],
   },
 ];

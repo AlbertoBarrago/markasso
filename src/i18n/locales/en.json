@@ -82,6 +82,8 @@
   "textOptions": "Text options",
   "moreStyles": "More styles",
   "showTips": "Show tips",
+  "zenMode": "Zen mode",
+  "exitZenMode": "Exit zen mode",
   "fitContent": "Fit to content (F)",
   "zoomOut": "Zoom out",
   "zoomIn": "Zoom in",

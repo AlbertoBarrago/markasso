@@ -67,6 +67,12 @@ export interface UISettings {
   /** The bottom-left Undo / Redo island. */
   showHistoryControls: boolean;
   showTips: boolean;
+  /**
+   * Zen mode, as in Excalidraw (Alt+Z): side panels, live controls, undo /
+   * redo and the minimap fade out; the toolbar, the menu and the zoom level
+   * stay, without their island chrome.
+   */
+  zenMode: boolean;
   /** Where selection and tool styles live (desktop only). */
   styleControls: StyleControlsMode;
   /** Which bottom corner holds the zoom, minimap and undo controls (right by default). */
@@ -87,6 +93,7 @@ export function loadSettings(): UISettings {
     showZoomControls: true,
     showHistoryControls: true,
     showTips: true,
+    zenMode: false,
     styleControls: 'panel',
     bottomControlsSide: 'right',
   };
@@ -122,6 +129,16 @@ export function applySettings(appEl: HTMLElement, s: UISettings): void {
   appEl.classList.toggle('zoom-controls-hidden', !s.showZoomControls);
   appEl.classList.toggle('history-controls-hidden', !s.showHistoryControls);
   appEl.classList.toggle('tips-hidden', !s.showTips);
+  // Not on touch screens, as in Excalidraw: their bottom bar is the only way
+  // to undo there.
+  appEl.classList.toggle(
+    'zen-mode',
+    s.zenMode &&
+      !(
+        typeof matchMedia === 'function' &&
+        matchMedia('(pointer: coarse)').matches
+      ),
+  );
   appEl.classList.toggle(
     'bottom-controls-right',
     s.bottomControlsSide === 'right',
@@ -277,6 +294,13 @@ let minimapToggle: (() => void) | null = null;
 
 export function toggleMinimap(): void {
   minimapToggle?.();
+}
+
+// Same for Alt+Z, the menu item and the Exit zen mode button.
+let zenToggle: (() => void) | null = null;
+
+export function toggleZenMode(): void {
+  zenToggle?.();
 }
 
 export function initSettings(
@@ -509,7 +533,15 @@ export function initSettings(
               t('showHistoryControls'),
             )
           }</ul></li>` +
-          checkItem('menuitemcheckbox', 'id="sp-tips-visible"', t('showTips')),
+          checkItem('menuitemcheckbox', 'id="sp-tips-visible"', t('showTips')) +
+          `<li role="none" id="sp-zen-group"><ul role="group">${checkItem(
+            'menuitemcheckbox',
+            'id="sp-zen-mode" aria-keyshortcuts="Alt+Z"',
+            t('zenMode'),
+            kbd(
+              navigator.platform.toUpperCase().includes('MAC') ? '⌥Z' : 'Alt+Z',
+            ),
+          )}</ul></li>`,
         kbd(navigator.platform.toUpperCase().includes('MAC') ? '⌘,' : 'Ctrl+,'),
       )}
       ${parentItem(
@@ -770,6 +802,7 @@ export function initSettings(
     });
     const { gridVisible, gridType } = history.present.appState;
     setChecked(panel.querySelector('#sp-tips-visible')!, current.showTips);
+    setChecked(panel.querySelector('#sp-zen-mode')!, current.zenMode);
     panel.querySelectorAll<HTMLElement>('[data-bottom-side]').forEach((b) => {
       const isActive = b.dataset.bottomSide === current.bottomControlsSide;
       b.classList.toggle('active', isActive);
@@ -925,7 +958,7 @@ export function initSettings(
   // corner panels (hidden there by mobile.css) are not offered either.
   const cornerControls = [
     ...panel.querySelectorAll<HTMLElement>(
-      '#sp-corner-controls, #sp-style-controls',
+      '#sp-corner-controls, #sp-style-controls, #sp-zen-group',
     ),
   ];
   const touch = window.matchMedia('(pointer: coarse)');
@@ -968,6 +1001,22 @@ export function initSettings(
       syncPanel();
     });
   });
+  zenToggle = () => {
+    current = { ...current, zenMode: !current.zenMode };
+    saveSettings(current);
+    applySettings(appEl, current);
+    syncPanel();
+  };
+  panel
+    .querySelector<HTMLElement>('#sp-zen-mode')!
+    .addEventListener('click', () => zenToggle?.());
+  // The way out for mouse users: the only new control zen mode shows.
+  const zenExit = document.createElement('button');
+  zenExit.type = 'button';
+  zenExit.className = 'ui-button zen-exit';
+  zenExit.textContent = t('exitZenMode');
+  zenExit.addEventListener('click', () => zenToggle?.());
+  appEl.appendChild(zenExit);
   minimapToggle = () => {
     current = { ...current, showMinimap: !current.showMinimap };
     saveSettings(current);

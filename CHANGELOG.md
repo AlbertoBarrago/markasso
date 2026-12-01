@@ -4,6 +4,16 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [Unreleased]
+
+### Added
+- **Zen mode, as in Excalidraw.** `Alt+Z` (`⌥Z` on Mac) or **Preferences → Zen mode** fades out the side panels, the live controls, undo / redo and the minimap, and leaves the toolbar and the zoom level without their island chrome. **Exit zen mode** at the bottom brings everything back; the choice is remembered. Not on touch screens.
+
+### Fixed
+- **The shortcuts help lists the current shortcuts.** The toolbar handle keys are gone, Tool lock (`Q`), Zoom to fit (`Shift+1` / `F`) and Zoom to selection (`Shift+2`) are listed.
+
+---
+
 ## [1.32.0] - 2026-12-01
 
 ### Changed
