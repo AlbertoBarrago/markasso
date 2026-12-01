@@ -12,10 +12,13 @@
 #empty-hints[hidden] {
   display: none;
 }
-/* Above the canvas but under the side panels: with the library or the agent
-   chat open, the hints step aside instead of taking their taps. */
+/* Above the canvas but under the side panels: with the library, the agent
+   chat or the phone's style sheet open, the hints step aside instead of
+   showing through them. The style sheet lives in #workspace, a stacking
+   context below the hints, so its own z-index cannot lift it above them. */
 body.library-open #empty-hints,
-body.agent-chat-open #empty-hints {
+body.agent-chat-open #empty-hints,
+body:has(#mobile-style-sheet.open) #empty-hints {
   display: none;
 }
 
