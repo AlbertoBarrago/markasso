@@ -4,6 +4,24 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [1.33.0] - 2026-12-01
+
+### Added
+- **New board.** **⋯ More tools → New board** in the toolbar (and the command palette) starts a new, empty board with its own undo history. It first asks what to keep: a local drawing can be downloaded (`.markasso`, PNG or SVG), saved to the cloud or discarded; a cloud board stays in the cloud, with unsaved changes saved, downloaded or discarded, and the drawing this browser keeps protected; a live session is left first so nobody else's board is cleared.
+- **Laser pointer, as in Excalidraw.** **⋯ More tools → Laser pointer** or `K`: drag to leave a red trail that fades within a second, to point at things without drawing. In a live session everyone sees it, in the color of the person pointing.
+
+### Changed
+- **Invite AI agent** lives only in **People** during a live session: the robot button beside it in the top-right corner, which copied the same prompt, is gone.
+- **Softer chrome, as in Excalidraw.** Buttons have no outline at rest or on hover and the selected one is marked by its accent fill alone; floating panels have a hairline and a soft shadow instead of a full border, in both themes. Colour swatches keep their outline and keyboard focus its ring.
+- **Zen mode is quieter.** It also hides the zoom level, which stayed as stray text without its panel, and the empty-board hints; Exit zen mode sits in the bottom-right corner, as in Excalidraw.
+- **The toolbar band is a preference.** **Preferences → Toolbar: Top / Bottom** replaces Move toolbar in More tools, next to the bottom controls' side. GitHub is the last item of the main menu, after the canvas background, under a divider.
+
+### Fixed
+- **Exit zen mode stays reachable.** With the toolbar at the bottom of a narrow window, the toolbar steps around the button instead of covering it.
+- **More tools shows what is on.** The current tool (the laser pointer, or a tool moved there on narrow windows) and zen mode, when on, are highlighted like the selected tool on the toolbar.
+
+---
+
 ## [1.32.1] - 2026-12-01
 
 ### Added

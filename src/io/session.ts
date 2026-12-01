@@ -4,6 +4,7 @@ import type { Element } from '../elements/element';
 import type { History } from '../engine/history';
 import { t } from '../i18n';
 import { validateElements, validateViewport } from './element_validation';
+import { readStorage } from './safe_storage';
 
 const STORAGE_KEY = 'markasso-session';
 const DEBOUNCE_MS = 500;
@@ -25,6 +26,14 @@ export interface SessionData {
    * it needs no confirmation.
    */
   liveRoom: string | null;
+}
+
+/**
+ * The stored drawing exactly as saved, or null: New board compares it before
+ * and after its questions, to notice another tab writing meanwhile.
+ */
+export function readStoredSession(): string | null {
+  return readStorage(STORAGE_KEY);
 }
 
 export function loadSession(): SessionData | null {

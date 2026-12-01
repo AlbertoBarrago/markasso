@@ -305,9 +305,7 @@
   #bottom-controls {
     display: none;
   }
-  /* The docked toolbar and zen mode are desktop features: touch layouts have
-     their own bottom bar and no zen mode. */
-  #tb-more-dock,
+  /* Zen mode is a desktop feature, as in Excalidraw. */
   #tb-more-zen,
   .tb-more-view-divider {
     display: none;

@@ -235,6 +235,101 @@ describe('cloud links and storage', () => {
   });
 });
 
+describe('settle', () => {
+  it('is true at once with nothing to write', async () => {
+    const ctx = setup();
+    await editable(ctx);
+    expect(await ctx.client.settle()).toBe(true);
+    expect(ctx.fetcher).toHaveBeenCalledTimes(1);
+  });
+  it('writes what is pending without waiting for the debounce', async () => {
+    const ctx = setup();
+    await editable(ctx);
+    ctx.fetcher.mockResolvedValueOnce(response({ version: 2 }));
+    ctx.client.schedule(scene);
+    expect(await ctx.client.settle()).toBe(true);
+    expect(ctx.client.unsaved).toBe(false);
+    expect(ctx.client.version).toBe(2);
+  });
+  it('waits for a write in flight and writes the edits made meanwhile', async () => {
+    const ctx = setup();
+    await editable(ctx);
+    let finish!: (value: Response) => void;
+    ctx.fetcher.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    ctx.fetcher.mockResolvedValueOnce(response({ version: 3 }));
+    ctx.client.schedule(scene);
+    const first = ctx.client.flush();
+    ctx.client.schedule(newer);
+    const settled = ctx.client.settle();
+    finish(response({ version: 2 }));
+    await first;
+    expect(await settled).toBe(true);
+    const last = ctx.fetcher.mock.calls.at(-1)!;
+    expect(JSON.parse(last[1]?.body as string).elements).toEqual(
+      newer.elements,
+    );
+    expect(ctx.client.unsaved).toBe(false);
+  });
+  it('is false when the write fails', async () => {
+    const ctx = setup();
+    await editable(ctx);
+    ctx.fetcher.mockRejectedValueOnce(new TypeError('offline'));
+    ctx.client.schedule(scene);
+    expect(await ctx.client.settle()).toBe(false);
+    expect(ctx.client.unsaved).toBe(true);
+  });
+  it('is false on a conflict', async () => {
+    const ctx = setup();
+    await conflict(ctx);
+    ctx.client.schedule(newer);
+    expect(await ctx.client.settle()).toBe(false);
+  });
+  it('is false when the client detaches while a write is in flight', async () => {
+    const ctx = setup();
+    await editable(ctx);
+    let finish!: (value: Response) => void;
+    ctx.fetcher.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    ctx.client.schedule(scene);
+    const first = ctx.client.flush();
+    const settled = ctx.client.settle();
+    ctx.client.detach();
+    finish(response({ version: 2 }));
+    await first;
+    expect(await settled).toBe(false);
+  });
+  it('keeps a 429 wait: no second write from the same save', async () => {
+    const ctx = setup();
+    await editable(ctx);
+    ctx.fetcher.mockResolvedValueOnce(response({}, 429));
+    ctx.client.schedule(scene);
+    expect(await ctx.client.settle()).toBe(false);
+    expect(ctx.fetcher).toHaveBeenCalledTimes(2);
+    expect(await ctx.client.settle()).toBe(false);
+    expect(ctx.fetcher).toHaveBeenCalledTimes(2);
+    expect(ctx.client.unsaved).toBe(true);
+  });
+  it('gives up after its timeout, keeping the edits', async () => {
+    const ctx = setup();
+    await editable(ctx);
+    ctx.fetcher.mockImplementationOnce(() => new Promise(() => {}));
+    ctx.client.schedule(scene);
+    const settled = ctx.client.settle(1000);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(await settled).toBe(false);
+    expect(ctx.client.unsaved).toBe(true);
+  });
+});
+
 describe('cloud writes', () => {
   it('keeps the saved indicator unchanged when there is nothing to retry', async () => {
     const ctx = setup();

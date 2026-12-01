@@ -18,6 +18,7 @@ import { readStorage } from '../io/safe_storage';
 import { bindAgentChatTrigger } from './agent_chat_panel';
 import { showImportError } from './import_error';
 import { toggleLibrary } from './library_panel';
+import { setLiveLeaver } from './live_leave';
 import {
   onLiveHide,
   onLiveReveal,
@@ -26,6 +27,7 @@ import {
 } from './live_name';
 import { buildLiveInvitePrompt } from './mcp_clients';
 import { createRowMorph } from './morph_row';
+import { startNewBoard } from './new_board';
 import { initPeopleList } from './people_list';
 import { toggleZenMode } from './settings';
 import {
@@ -35,14 +37,14 @@ import {
   showLiveStatusToast,
   showShareToast,
 } from './share_actions';
-import { initToolbarDock, type ToolbarDockControl } from './toolbar_dock';
+import { initToolbarDock } from './toolbar_dock';
 import { initTooltips } from './tooltip';
 
 // ── SVG icons ──────────────────────────────────────────────────────────────────
 const IC = {
+  newBoard: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15M10 9v6M7 12h6"/></svg>`,
+  laser: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="laser-ink"><circle cx="14.5" cy="5.5" r="2" fill="currentColor"/><path d="M12.8 7.2L4 16M3 9.5l2 .5M6.5 3l.5 2M10 3.5l-.5 1.5"/></g></svg>`,
   zen: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h11v3a4 4 0 01-4 4H7a4 4 0 01-4-4zM14 10h1.5a2 2 0 010 4H14M6 3.5c0 1 1 1 1 2M9.5 3.5c0 1 1 1 1 2"/></svg>`,
-  dockTop: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M5 6.5h10M10 15V9.5M7.5 12l2.5-2.5 2.5 2.5"/></svg>`,
-  dockBottom: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M5 13.5h10M10 5v5.5M7.5 8l2.5 2.5L12.5 8"/></svg>`,
   lock: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 3.75l-3.33 3.33-3.33 1.25-1.25 1.25 5.83 5.83 1.25-1.25 1.25-3.33 3.33-3.33z" fill="currentColor" stroke="none"/><line x1="7.5" y1="12.5" x2="3.75" y2="16.25"/><line x1="12.08" y1="3.33" x2="16.67" y2="7.92"/></svg>`,
   lockOpen: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 3.75l-3.33 3.33-3.33 1.25-1.25 1.25 5.83 5.83 1.25-1.25 1.25-3.33 3.33-3.33z"/><line x1="7.5" y1="12.5" x2="3.75" y2="16.25"/><line x1="12.08" y1="3.33" x2="16.67" y2="7.92"/></svg>`,
   elemLocked: `<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="10" height="8" rx="1.5"/><path d="M7 9V6a3 3 0 0 1 6 0v3"/></svg>`,
@@ -290,30 +292,29 @@ export function initToolbar(
     showMermaidDialog,
   );
   mermaidItem.id = 'tb-more-mermaid';
+  // New board starts a new document: first, on its own above the tools.
+  // addMoreItem has already closed the panel and focused its trigger, so
+  // the dialogs return focus there.
+  const newBoardItem = addMoreItem(IC.newBoard, t('newBoard'), () => {
+    void startNewBoard(history);
+  });
+  newBoardItem.id = 'tb-more-new-board';
+  const newBoardDivider = div('menu-divider');
+  newBoardDivider.setAttribute('role', 'separator');
   const imageItem = addMoreItem(
     IC.importImg,
     t('insertImage'),
     openImagePicker,
   );
-  // The toolbar's band, chosen here instead of with a drag handle: the item
-  // offers the other band. The dock control exists once the pill is laid out
-  // (initToolbarDock below).
-  let dockControl: ToolbarDockControl | undefined;
-  const dockItem = addMoreItem('', '', () => {
-    if (!dockControl) return;
-    dockControl.setDock(
-      dockControl.dock() === 'top-center' ? 'bottom-center' : 'top-center',
-    );
-    syncDockItem();
-  });
-  dockItem.id = 'tb-more-dock';
-  function syncDockItem(): void {
-    const atTop = dockControl?.dock() === 'top-center';
-    dockItem.innerHTML = `${atTop ? IC.dockBottom : IC.dockTop}<span class="menu-item-label"></span>`;
-    dockItem.querySelector('.menu-item-label')!.textContent = t(
-      atTop ? 'toolbarToBottom' : 'toolbarToTop',
-    );
-  }
+  // The laser pointer, as in Excalidraw's More tools: a pointer, not a tool
+  // that draws, so it lives here rather than on the pill.
+  const laserItem = addMoreItem(
+    IC.laser,
+    t('laserPointer'),
+    () => history.dispatch({ type: 'SET_TOOL', tool: 'laser' }),
+    'K',
+  );
+  laserItem.id = 'tb-more-laser';
   // Zen mode (settings.ts owns its state, shared with Alt+Z and the Exit
   // zen mode button).
   const zenItem = addMoreItem(
@@ -324,21 +325,25 @@ export function initToolbar(
   );
   zenItem.id = 'tb-more-zen';
   zenItem.setAttribute('aria-keyshortcuts', 'Alt+Z');
+  // An on / off setting: checked while zen mode is on (synced on open).
+  zenItem.setAttribute('role', 'menuitemcheckbox');
   // Excalidraw-like order: plain items first, then a titled Generate section,
-  // then the view: where the toolbar sits and zen mode.
+  // then zen mode.
   const generateHeader = div('menu-section-label');
   generateHeader.setAttribute('role', 'presentation');
   generateHeader.textContent = t('generate');
   const dockDivider = div('menu-divider tb-more-view-divider');
   dockDivider.setAttribute('role', 'separator');
+  // Before the tools that overflow into this menu on narrow windows too.
+  moreRoot.prepend(newBoardItem, newBoardDivider);
   moreRoot.append(
     imageItem,
     libraryItem,
     presetToggle,
+    laserItem,
     generateHeader,
     mermaidItem,
     dockDivider,
-    dockItem,
     zenItem,
   );
   // Live session controls sit in the top-right island (issue #102), where
@@ -347,8 +352,6 @@ export function initToolbar(
   // in the room. Leaving is in the People popover.
   const liveIcon =
     '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="2"/><path d="M6.5 6.5a5 5 0 000 7M13.5 6.5a5 5 0 010 7M4 4a8.5 8.5 0 000 12M16 4a8.5 8.5 0 010 12"/></svg>';
-  const agentIcon =
-    '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="12" height="9" rx="2"/><path d="M10 4v3M8 11h.01M12 11h.01M2 11v2M18 11v2"/></svg>';
   const liveIsland = div('ui-island tb-island tb-live-island');
   const liveStartBtn = mkBtn(liveIcon, t('startLiveSession'));
   liveStartBtn.id = 'tb-start-live';
@@ -359,7 +362,7 @@ export function initToolbar(
    * Copies a prompt that makes an MCP-enabled agent join this room. With the
    * cloud on and no licence stored the room refuses agents
    * (SessionRoom.awaitAgentAuth), so it opens the /cloud page instead and
-   * the controls' label says why. Shared by the live island and People.
+   * the item's label says why. Run from People -> Invite AI agent.
    */
   function inviteAgent(): void {
     if (inviteAgentLocked()) {
@@ -381,19 +384,8 @@ export function initToolbar(
       showShareToast(copied, url, t('shareLiveCopied')),
     );
   }
-  const inviteAgentBtn = mkBtn(agentIcon, t('inviteAiAgent'));
-  inviteAgentBtn.id = 'tb-invite-agent';
-  inviteAgentBtn.addEventListener('click', inviteAgent);
-  // Small cloud in the corner while a licence is needed: the title alone
-  // left the lock invisible until hover.
-  const inviteAgentCloudMark = document.createElement('span');
-  inviteAgentCloudMark.className = 'tb-cloud-mark';
-  inviteAgentCloudMark.setAttribute('aria-hidden', 'true');
-  inviteAgentCloudMark.innerHTML =
-    '<svg width="12" height="12" viewBox="0 0 16 16"><path d="M4.5 13a3.5 3.5 0 0 1-.4-6.98A4.5 4.5 0 0 1 12.8 6.6 3.2 3.2 0 0 1 12.5 13z"/></svg>';
-  inviteAgentBtn.append(inviteAgentCloudMark);
-  // The same two actions, as items of the People popover (built further
-  // down), where people look for them once a session runs.
+  // Copy link and Invite live in the People popover (built further down),
+  // where people look for them once a session runs.
   const peopleCopyLinkBtn = peopleAction(t('copyLiveLink'), copyLiveLink);
   const peopleInviteBtn = peopleAction(t('inviteAiAgent'), inviteAgent);
   // Without a licence the item keeps its short label and shows a "Cloud"
@@ -402,7 +394,7 @@ export function initToolbar(
   peopleInviteBadge.className = 'pp-badge';
   peopleInviteBadge.textContent = 'Cloud';
   peopleInviteBtn.append(peopleInviteBadge);
-  liveIsland.append(liveStartBtn, inviteAgentBtn);
+  liveIsland.append(liveStartBtn);
   // The top-right row (live, people and name islands) springs into its new
   // layout when a session connects or ends. Resolved lazily: the island is
   // placed in the row further down.
@@ -416,36 +408,34 @@ export function initToolbar(
     return !readStorage(LICENSE_KEY);
   }
   /**
-   * Start shows until the session is connected; Invite takes its place once
-   * it is. While a session connects (or reconnects) Start stays in place in a
-   * busy state, so the island never blinks out between the two.
+   * Start shows until the session is connected; People and the name take
+   * its place once it is. While a session connects (or reconnects) Start
+   * stays in place in a busy state, so the corner never blinks out.
    */
   function refreshLiveControls(): void {
     const connecting = !!getLiveSessionUrl() && !liveActive;
     liveRowMorph.capture();
-    liveStartBtn.style.display = liveActive ? 'none' : '';
+    liveIsland.style.display = liveActive ? 'none' : '';
     liveStartBtn.disabled = connecting;
     liveStartBtn.classList.toggle('tb-btn--connecting', connecting);
     liveStartBtn.setAttribute('aria-busy', String(connecting));
-    inviteAgentBtn.style.display = liveActive ? '' : 'none';
     const locked = inviteAgentLocked();
     const label = locked
       ? `${t('inviteAiAgent')} (${t('inviteAiAgentLocked')})`
       : t('inviteAiAgent');
-    inviteAgentBtn.title = label;
-    inviteAgentBtn.setAttribute('aria-label', label);
     peopleInviteBtn.title = label;
     peopleInviteBtn.setAttribute('aria-label', label);
     peopleInviteBadge.hidden = !locked;
-    inviteAgentCloudMark.hidden = !locked;
   }
-  function leaveLive(): void {
-    if (!leaveLiveSession()) return;
+  function leaveLive(): boolean {
+    if (!leaveLiveSession()) return false;
     document.getElementById('live-status-toast')?.remove();
     setLiveUI(false);
     showShareToast(true, '', t('liveLeft'));
     refreshLiveControls();
+    return true;
   }
+  setLiveLeaver(leaveLive);
   onLiveReveal(() => {
     liveActive = true;
     refreshLiveControls();
@@ -491,7 +481,9 @@ export function initToolbar(
 
   const menuItems = (): HTMLButtonElement[] =>
     [
-      ...morePanel.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
+      ...morePanel.querySelectorAll<HTMLButtonElement>(
+        '[role="menuitem"], [role="menuitemcheckbox"]',
+      ),
     ].filter((b) => !b.closest('[hidden]') && b.getClientRects().length > 0);
   function focusMoreTrigger(): void {
     if (!window.matchMedia('(pointer: coarse)').matches) moreToggle.focus();
@@ -512,8 +504,12 @@ export function initToolbar(
   }
   function setMoreOpen(open: boolean, focus = false): void {
     if (!open) closePresets();
-    // The band can change without a click (a window too short for it).
-    else syncDockItem();
+    // Zen mode lives in settings.ts; show its state each time the panel opens.
+    else {
+      const zen = !!document.querySelector('#app.zen-mode');
+      zenItem.classList.toggle('active', zen);
+      zenItem.setAttribute('aria-checked', String(zen));
+    }
     morePanel.classList.toggle('open', open);
     moreToggle.setAttribute('aria-expanded', String(open));
     moreToggle.classList.toggle('open', open);
@@ -901,8 +897,9 @@ export function initToolbar(
    * Moves secondary tools into More tools when the toolbar does not fit. An
    * open menu is only closed when its content changes; otherwise it follows
    * its trigger, so a virtual keyboard resizing the window keeps it open.
+   * True when tools moved in or out of the menu.
    */
-  function updateToolsLayout(): void {
+  function updateToolsLayout(): boolean {
     const overflowBefore = secondaryTools
       .map((tool) => toolBtns.get(tool)!.hidden)
       .join();
@@ -919,13 +916,17 @@ export function initToolbar(
       .join();
     if (overflowAfter !== overflowBefore) setMoreOpen(false);
     else if (morePanel.classList.contains('open')) positionMorePanel();
+    return overflowAfter !== overflowBefore;
   }
   container.append(centerPill, topRight, topLeft);
   updateToolsLayout();
-  window.addEventListener('resize', updateToolsLayout);
+  // The active tool may have moved into More tools, or out of it: its
+  // trigger's active state follows.
+  window.addEventListener('resize', () => {
+    if (updateToolsLayout()) sync();
+  });
   initTooltips(centerPill);
-  dockControl = initToolbarDock(centerPill);
-  syncDockItem();
+  initToolbarDock(centerPill);
 
   // ── Mobile: tools FAB + popup ─────────────────────────────────────────────
   const toolsFab = document.createElement('button');
@@ -1020,9 +1021,10 @@ export function initToolbar(
     }
     for (const [tool, button] of overflowTools)
       button.classList.toggle('active', tool === activeTool);
+    laserItem.classList.toggle('active', activeTool === 'laser');
     moreToggle.classList.toggle(
       'active',
-      toolBtns.get(activeTool)?.hidden === true,
+      activeTool === 'laser' || toolBtns.get(activeTool)?.hidden === true,
     );
     toolsPopup
       .querySelectorAll<HTMLButtonElement>('.mobile-tools-popup-btn[data-tool]')

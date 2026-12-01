@@ -118,6 +118,7 @@ export function initShortcuts(
     ['s', () => history.dispatch({ type: 'SET_TOOL', tool: 'shape' })],
     ['i', () => toggleLibrary()],
     ['0', () => history.dispatch({ type: 'SET_TOOL', tool: 'eraser' })],
+    ['k', () => history.dispatch({ type: 'SET_TOOL', tool: 'laser' })],
     ['g', () => history.dispatch({ type: 'TOGGLE_GRID' })],
     ['m', () => toggleMinimap()],
     [

@@ -375,24 +375,6 @@ body {
   color: var(--color-warning) !important;
 }
 
-/* Cloud mark on Invite AI agent while a Markasso Cloud licence is needed. */
-.tb-cloud-mark {
-  position: absolute;
-  top: calc(var(--spacing) * 0.5);
-  right: calc(var(--spacing) * 0.5);
-  display: flex;
-  pointer-events: none;
-}
-.tb-cloud-mark[hidden] {
-  display: none;
-}
-.tb-cloud-mark path {
-  fill: var(--color-accent);
-  stroke: var(--color-surface-island);
-  stroke-width: 1.5;
-  paint-order: stroke;
-}
-
 /* Subscript shortcut number */
 .tb-btn-key {
   position: absolute;
@@ -496,6 +478,23 @@ body.agent-chat-open .bottom-controls-right #minimap {
   visibility: hidden;
 }
 
+/* The laser pointer's icon is drawn in the laser's own red. */
+.laser-ink {
+  color: var(--color-laser);
+}
+
+/* The active entry of More tools (the current tool, zen mode on): the
+   selected look of .ui-button (components.css), so it reads the same as the
+   selected tool on the pill. */
+.tb-more-panel .menu-item.active {
+  background: var(--color-accent-muted);
+  color: var(--color-text-strong);
+}
+[data-theme="light"] .tb-more-panel .menu-item.active {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent);
+}
+
 /* Tool overflow opens toward the canvas, like the other toolbar panels. */
 .tb-more-panel {
   position: fixed;
@@ -577,24 +576,24 @@ body.agent-chat-open .bottom-controls-right #minimap {
   }
 }
 
-/* ── Zen mode (Alt+Z, settings.ts), as in Excalidraw ──────────────────────
-   Side panels, the top-right live controls, undo / redo, the minimap and
-   the hints fade out; the toolbar and the zoom level stay, without their
-   island chrome; an Exit zen mode button is the only new control. */
+/* ── Zen mode (Alt+Z, settings.ts), after Excalidraw's ─────────────────────
+   Side panels, the top-right live controls, the bottom controls (zoom,
+   minimap, undo / redo), the hint bar and the empty-canvas hints fade out;
+   the toolbar stays, without its island chrome; an Exit zen mode button is
+   the only new control. Unlike Excalidraw, the zoom level goes too: alone
+   and chrome-less it read as stray text. */
 #app.zen-mode #context-panel,
 #app.zen-mode #floating-style-bar,
 #app.zen-mode .tb-island-topright,
 #app.zen-mode .cloud-status-island--floating,
-#app.zen-mode .bc-history,
-#app.zen-mode .bc-map,
-#app.zen-mode #minimap,
-#app.zen-mode #hint-bar {
+#app.zen-mode #bottom-controls,
+#app.zen-mode #hint-bar,
+#app.zen-mode #empty-hints {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
-#app.zen-mode .tb-island-tools,
-#app.zen-mode .bc-zoom {
+#app.zen-mode .tb-island-tools {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
@@ -611,11 +610,6 @@ body.agent-chat-open .bottom-controls-right #minimap {
   padding: 0 calc(var(--spacing) * 3);
   height: 36px;
   font-size: var(--text-sm);
-}
-/* Opposite the bottom controls, which sit right by default. */
-#app.bottom-controls-right .zen-exit {
-  right: auto;
-  left: calc(var(--spacing) * 4);
 }
 #app.zen-mode .zen-exit {
   display: flex;

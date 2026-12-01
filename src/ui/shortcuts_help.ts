@@ -20,6 +20,7 @@ const SECTIONS: ShortcutSection[] = [
       { label: 'Flowchart shape', key: 'S' },
       { label: 'Library (shapes and icons)', key: 'I' },
       { label: 'Eraser', key: '0' },
+      { label: 'Laser pointer', key: 'K' },
       { label: 'Tool lock', key: 'Q' },
     ],
   },

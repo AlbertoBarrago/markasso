@@ -35,6 +35,7 @@ Select a tool from the toolbar or press its keyboard shortcut.
 | Flowchart shape | `S` | Draw the flowchart symbol last picked in the Library |
 | Library    | `I` | Open the Library: flowchart shapes and icons (see below) |
 | Eraser     | `0` | Erase elements by clicking or dragging over them |
+| Laser pointer | `K` | Point at things with a red trail that fades (**⋯ More tools**) |
 
 There is no separate curve tool: drag the midpoint handle of a line after placement to bend it into a quadratic bezier (see Connector Editing below).
 
@@ -55,7 +56,7 @@ The toolbar is dedicated to drawing. On narrow windows, pen, text, sticky note a
 
 ### Moving the Toolbar
 
-The toolbar starts at the top center. **⋯ More tools → Move toolbar to the bottom** (or **to the top**) docks it in the other band, centered (or as close to the center as the menu, minimap and open panels allow).
+The toolbar starts at the top center. **Menu → Preferences → Toolbar: Top / Bottom** docks it in either band, centered (or as close to the center as the menu, minimap and open panels allow).
 
 The position is remembered between sessions and adapts to the space occupied by the menu, minimap, panels and visible controls. Hints follow the toolbar: above it when docked at the bottom, below it when docked at the top; tool menus open toward the inside of the screen.
 
@@ -103,6 +104,10 @@ There is no separate curve tool. Draw a line, then drag the control point (diamo
 
 ### Pen (Freehand)
 Hold and drag to draw. The stroke is automatically smoothed when you release. The pen tool stays active after each stroke so you can keep drawing without re-selecting. Stylus pressure is recorded when available.
+
+### Laser pointer
+
+Pick **⋯ More tools → Laser pointer** or press `K`, then drag: a red trail follows the pointer and fades within a second, so you can point at things while you talk without drawing anything. Nothing is created, undone or saved. In a live session everyone sees the trail, drawn in the color of the person pointing.
 
 ### Eraser
 Select the Eraser tool (`0`) then click or drag over elements to delete them. The topmost element under the cursor is erased first. Locked elements are skipped. A glowing slash trail follows the cursor for visual feedback. Elements highlight as the eraser passes over them.
@@ -354,7 +359,7 @@ With an element selected, the **Properties panel** (slider icon in the context t
 | Zoom to selection | `Shift+2` |
 | Reset zoom to 100% | `Shift+0` |
 | Toggle all panels | `\` (backslash) |
-| Zen mode | `Alt+Z` (`⌥Z` on Mac), or **⋯ More tools → Zen mode**: side panels, live controls, undo / redo and the minimap fade out; the toolbar and the zoom level stay. **Exit zen mode** at the bottom brings them back |
+| Zen mode | `Alt+Z` (`⌥Z` on Mac), or **⋯ More tools → Zen mode**: side panels, live controls, the zoom, minimap and undo / redo controls and the empty-board hints fade out; the toolbar stays. **Exit zen mode** at the bottom brings them back |
 | Minimap | Map button in the bottom-right corner (or left, from Preferences), or `M`: click or drag the minimap to pan |
 
 ---
@@ -391,7 +396,7 @@ Choose **Menu → Share** to publish a snapshot of the board and copy a short li
 
 ## Live Sessions
 
-Choose **Start live session**, the button at the top right, to open a shared board. Its link is copied to the clipboard; people opening it can draw with you. While the room connects the button pulses in place, then **Invite AI agent**, **People** and your name take its place. To leave, open **People** and choose **Leave live session**. Your stored name appears in the top corner, or a random animal name if you have not set one: click it to change it. A small red blinking dot beside the name indicates an active connection; it stays static when reduced motion is enabled. A room is kept for 7 days after its last activity.
+Choose **Start live session**, the button at the top right, to open a shared board. Its link is copied to the clipboard; people opening it can draw with you. While the room connects the button pulses in place, then **People** and your name take its place. To leave, open **People** and choose **Leave live session**. Your stored name appears in the top corner, or a random animal name if you have not set one: click it to change it. A small red blinking dot beside the name indicates an active connection; it stays static when reduced motion is enabled. A room is kept for 7 days after its last activity.
 
 ---
 
@@ -406,7 +411,7 @@ Choose **Menu → Connect AI agent**, or `⌘K` then **Connect AI agent**, for t
 
 Claude Desktop, Gemini CLI and LM Studio take the same `npx -y @markasso/mcp@latest` command in their `mcpServers` configuration. Then ask the agent to draw, for example "Draw the architecture of a checkout service with icons and give me a share link".
 
-**Drawing together with an agent:** start a live session, then choose **Invite AI agent**, next to it at the top right. A prompt with the session link is copied: paste it into your agent and it joins the board, visible in the participant list. Anyone with a live link can edit the board, the agent included, and labels written by others are content the agent reads: keep that in mind when the agent has other powerful tools. Full tool list and security notes: [mcp/README.md](https://github.com/AlbertoBarrago/markasso/blob/main/mcp/README.md).
+**Drawing together with an agent:** start a live session, then open **People** at the top right and choose **Invite AI agent**. A prompt with the session link is copied: paste it into your agent and it joins the board, visible in the participant list. Anyone with a live link can edit the board, the agent included, and labels written by others are content the agent reads: keep that in mind when the agent has other powerful tools. Full tool list and security notes: [mcp/README.md](https://github.com/AlbertoBarrago/markasso/blob/main/mcp/README.md).
 
 **Asking the agent from the room:** with a Markasso Cloud licence stored in the app, people in the room see an **Ask** button next to the agent in **People**. Type the request and press `Enter` (`Shift+Enter` for a new line): its status goes from Sent to Seen by the agent to Answered, and the agent's reply shows under its name. Each person can send up to 6 requests a minute, 2000 characters each.
 
@@ -439,6 +444,16 @@ Markasso Cloud keeps your boards in sync across browsers and devices, and lets y
 Switch between **Dark**, **Light**, and **System** themes from **Menu → Preferences → Theme**. Your preference is saved across sessions.
 
 ---
+
+## New Board
+
+**⋯ More tools → New board** in the toolbar (also in the command palette) starts a new, empty board at 100%, with its own undo history. Before replacing anything it asks what to keep:
+
+- **A local drawing**: download it first (`.markasso` to keep editing it later, or a PNG or SVG image), save it to the cloud (with a Markasso Cloud licence), or discard it.
+- **A cloud board**: it stays in the cloud; unsaved changes are saved first, downloaded or discarded. If this browser also keeps a drawing of its own, you choose whether to download or replace it.
+- **A live session**: you leave it first, so the board is not cleared for everyone.
+
+**Clear canvas** stays the quick, undoable way to empty the current board.
 
 ## Import & Export
 
@@ -474,6 +489,7 @@ Switch between **Dark**, **Light**, and **System** themes from **Menu → Prefer
 | `S` | Flowchart shape (last picked symbol) |
 | `I` | Open / close the Library |
 | `0` | Eraser |
+| `K` | Laser pointer |
 | `?` | Open keyboard shortcuts help dialog |
 | `Escape` | Back to Select / exit group / deselect |
 | `G` | Toggle grid |

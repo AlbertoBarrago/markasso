@@ -35,6 +35,7 @@ Seleziona uno strumento dalla toolbar o premi la sua scorciatoia da tastiera.
 | Forma flowchart | `S` | Disegna l'ultimo simbolo flowchart scelto nella Libreria |
 | Libreria    | `I` | Apri la Libreria: forme flowchart e icone (vedi sotto) |
 | Gomma       | `0` | Cancella elementi cliccando o trascinando sopra di essi |
+| Puntatore laser | `K` | Indica le cose con una scia rossa che svanisce (**⋯ Altri strumenti**) |
 
 Non esiste uno strumento curva separato: trascina la maniglia del punto medio di una linea dopo averla tracciata per piegarla in una curva di Bézier quadratica (vedi Modifica dei connettori più sotto).
 
@@ -55,7 +56,7 @@ La toolbar è dedicata al disegno. Nelle finestre strette penna, testo, nota e g
 
 ### Spostare la toolbar
 
-La toolbar parte in alto al centro. **⋯ Altri strumenti → Sposta la barra in basso** (o **in alto**) la aggancia nell’altra banda, al centro (o il più vicino possibile al centro, se menu, minimappa o pannelli aperti occupano lo spazio).
+La toolbar parte in alto al centro. **Menu → Preferenze → Barra strumenti: In alto / In basso** la aggancia nell’una o nell’altra banda, al centro (o il più vicino possibile al centro, se menu, minimappa o pannelli aperti occupano lo spazio).
 
 La posizione viene ricordata tra le sessioni e si adatta agli ingombri di menu, minimappa, pannelli e controlli visibili. I suggerimenti seguono la toolbar: sopra quando è in basso, sotto quando è in alto; i menu degli strumenti si aprono verso l’interno dello schermo.
 
@@ -103,6 +104,10 @@ Non esiste uno strumento curva separato. Disegna una linea, poi trascina il punt
 
 ### Penna (disegno a mano libera)
 Tieni premuto e trascina per disegnare. Il tratto viene smussato automaticamente al rilascio. Lo strumento penna resta attivo dopo ogni tratto così puoi continuare a disegnare senza riselezionarlo. La pressione dello stilo viene registrata quando disponibile.
+
+### Puntatore laser
+
+Scegli **⋯ Altri strumenti → Puntatore laser** o premi `K`, poi trascina: una scia rossa segue il puntatore e svanisce in un secondo, così puoi indicare le cose mentre parli senza disegnare nulla. Non crea elementi, non entra nella cronologia e non si salva. In una sessione live tutti vedono la scia, nel colore di chi la sta usando.
 
 ### Gomma
 Seleziona lo strumento Gomma (`0`) poi clicca o trascina sopra gli elementi per eliminarli. Viene cancellato per primo l'elemento più in alto sotto il cursore. Gli elementi bloccati vengono saltati. Una scia luminosa segue il cursore come feedback visivo. Gli elementi si evidenziano al passaggio della gomma.
@@ -354,7 +359,7 @@ Con un elemento selezionato, il **pannello Proprietà** (icona a cursori nella t
 | Zoom avanti / indietro | `Ctrl+Più` / `Ctrl+Meno` |
 | Reimposta zoom al 100% | `Shift+0` |
 | Mostra/nascondi tutti i pannelli | `\` (backslash) |
-| Modalità zen | `Alt+Z` (`⌥Z` su Mac), oppure **⋯ Altri strumenti → Modalità zen**: pannelli laterali, controlli live, annulla / ripeti e minimappa spariscono; restano la toolbar e la percentuale di zoom. **Esci dalla modalità zen** in basso li riporta |
+| Modalità zen | `Alt+Z` (`⌥Z` su Mac), oppure **⋯ Altri strumenti → Modalità zen**: pannelli laterali, controlli live, controlli di zoom, minimappa e annulla / ripeti e i suggerimenti della lavagna vuota spariscono; resta la toolbar. **Esci dalla modalità zen** in basso li riporta |
 | Minimappa | Pulsante della mappa nell’angolo in basso a destra (o a sinistra, dalle Preferenze), oppure `M`: clicca o trascina la minimappa per spostare la vista |
 
 ---
@@ -391,7 +396,7 @@ Scegli **Menu → Condividi** per pubblicare un'istantanea della lavagna e copia
 
 ## Sessioni live
 
-Scegli **Avvia sessione live**, il bottone in alto a destra, per aprire una lavagna condivisa. Il link viene copiato negli appunti; le persone che lo aprono possono disegnare insieme a te. Mentre la stanza si connette il bottone pulsa al suo posto, poi lo sostituiscono **Invita agente AI**, **Persone** e il tuo nome. Per uscire, apri **Persone** e scegli **Esci dalla sessione live**. Il nome salvato compare nell’angolo superiore, oppure un nome di animale casuale se non ne hai impostato uno: fai clic per cambiarlo. Un pallino rosso lampeggiante accanto al nome indica la connessione attiva; resta fisso con la preferenza di movimento ridotto. Una stanza viene conservata per 7 giorni dall'ultima attività.
+Scegli **Avvia sessione live**, il bottone in alto a destra, per aprire una lavagna condivisa. Il link viene copiato negli appunti; le persone che lo aprono possono disegnare insieme a te. Mentre la stanza si connette il bottone pulsa al suo posto, poi lo sostituiscono **Persone** e il tuo nome. Per uscire, apri **Persone** e scegli **Esci dalla sessione live**. Il nome salvato compare nell’angolo superiore, oppure un nome di animale casuale se non ne hai impostato uno: fai clic per cambiarlo. Un pallino rosso lampeggiante accanto al nome indica la connessione attiva; resta fisso con la preferenza di movimento ridotto. Una stanza viene conservata per 7 giorni dall'ultima attività.
 
 ---
 
@@ -406,7 +411,7 @@ Scegli **Menu → Collega un agente AI**, oppure `⌘K` e poi **Collega un agent
 
 Claude Desktop, Gemini CLI e LM Studio usano lo stesso comando `npx -y @markasso/mcp@latest` nella configurazione `mcpServers`. Poi chiedi all’agente di disegnare, per esempio "Disegna l’architettura di un servizio di checkout con le icone e dammi un link di condivisione".
 
-**Disegnare insieme a un agente:** avvia una sessione live, poi scegli **Invita agente AI**, lì accanto in alto a destra. Viene copiato un prompt con il link della sessione: incollalo nel tuo agente e l’agente entra nella lavagna, visibile nell’elenco dei partecipanti. Chiunque abbia un link live può modificare la lavagna, agente compreso, e le etichette scritte da altri sono contenuto che l’agente legge: tienilo presente se l’agente ha altri strumenti potenti. Elenco completo degli strumenti e note di sicurezza: [mcp/README.md](https://github.com/AlbertoBarrago/markasso/blob/main/mcp/README.md).
+**Disegnare insieme a un agente:** avvia una sessione live, poi apri **Persone** in alto a destra e scegli **Invita agente AI**. Viene copiato un prompt con il link della sessione: incollalo nel tuo agente e l’agente entra nella lavagna, visibile nell’elenco dei partecipanti. Chiunque abbia un link live può modificare la lavagna, agente compreso, e le etichette scritte da altri sono contenuto che l’agente legge: tienilo presente se l’agente ha altri strumenti potenti. Elenco completo degli strumenti e note di sicurezza: [mcp/README.md](https://github.com/AlbertoBarrago/markasso/blob/main/mcp/README.md).
 
 **Chiedere all'agente dalla stanza:** con una licenza Markasso Cloud salvata nell'app, chi è nella stanza vede il pulsante **Chiedi** accanto all'agente in **Persone**. Scrivi la richiesta e premi `Invio` (`Shift+Invio` per andare a capo): lo stato passa da Inviata a Vista dall'agente a Risposta, e la risposta dell'agente compare sotto il suo nome. Ognuno può inviare fino a 6 richieste al minuto, di 2000 caratteri al massimo.
 
@@ -439,6 +444,16 @@ Markasso Cloud tiene le tue lavagne sincronizzate tra browser e dispositivi dive
 Passa tra i temi **Scuro**, **Chiaro** e **Sistema** da **Menu → Preferenze → Tema**. La tua preferenza viene salvata tra una sessione e l'altra.
 
 ---
+
+## Nuova lavagna
+
+**⋯ Altri strumenti → Nuova lavagna** nella toolbar (anche nella palette comandi) inizia una lavagna nuova e vuota al 100%, con la sua cronologia. Prima di sostituire qualcosa chiede cosa tenere:
+
+- **Un disegno locale**: scaricalo prima (`.markasso` per modificarlo ancora, oppure un'immagine PNG o SVG), salvalo nel cloud (con una licenza Markasso Cloud) oppure scartalo.
+- **Una lavagna cloud**: resta nel cloud; le modifiche non ancora salvate si salvano, si scaricano o si scartano. Se questo browser conserva anche un disegno suo, scegli se scaricarlo o sostituirlo.
+- **Una sessione live**: prima ne esci, così la lavagna non viene cancellata per tutti.
+
+**Cancella tela** resta il modo rapido, e annullabile, per svuotare la lavagna attuale.
 
 ## Importa ed esporta
 
@@ -474,6 +489,7 @@ Passa tra i temi **Scuro**, **Chiaro** e **Sistema** da **Menu → Preferenze �
 | `S` | Forma flowchart (ultimo simbolo scelto) |
 | `I` | Apri / chiudi la Libreria |
 | `0` | Gomma |
+| `K` | Puntatore laser |
 | `?` | Apri la finestra di aiuto scorciatoie |
 | `Esc` | Torna a Selezione / esci dal gruppo / deseleziona |
 | `G` | Attiva/disattiva griglia |

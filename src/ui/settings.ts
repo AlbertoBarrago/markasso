@@ -28,6 +28,7 @@ import {
   type StyleControlsMode,
   setStyleControlsMode,
 } from './style_controls_mode';
+import { toolbarDock } from './toolbar_dock';
 import { zoomReset, zoomToFit } from './zoom_actions';
 
 // ── Theme ─────────────────────────────────────────────────────────────────
@@ -69,9 +70,10 @@ export interface UISettings {
   showHistoryControls: boolean;
   showTips: boolean;
   /**
-   * Zen mode, as in Excalidraw (Alt+Z): side panels, live controls, undo /
-   * redo and the minimap fade out; the toolbar, the menu and the zoom level
-   * stay, without their island chrome.
+   * Zen mode, as in Excalidraw (Alt+Z): side panels, live controls, the
+   * zoom, minimap and undo / redo controls and the empty-board hints fade
+   * out; the toolbar and the menu stay, without their island chrome, and
+   * Exit zen mode shows in the bottom-right corner.
    */
   zenMode: boolean;
   /** Where selection and tool styles live (desktop only). */
@@ -517,6 +519,19 @@ export function initSettings(
           ) +
           `<li role="none" id="sp-corner-controls"><ul role="group">${
             segmentedRow(
+              t('toolbarPosition'),
+              (
+                [
+                  ['top-center', 'positionTop'],
+                  ['bottom-center', 'positionBottom'],
+                ] as const
+              )
+                .map(([dock, label]) =>
+                  segment(`data-toolbar-dock="${dock}"`, '', t(label), true),
+                )
+                .join(''),
+            ) +
+            segmentedRow(
               t('bottomControlsSide'),
               (['left', 'right'] as const)
                 .map((side) =>
@@ -565,12 +580,13 @@ export function initSettings(
       ${item('menu-guide', ICONS.guide, t('guide'))}
       ${item('menu-mcp', ICONS.agent, t('connectAiAgent'))}
       ${item('menu-report', ICONS.report, t('reportProblem'))}
-      ${item('menu-github', ICONS.github, 'GitHub', '', hint(`v${pkg.version}`))}
       ${separator}
       <li role="none" class="menu-section-label" id="menu-bg-label" aria-hidden="true">${t('canvasBg')}</li>
       <li role="none">
         <ul class="menu-bg-swatches" id="menu-bg-swatches" role="group" aria-labelledby="menu-bg-label"></ul>
       </li>
+      ${separator}
+      ${item('menu-github', ICONS.github, 'GitHub', '', hint(`v${pkg.version}`))}
     </ul>
   `;
 
@@ -808,6 +824,12 @@ export function initSettings(
     });
     const { gridVisible, gridType } = history.present.appState;
     setChecked(panel.querySelector('#sp-tips-visible')!, current.showTips);
+    const band = toolbarDock()?.dock();
+    panel.querySelectorAll<HTMLElement>('[data-toolbar-dock]').forEach((b) => {
+      const isActive = b.dataset.toolbarDock === band;
+      b.classList.toggle('active', isActive);
+      setChecked(b, isActive);
+    });
     panel.querySelectorAll<HTMLElement>('[data-bottom-side]').forEach((b) => {
       const isActive = b.dataset.bottomSide === current.bottomControlsSide;
       b.classList.toggle('active', isActive);
@@ -988,6 +1010,16 @@ export function initSettings(
       syncPanel();
     });
   }
+  panel.querySelectorAll<HTMLElement>('[data-toolbar-dock]').forEach((b) => {
+    b.addEventListener('click', () => {
+      toolbarDock()?.setDock(
+        b.dataset.toolbarDock === 'bottom-center'
+          ? 'bottom-center'
+          : 'top-center',
+      );
+      syncPanel();
+    });
+  });
   panel.querySelectorAll<HTMLElement>('[data-bottom-side]').forEach((b) => {
     b.addEventListener('click', () => {
       current = {

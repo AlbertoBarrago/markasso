@@ -10,8 +10,18 @@ import {
 
 const STORAGE_KEY = 'markasso-toolbar-pos';
 const HINTS = '#hint-bar, #shortcuts-hint';
+// .zen-exit: in zen mode a bottom toolbar on a narrow window would
+// otherwise cover Exit zen mode.
 const OBSTACLES =
-  '.tb-island-topleft, .tb-island-topright, #minimap, #bottom-controls .tb-island';
+  '.tb-island-topleft, .tb-island-topright, #minimap, #bottom-controls .tb-island, .zen-exit';
+
+/** The docked toolbar, once toolbar.ts has laid it out. */
+let control: ToolbarDockControl | null = null;
+
+/** The toolbar's band control, for Preferences (settings.ts). */
+export function toolbarDock(): ToolbarDockControl | null {
+  return control;
+}
 
 export interface ToolbarDockControl {
   /** The band the toolbar is docked in. */
@@ -25,7 +35,8 @@ export interface ToolbarDockControl {
  * or pushed aside by the menu, the live controls, the bottom-left controls
  * and open panels, and publishes the bands it takes (`--toolbar-panel-*`)
  * and where its hint row goes (`--toolbar-hint-*`). The band is chosen from
- * the More tools panel (toolbar.ts); there is no drag handle.
+ * Preferences (settings.ts, through toolbarDock()); there is no drag
+ * handle.
  */
 export function initToolbarDock(pill: HTMLElement): ToolbarDockControl {
   // The band the user chose (saved), and the one shown now: they differ
@@ -174,7 +185,7 @@ export function initToolbarDock(pill: HTMLElement): ToolbarDockControl {
   window.addEventListener('resize', schedule);
   schedule();
 
-  return {
+  control = {
     dock: () => shown,
     setDock: (dock) => {
       anchor = dock;
@@ -183,4 +194,5 @@ export function initToolbarDock(pill: HTMLElement): ToolbarDockControl {
       apply();
     },
   };
+  return control;
 }
