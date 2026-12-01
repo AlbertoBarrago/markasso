@@ -137,13 +137,16 @@ export function initShortcuts(
   window.addEventListener('keydown', (e) => {
     // Alt+Z: zen mode, as in Excalidraw. Matched by physical key, since Alt
     // turns Z into another character on macOS; never while typing, where
-    // Option+Z is a character.
+    // Option+Z is a character, nor held down (key repeat would flicker).
     if (
       e.altKey &&
       !e.ctrlKey &&
       !e.metaKey &&
       e.code === 'KeyZ' &&
-      !isEditableTarget(e.target)
+      !e.repeat &&
+      !isEditableTarget(e.target) &&
+      // Behind an open dialog the key is the dialog's, as for every shortcut.
+      !keyBelongsToDialog(e)
     ) {
       e.preventDefault();
       toggleZenMode();

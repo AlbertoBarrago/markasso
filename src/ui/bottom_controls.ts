@@ -190,6 +190,12 @@ export function initBottomControls(
     if (!menu.contains(target) && !level.contains(target)) closeMenu(false);
   }
 
+  // Tabbing or clicking away closes it, like the other menus.
+  menu.addEventListener('focusout', (e) => {
+    const next = e.relatedTarget as Node | null;
+    if (next && (menu.contains(next) || level.contains(next))) return;
+    closeMenu(false);
+  });
   level.addEventListener('click', () => {
     if (menu.hidden) openMenu();
     else closeMenu(false);

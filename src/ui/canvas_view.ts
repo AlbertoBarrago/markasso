@@ -710,9 +710,15 @@ export function initCanvasView(
   );
 
   window.addEventListener('keydown', (e) => {
-    // Typing in a field, or a key meant for an open dialog, leaves the
-    // canvas alone (arrows would nudge, Escape would clear the selection).
-    if (isEditableTarget(e.target) || keyBelongsToDialog(e)) return;
+    // Typing in a field, a key meant for an open dialog, or one pressed on a
+    // menu item (the zoom menu, More tools) leaves the canvas alone: arrows
+    // would nudge, Delete would erase, Escape would clear the selection.
+    if (
+      isEditableTarget(e.target) ||
+      keyBelongsToDialog(e) ||
+      (e.target instanceof Element && e.target.closest('[role="menu"]'))
+    )
+      return;
     getActiveTool().onKeyDown?.(e, toolCtx);
     needsRender = true;
   });
