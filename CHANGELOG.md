@@ -7,7 +7,7 @@ All notable changes to this project will be documented here.
 ## [Unreleased]
 
 ### Added
-- **New board.** **Menu → New board** (and the command palette) starts a new, empty board with its own undo history. It first asks what to keep: a local drawing can be downloaded, saved to the cloud or discarded; a cloud board stays in the cloud, with unsaved changes saved, downloaded or discarded, and the drawing this browser keeps protected; a live session is left first so nobody else's board is cleared.
+- **New board.** **⋯ More tools → New board** in the toolbar (and the command palette) starts a new, empty board with its own undo history. It first asks what to keep: a local drawing can be downloaded (`.markasso`, PNG or SVG), saved to the cloud or discarded; a cloud board stays in the cloud, with unsaved changes saved, downloaded or discarded, and the drawing this browser keeps protected; a live session is left first so nobody else's board is cleared.
 - **Laser pointer, as in Excalidraw.** **⋯ More tools → Laser pointer** or `K`: drag to leave a red trail that fades within a second, to point at things without drawing. In a live session everyone sees it, in the color of the person pointing.
 
 ### Changed

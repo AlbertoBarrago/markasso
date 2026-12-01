@@ -19,7 +19,6 @@ import {
 } from './cloud_boards';
 import { exportImage } from './export_actions';
 import { showImportError } from './import_error';
-import { startNewBoard } from './new_board';
 import {
   copyToClipboard,
   showNoticeToast,
@@ -232,9 +231,6 @@ export const ICONS = {
       p('M2.5 8.5h15M5.5 12h3'),
   ),
   gear: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.33 4.32c.43-1.76 2.93-1.76 3.35 0a1.72 1.72 0 0 0 2.57 1.07c1.54-.94 3.31.83 2.37 2.37a1.72 1.72 0 0 0 1.06 2.57c1.76.43 1.76 2.93 0 3.35a1.72 1.72 0 0 0-1.07 2.57c.94 1.54-.83 3.31-2.37 2.37a1.72 1.72 0 0 0-2.57 1.06c-.43 1.76-2.93 1.76-3.35 0a1.72 1.72 0 0 0-2.57-1.07c-1.54.94-3.31-.83-2.37-2.37a1.72 1.72 0 0 0-1.06-2.57c-1.76-.43-1.76-2.93 0-3.35a1.72 1.72 0 0 0 1.07-2.57c-.94-1.54.83-3.31 2.37-2.37 1 .61 2.3.07 2.57-1.06z"/><circle cx="12" cy="12" r="3"/></svg>`,
-  newBoard: svg(
-    p('M5 2.5h6.5L15 6v11.5H5z') + p('M11.5 2.5V6H15M10 9v6M7 12h6'),
-  ),
   open: svg(
     p('M2 9a2 2 0 012-2h4l2-2h6a2 2 0 012 2v7a2 2 0 01-2 2H4a2 2 0 01-2-2z'),
   ),
@@ -456,7 +452,6 @@ export function initSettings(
 
   panel.innerHTML = `
     <ul class="menu-body" role="menu" id="menu-list" aria-labelledby="menu-btn">
-      ${item('menu-new', ICONS.newBoard, t('newBoard'))}
       ${item('menu-open', ICONS.open, t('menuOpen'))}
       ${item('menu-save', ICONS.save, t('menuSave'))}
       ${parentItem(
@@ -931,10 +926,6 @@ export function initSettings(
   }
 
   // ── File actions ─────────────────────────────────────────────────────────
-  // After the menu closes, so the dialog returns focus to the menu button.
-  onActivate('#menu-new', () =>
-    queueMicrotask(() => void startNewBoard(history)),
-  );
   onActivate('#menu-open', () => fileInput.click());
   onActivate('#menu-save', () => exportMarkasso(history.present));
   const present = () => history.present;

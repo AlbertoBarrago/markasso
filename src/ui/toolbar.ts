@@ -27,6 +27,7 @@ import {
 } from './live_name';
 import { buildLiveInvitePrompt } from './mcp_clients';
 import { createRowMorph } from './morph_row';
+import { startNewBoard } from './new_board';
 import { initPeopleList } from './people_list';
 import { toggleZenMode } from './settings';
 import {
@@ -41,6 +42,7 @@ import { initTooltips } from './tooltip';
 
 // ── SVG icons ──────────────────────────────────────────────────────────────────
 const IC = {
+  newBoard: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15M10 9v6M7 12h6"/></svg>`,
   laser: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g style="color: var(--color-laser)"><circle cx="14.5" cy="5.5" r="2" fill="currentColor"/><path d="M12.8 7.2L4 16M3 9.5l2 .5M6.5 3l.5 2M10 3.5l-.5 1.5"/></g></svg>`,
   zen: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h11v3a4 4 0 01-4 4H7a4 4 0 01-4-4zM14 10h1.5a2 2 0 010 4H14M6 3.5c0 1 1 1 1 2M9.5 3.5c0 1 1 1 1 2"/></svg>`,
   lock: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 3.75l-3.33 3.33-3.33 1.25-1.25 1.25 5.83 5.83 1.25-1.25 1.25-3.33 3.33-3.33z" fill="currentColor" stroke="none"/><line x1="7.5" y1="12.5" x2="3.75" y2="16.25"/><line x1="12.08" y1="3.33" x2="16.67" y2="7.92"/></svg>`,
@@ -290,6 +292,15 @@ export function initToolbar(
     showMermaidDialog,
   );
   mermaidItem.id = 'tb-more-mermaid';
+  // New board starts a new document: first, on its own above the tools.
+  // addMoreItem has already closed the panel and focused its trigger, so
+  // the dialogs return focus there.
+  const newBoardItem = addMoreItem(IC.newBoard, t('newBoard'), () => {
+    void startNewBoard(history);
+  });
+  newBoardItem.id = 'tb-more-new-board';
+  const newBoardDivider = div('menu-divider');
+  newBoardDivider.setAttribute('role', 'separator');
   const imageItem = addMoreItem(
     IC.importImg,
     t('insertImage'),
@@ -324,6 +335,8 @@ export function initToolbar(
   const dockDivider = div('menu-divider tb-more-view-divider');
   dockDivider.setAttribute('role', 'separator');
   moreRoot.append(
+    newBoardItem,
+    newBoardDivider,
     imageItem,
     libraryItem,
     presetToggle,
