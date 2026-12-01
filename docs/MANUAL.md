@@ -447,7 +447,7 @@ Switch between **Dark**, **Light**, and **System** themes from **Menu → Prefer
 
 ## New Board
 
-**Menu → New board** (also in the command palette) starts a new, empty board at 100%, with its own undo history. Before replacing anything it asks what to keep:
+**⋯ More tools → New board** in the toolbar (also in the command palette) starts a new, empty board at 100%, with its own undo history. Before replacing anything it asks what to keep:
 
 - **A local drawing**: download it first (`.markasso` to keep editing it later, or a PNG or SVG image), save it to the cloud (with a Markasso Cloud licence), or discard it.
 - **A cloud board**: it stays in the cloud; unsaved changes are saved first, downloaded or discarded. If this browser also keeps a drawing of its own, you choose whether to download or replace it.

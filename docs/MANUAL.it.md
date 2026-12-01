@@ -447,7 +447,7 @@ Passa tra i temi **Scuro**, **Chiaro** e **Sistema** da **Menu → Preferenze �
 
 ## Nuova lavagna
 
-**Menu → Nuova lavagna** (anche nella palette comandi) inizia una lavagna nuova e vuota al 100%, con la sua cronologia. Prima di sostituire qualcosa chiede cosa tenere:
+**⋯ Altri strumenti → Nuova lavagna** nella toolbar (anche nella palette comandi) inizia una lavagna nuova e vuota al 100%, con la sua cronologia. Prima di sostituire qualcosa chiede cosa tenere:
 
 - **Un disegno locale**: scaricalo prima (`.markasso` per modificarlo ancora, oppure un'immagine PNG o SVG), salvalo nel cloud (con una licenza Markasso Cloud) oppure scartalo.
 - **Una lavagna cloud**: resta nel cloud; le modifiche non ancora salvate si salvano, si scaricano o si scartano. Se questo browser conserva anche un disegno suo, scegli se scaricarlo o sostituirlo.
