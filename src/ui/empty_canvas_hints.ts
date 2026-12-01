@@ -19,7 +19,11 @@ import { ICONS } from './settings';
 const isMac = navigator.platform.toUpperCase().includes('MAC');
 const mod = isMac ? '⌘' : 'Ctrl+';
 
-/** The controls the arrows point at, by the element that draws each one. */
+/**
+ * The controls the arrows point at. The arrow aims at the island that holds
+ * each one (`.ui-island`), whose padding and border are what the eye sees,
+ * so the tip stops outside it instead of reaching into it.
+ */
 const TARGETS: readonly { id: HintTarget; selector: string; label: string }[] =
   [
     { id: 'menu', selector: '#menu-btn', label: 'emptyHintMenu' },
@@ -48,6 +52,12 @@ function rectOf(el: Element | null): Rect | null {
   const r = el.getBoundingClientRect();
   if (r.width === 0 || r.height === 0) return null;
   return { x: r.left, y: r.top, width: r.width, height: r.height };
+}
+
+/** The visible box of a control: its island, or the control itself. */
+function controlRect(el: Element | null): Rect | null {
+  if (!rectOf(el)) return null;
+  return rectOf(el!.closest('.ui-island') ?? el);
 }
 
 /**
@@ -104,17 +114,17 @@ export function initEmptyCanvasHints(
       cloud: 'cloudBoards',
     },
     {
-      id: 'agent',
-      icon: ICONS.agent,
-      label: t('connectAiAgent'),
-      run: actions.connectAgent,
-    },
-    {
       id: 'help',
       icon: ICONS.guide,
       label: t('shortcutsAndHelp'),
       key: '?',
       run: actions.openHelp,
+    },
+    {
+      id: 'agent',
+      icon: ICONS.agent,
+      label: t('connectAiAgent'),
+      run: actions.connectAgent,
     },
   ];
 
@@ -170,7 +180,7 @@ export function initEmptyCanvasHints(
       const label = labels.get(target.id)!;
       return {
         id: target.id,
-        target: rectOf(document.querySelector(target.selector)),
+        target: controlRect(document.querySelector(target.selector)),
         label: { width: label.offsetWidth, height: label.offsetHeight },
       };
     });
@@ -224,6 +234,14 @@ export function initEmptyCanvasHints(
     attributes: true,
     attributeFilter: ['style'],
   });
+  // The top-right row springs into place (morph_row.ts) and islands change
+  // size as live chips come and go: place the arrows again once a move ends,
+  // so a tip measured mid-animation never ends up inside a control.
+  for (const type of ['transitionend', 'animationend'] as const)
+    document.addEventListener(type, (e) => {
+      if (root.hidden || root.contains(e.target as Node)) return;
+      relayout();
+    });
 
   // Behind a modal (What's New, the agent setup, the shortcuts help) the
   // actions must leave the tab order: the overlays are added to and removed

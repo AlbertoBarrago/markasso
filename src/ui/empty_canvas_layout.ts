@@ -32,7 +32,7 @@ export interface PlacedHint {
 }
 
 /** Gap between the arrow tip and the control. */
-const TIP_GAP = 10;
+const TIP_GAP = 16;
 /** How far from the control the label sits. */
 const REACH = 72;
 /** Room kept free around the centre block and the window edges. */
