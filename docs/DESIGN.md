@@ -32,7 +32,7 @@ Dark first, fast and quiet: the canvas is the hero and the chrome fades into it.
 ## Typography
 
 - **App UI:** `system-ui, -apple-system, sans-serif`
-- **Static pages** (`/agents`, `/cloud`, `/mac`): headings in **Kode Mono** 500, terminal-style lists and counters in **Roboto Mono** 500, body in the system font
+- **Static pages** (`/agents`, `/cloud`): headings in **Kode Mono** 500, terminal-style lists and counters in **Roboto Mono** 500, body in the system font
 - **Board text:** the fonts chosen per element in the style panel; text metrics for export and the MCP come from `scripts/build-font-metrics.mjs`
 
 ## Geometry

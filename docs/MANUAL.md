@@ -403,21 +403,15 @@ Inviting an agent into a live session needs Markasso Cloud; agents drawing on yo
 
 ## Markasso Cloud
 
-Markasso Cloud keeps your boards in sync between the browser and the Mac app, and lets you invite AI agents into live sessions. It costs 5 € a month or 48 € a year, with no account: you get a licence key. Details on [markasso.it/cloud](https://markasso.it/cloud/).
+Markasso Cloud keeps your boards in sync across browsers and devices, and lets you invite AI agents into live sessions. It costs 5 € a month or 48 € a year, with no account: you get a licence key. Details on [markasso.it/cloud](https://markasso.it/cloud/).
 
-- **Licence:** paste your key in **Menu → Cloud → Cloud licence**. The key is in the Polar customer portal linked from your purchase email. In the Mac app: **Markasso → Settings → Cloud licence**.
+- **Licence:** paste your key in **Menu → Cloud → Cloud licence**. The key is in the Polar customer portal linked from your purchase email.
 - **Save to cloud:** **Menu → Cloud → Save to cloud** turns the current board into a cloud board. From then on changes are saved automatically; a status button at the top right says whether everything is saved, syncing, offline or in conflict.
 - **Links:** **Copy read link** shows the board to anyone who has it; **Copy edit link** lets anyone who has it change the board. Cloud boards are public by link: keep the edit link private.
-- **Other devices:** open the edit link in another browser or in the Mac app (**Open in the Mac app**). A read link opens the board read-only: **Duplicate as a new board** makes your own copy.
+- **Other devices:** open the edit link in another browser or on another device. A read link opens the board read-only: **Duplicate as a new board** makes your own copy.
 - **Conflicts:** if the board changed on another device while you were editing, choose **Keep mine**, **Take theirs** or **Save a copy**.
 - **Boards:** **Menu → Cloud → Boards** lists the cloud boards opened in this browser. Shortcut: `Ctrl+Shift+O` (`⌘⇧O` on Mac), available once a licence key is stored; the welcome card lists it too.
 - **Limits:** a cloud board can be up to 10 MB and is deleted after a year without changes.
-
----
-
-## Mac App
-
-Markasso is also a native Mac app (macOS 26 or later): real `.markasso` documents with Quick Look and Spotlight, tabs, and cloud boards synced with the web. Download it from **Menu → Markasso for Mac** or [markasso.it/mac](https://markasso.it/mac/).
 
 ---
 

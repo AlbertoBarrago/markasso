@@ -27,7 +27,6 @@ import { initIdleTips } from './ui/idle_tips';
 import { initImageImport } from './ui/image_import';
 import { initLibraryPanel } from './ui/library_panel';
 import { setLiveUI } from './ui/live_name';
-import { initMacBanner } from './ui/mac_banner';
 import { initMcpSetup } from './ui/mcp_setup';
 import { initMinimap } from './ui/minimap';
 import { initMobileActionBar } from './ui/mobile_action_bar';
@@ -202,9 +201,6 @@ async function bootstrap(): Promise<void> {
   const showedWelcome =
     !invited && !showedWhatsNew && !session && !sharedElements;
   if (showedWelcome) initWelcome(appEl, hist, () => mcpSetup.open());
-  // One announcement at a time: the What's New card already presents the Mac
-  // app, so the Mac banner waits for a visit without a card.
-  if (!showedWhatsNew && !showedWelcome) initMacBanner();
   initUpdateBanner();
 
   // Join a live session if the URL points to one (…?live=roomId)

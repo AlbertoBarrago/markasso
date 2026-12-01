@@ -102,7 +102,6 @@ describe('cloud status popover actions', () => {
       'cloudResolve',
       'cloudReadLink',
       'cloudEditLink',
-      'cloudMac',
     ]);
     expect(cloudPopoverActions('licence', board)[0]).toBe('cloudLicense');
     expect(cloudPopoverActions('offline', board)[0]).toBe('cloudRetry');
@@ -111,7 +110,7 @@ describe('cloud status popover actions', () => {
   it('hides the edit link without a token and offers Duplicate when read-only', () => {
     expect(
       cloudPopoverActions('readOnly', { hasBoard: true, editable: false }),
-    ).toEqual(['cloudDuplicate', 'cloudReadLink', 'cloudMac']);
+    ).toEqual(['cloudDuplicate', 'cloudReadLink']);
   });
   it('offers no links before a board exists', () => {
     expect(
