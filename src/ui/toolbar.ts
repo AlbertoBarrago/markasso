@@ -18,6 +18,7 @@ import { readStorage } from '../io/safe_storage';
 import { bindAgentChatTrigger } from './agent_chat_panel';
 import { showImportError } from './import_error';
 import { toggleLibrary } from './library_panel';
+import { setLiveLeaver } from './live_leave';
 import {
   onLiveHide,
   onLiveReveal,
@@ -430,13 +431,15 @@ export function initToolbar(
     peopleInviteBadge.hidden = !locked;
     inviteAgentCloudMark.hidden = !locked;
   }
-  function leaveLive(): void {
-    if (!leaveLiveSession()) return;
+  function leaveLive(): boolean {
+    if (!leaveLiveSession()) return false;
     document.getElementById('live-status-toast')?.remove();
     setLiveUI(false);
     showShareToast(true, '', t('liveLeft'));
     refreshLiveControls();
+    return true;
   }
+  setLiveLeaver(leaveLive);
   onLiveReveal(() => {
     liveActive = true;
     refreshLiveControls();

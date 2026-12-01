@@ -71,6 +71,8 @@ export class CloudClient {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private retryNotBefore = 0;
   private busy = false;
+  /** Resolves when the PUT in flight (busy) ends; see settle(). */
+  private idle: Promise<void> = Promise.resolve();
   /**
    * Token saved in this browser while the board is open through a link that
    * carries a different one. Reads need no token, so the link's token is
@@ -440,6 +442,10 @@ export class CloudClient {
     )
       return;
     this.busy = true;
+    let ended!: () => void;
+    this.idle = new Promise((resolve) => {
+      ended = resolve;
+    });
     const scene = this.pending;
     const generation = this.generation;
     let retryWithStoredToken = false;
@@ -511,6 +517,7 @@ export class CloudClient {
       }
     } finally {
       this.busy = false;
+      ended();
     }
     if (retryWithStoredToken) return this.flush(keepalive);
     if (this.pending && this.state === 'saving')
@@ -565,6 +572,62 @@ export class CloudClient {
     this.pending = null;
     this.notify('saved');
     return scene;
+  }
+  /**
+   * Writes what is pending now and waits for any write in flight, for a
+   * caller that must know the board is saved before it moves on (a new
+   * board replaces it). True once the same board has nothing left unsaved;
+   * false offline (429 included, its Retry-After stays), on a conflict or an
+   * error, without edit access, after `timeoutMs`, or when the client was
+   * detached or switched to another board meanwhile.
+   */
+  async settle(timeoutMs = 15000): Promise<boolean> {
+    const id = this.id;
+    const generation = this.generation;
+    const deadline = Date.now() + timeoutMs;
+    const same = () => this.id === id && this.generation === generation;
+    const stopped = () =>
+      this.state === 'offline' ||
+      this.state === 'conflict' ||
+      this.state === 'error';
+    const timeout = () =>
+      new Promise<'timeout'>((resolve) =>
+        setTimeout(
+          () => resolve('timeout'),
+          Math.max(0, deadline - Date.now()),
+        ),
+      );
+    // A few rounds: edits made while a write runs are written next.
+    for (let round = 0; round < 5; round++) {
+      if (!same() || Date.now() >= deadline) return false;
+      if (this.busy) {
+        if ((await Promise.race([this.idle, timeout()])) === 'timeout')
+          return false;
+        if (!same() || stopped()) return false;
+        continue;
+      }
+      if (!this.pending) return this.state === 'saved';
+      // Offline from an earlier failure is worth one more try, unless the
+      // server asked to wait (429 Retry-After): that wait is kept.
+      const waiting =
+        this.state === 'offline' && this.retryNotBefore > Date.now();
+      if (
+        !this.editable ||
+        waiting ||
+        this.state === 'conflict' ||
+        this.state === 'error'
+      )
+        return false;
+      this.notify('saving');
+      if ((await Promise.race([this.flush(), timeout()])) === 'timeout')
+        return false;
+      if (!same() || stopped()) return false;
+    }
+    return same() && !this.pending && !this.busy && this.state === 'saved';
+  }
+  /** Whether this browser keeps the open board's edit token (its way back). */
+  get tokenStored(): boolean {
+    return !!this.id && !!this.token && this.tokens()[this.id] === this.token;
   }
   retry(): Promise<void> {
     if (!this.pending || !this.editable) return Promise.resolve();

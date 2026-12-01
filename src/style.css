@@ -285,6 +285,13 @@
 .cd-secondary:hover {
   background: var(--color-hover);
 }
+.cd-secondary.cd-danger {
+  border-color: var(--color-danger);
+  color: var(--color-text-danger);
+}
+.cd-secondary.cd-danger:hover {
+  background: var(--color-danger-subtle);
+}
 .cd-cta:focus-visible,
 .cd-secondary:focus-visible,
 .cd-cancel:focus-visible {

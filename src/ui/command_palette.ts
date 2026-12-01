@@ -20,6 +20,7 @@ import {
 import { isCompactLayout, onCompactLayoutEnter } from './compact_layout';
 import { exportImage } from './export_actions';
 import { insertStencil } from './library_insert';
+import { startNewBoard } from './new_board';
 import { SHAPE_KIND_LABEL_KEYS, shapeKindIcon } from './shape_icons';
 import { copyToClipboard, showShareToast } from './share_actions';
 import { GENERIC_ICON_LABEL_KEYS, genericIconSvg } from './stencil_icons';
@@ -407,6 +408,13 @@ export function initCommandPalette(
       category: 'action',
       icon: `<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9M7 9l3 3 3-3"/><path d="M4 14v1.5A1.5 1.5 0 005.5 17h9a1.5 1.5 0 001.5-1.5V14"/></svg>`,
       execute: () => exportHTML(history.present),
+    });
+    items.push({
+      id: 'action:new-board',
+      label: t('newBoard'),
+      category: 'action',
+      icon: `<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15M10 9v6M7 12h6"/></svg>`,
+      execute: () => queueMicrotask(() => void startNewBoard(history)),
     });
     items.push({
       id: 'action:open-markasso',
