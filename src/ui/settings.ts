@@ -69,7 +69,7 @@ export interface UISettings {
   showTips: boolean;
   /** Where selection and tool styles live (desktop only). */
   styleControls: StyleControlsMode;
-  /** Which bottom corner holds the zoom, minimap and undo controls. */
+  /** Which bottom corner holds the zoom, minimap and undo controls (right by default). */
   bottomControlsSide: 'left' | 'right';
 }
 
@@ -88,7 +88,7 @@ export function loadSettings(): UISettings {
     showHistoryControls: true,
     showTips: true,
     styleControls: 'panel',
-    bottomControlsSide: 'left',
+    bottomControlsSide: 'right',
   };
   try {
     const raw = readStorage(STORAGE_KEY);
@@ -99,8 +99,8 @@ export function loadSettings(): UISettings {
       };
       // Unknown values from older or edited storage fall back to the panel.
       if (stored.styleControls !== 'floating') stored.styleControls = 'panel';
-      if (stored.bottomControlsSide !== 'right')
-        stored.bottomControlsSide = 'left';
+      if (stored.bottomControlsSide !== 'left')
+        stored.bottomControlsSide = 'right';
       return stored;
     }
   } catch {
