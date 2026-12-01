@@ -359,7 +359,7 @@ With an element selected, the **Properties panel** (slider icon in the context t
 | Zoom to selection | `Shift+2` |
 | Reset zoom to 100% | `Shift+0` |
 | Toggle all panels | `\` (backslash) |
-| Zen mode | `Alt+Z` (`⌥Z` on Mac), or **⋯ More tools → Zen mode**: side panels, live controls, undo / redo and the minimap fade out; the toolbar and the zoom level stay. **Exit zen mode** at the bottom brings them back |
+| Zen mode | `Alt+Z` (`⌥Z` on Mac), or **⋯ More tools → Zen mode**: side panels, live controls, the zoom, minimap and undo / redo controls and the empty-board hints fade out; the toolbar stays. **Exit zen mode** at the bottom brings them back |
 | Minimap | Map button in the bottom-right corner (or left, from Preferences), or `M`: click or drag the minimap to pan |
 
 ---
