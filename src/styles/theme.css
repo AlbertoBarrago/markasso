@@ -50,19 +50,17 @@
    follows are only the light theme's own design choices: stronger borders
    and accent details where the dark theme uses subtle overlays. */
 
-/* Panels with a subtle outline in dark get the full border (4.5:1). */
+/* Light panels: the hairline and a soft shadow, like the islands, instead
+   of a full-contrast outline. */
 [data-theme="light"] #context-panel,
-[data-theme="light"] #floating-style-bar,
-[data-theme="light"] .fsb-popover,
-[data-theme="light"] .sp-preset {
-  border-color: var(--color-border);
-}
-[data-theme="light"] #context-panel {
-  box-shadow: none;
-}
 [data-theme="light"] #floating-style-bar,
 [data-theme="light"] .fsb-popover {
   box-shadow: var(--shadow-float);
+}
+/* Canvas colour swatches keep their outline: a white swatch on a white
+   panel needs it. */
+[data-theme="light"] .sp-preset {
+  border-color: var(--color-border);
 }
 [data-theme="light"] #context-panel::-webkit-scrollbar-thumb,
 [data-theme="light"] #context-panel::-webkit-scrollbar-thumb:hover {
