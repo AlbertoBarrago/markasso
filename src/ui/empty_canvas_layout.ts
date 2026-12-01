@@ -61,30 +61,22 @@ const SEEDS: Record<HintTarget, number> = { menu: 11, toolbar: 23, live: 37 };
 const round = (n: number): number => Math.round(n * 10) / 10;
 
 /**
- * A curved arrow from `from` to `to`, bowing to one side, with a small
- * seeded wobble on the control points and an open head at `to`.
+ * A curved arrow from `from` to `to`: it leaves the label vertically and
+ * reaches the control vertically, so the head always points straight at
+ * the control, with a small seeded wobble on the control points and an
+ * open head at `to`.
  */
 export function arrowPath(
   from: { x: number; y: number },
   to: { x: number; y: number },
   seed: number,
-  bend = 1,
 ): string {
   const rand = random(seed);
-  const jitter = (): number => (rand() - 0.5) * 6;
-  const dx = to.x - from.x;
+  const jitter = (): number => (rand() - 0.5) * 4;
   const dy = to.y - from.y;
-  // Perpendicular offset: a gentle curve instead of a ruler line.
-  const nx = -dy * 0.35 * bend;
-  const ny = dx * 0.35 * bend;
-  const c1 = {
-    x: from.x + dx * 0.25 + nx + jitter(),
-    y: from.y + dy * 0.25 + ny + jitter(),
-  };
-  const c2 = {
-    x: from.x + dx * 0.75 + nx * 0.6 + jitter(),
-    y: from.y + dy * 0.75 + ny * 0.6 + jitter(),
-  };
+  const c1 = { x: from.x + jitter(), y: from.y + dy * 0.55 };
+  // Straight above (or below) the tip: the last stretch is vertical.
+  const c2 = { x: to.x, y: to.y - dy * 0.5 + jitter() };
   // The head follows the tangent at the tip (from the second control point).
   const angle = Math.atan2(to.y - c2.y, to.x - c2.x);
   const spread = Math.PI / 6;
@@ -188,20 +180,10 @@ function placeOne(
     if (intersects(spanBox(start, tip), center, MARGIN)) continue;
     // Two labels never overlap.
     if (taken.some((r) => intersects(r, label, MARGIN))) continue;
-    // Bend so the curve swings out and then into the control, like a quick
-    // pen stroke. Corner controls mirror with their side and band; the
-    // toolbar's arrow keeps the same swing at the top as at the bottom, so
-    // it always heads off sideways before turning into the tools.
-    const bend =
-      hint.id === 'toolbar'
-        ? side === 'left'
-          ? 1
-          : -1
-        : (side === 'right' ? 1 : -1) * (below ? 1 : -1);
     return {
       id: hint.id,
       label: { x: round(labelX), y: round(labelY) },
-      path: arrowPath(start, tip, SEEDS[hint.id], bend),
+      path: arrowPath(start, tip, SEEDS[hint.id]),
     };
   }
   return null;

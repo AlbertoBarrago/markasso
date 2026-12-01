@@ -128,6 +128,18 @@ describe('arrowPath', () => {
     expect(arrowPath({ x: 10, y: 10 }, { x: 100, y: 80 }, 7)).toBe(a);
     expect(arrowPath({ x: 10, y: 10 }, { x: 100, y: 80 }, 8)).not.toBe(a);
   });
+  it('reaches the tip vertically, so the head points straight at it', () => {
+    const path = arrowPath({ x: 10, y: 120 }, { x: 100, y: 20 }, 7);
+    // The second control point of the curve sits on the tip's vertical.
+    const c2 = path.split(' M ')[0]!.split(', ')[1]!;
+    expect(Number(c2.split(' ')[0])).toBe(100);
+    // The two head strokes are symmetric about that vertical.
+    const head = path
+      .split(' M ')[1]!
+      .match(/-?\d+(\.\d+)?/g)!
+      .map(Number);
+    expect(head[0]! + head[4]!).toBeCloseTo(200, 5);
+  });
   it('ends the shaft exactly at the tip and draws a two-stroke head', () => {
     const path = arrowPath({ x: 10, y: 10 }, { x: 100, y: 80 }, 7);
     expect(tip(path)).toEqual({ x: 100, y: 80 });
