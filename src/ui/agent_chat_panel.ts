@@ -1,4 +1,4 @@
-import { fitToBox } from '../core/viewport';
+import { fitToBox, unionBounds } from '../core/viewport';
 import type { History } from '../engine/history';
 import { getLocale, t } from '../i18n';
 import {
@@ -117,16 +117,6 @@ export function toggleAgentChat(): void {
 const MIN_FIT_WIDTH = 320;
 
 /** The box around `boxes` (at least one). */
-function unionOf(
-  boxes: ReadonlyArray<{ x: number; y: number; w: number; h: number }>,
-): { x: number; y: number; w: number; h: number } {
-  const left = Math.min(...boxes.map((b) => b.x));
-  const top = Math.min(...boxes.map((b) => b.y));
-  const right = Math.max(...boxes.map((b) => b.x + b.w));
-  const bottom = Math.max(...boxes.map((b) => b.y + b.h));
-  return { x: left, y: top, w: right - left, h: bottom - top };
-}
-
 /** How long a reply toast stays on screen. */
 const TOAST_MS = 6000;
 
@@ -395,7 +385,7 @@ export function initAgentChatPanel(
         else right = sidebar + 40;
       }
       const vp = fitToBox(
-        unionOf(elements.map((el) => getRotatedBounds(el, all))),
+        unionBounds(elements.map((el) => getRotatedBounds(el, all))),
         window.innerWidth,
         window.innerHeight,
         // A single small node should not fill the screen.

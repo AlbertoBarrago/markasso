@@ -118,6 +118,17 @@ export function fitToElements(
   );
 }
 
+/** The smallest box holding every box in `boxes` (at least one). */
+export function unionBounds(
+  boxes: ReadonlyArray<{ x: number; y: number; w: number; h: number }>,
+): { x: number; y: number; w: number; h: number } {
+  const left = Math.min(...boxes.map((b) => b.x));
+  const top = Math.min(...boxes.map((b) => b.y));
+  const right = Math.max(...boxes.map((b) => b.x + b.w));
+  const bottom = Math.max(...boxes.map((b) => b.y + b.h));
+  return { x: left, y: top, w: right - left, h: bottom - top };
+}
+
 /**
  * Compute a viewport that fits the world-space `box` into the usable area,
  * with the same insets and zoom bounds as fitToElements.

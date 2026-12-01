@@ -329,7 +329,7 @@ export function initToolbar(
   const generateHeader = div('menu-section-label');
   generateHeader.setAttribute('role', 'presentation');
   generateHeader.textContent = t('generate');
-  const dockDivider = div('menu-divider');
+  const dockDivider = div('menu-divider tb-more-view-divider');
   dockDivider.setAttribute('role', 'separator');
   moreRoot.append(
     imageItem,
@@ -492,7 +492,7 @@ export function initToolbar(
   const menuItems = (): HTMLButtonElement[] =>
     [
       ...morePanel.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
-    ].filter((b) => !b.closest('[hidden]'));
+    ].filter((b) => !b.closest('[hidden]') && b.getClientRects().length > 0);
   function focusMoreTrigger(): void {
     if (!window.matchMedia('(pointer: coarse)').matches) moreToggle.focus();
     else document.getElementById('mobile-tools-fab')?.focus();
@@ -512,6 +512,8 @@ export function initToolbar(
   }
   function setMoreOpen(open: boolean, focus = false): void {
     if (!open) closePresets();
+    // The band can change without a click (a window too short for it).
+    else syncDockItem();
     morePanel.classList.toggle('open', open);
     moreToggle.setAttribute('aria-expanded', String(open));
     moreToggle.classList.toggle('open', open);

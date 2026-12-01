@@ -12,6 +12,12 @@
 #empty-hints[hidden] {
   display: none;
 }
+/* Above the canvas but under the side panels: with the library or the agent
+   chat open, the hints step aside instead of taking their taps. */
+body.library-open #empty-hints,
+body.agent-chat-open #empty-hints {
+  display: none;
+}
 
 .eh-arrows {
   position: absolute;
