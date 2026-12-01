@@ -184,7 +184,7 @@
   "mcpExample1": "Draw the architecture of a checkout service with icons, left to right, and give me a share link.",
   "mcpExample2": "Turn this process into a flowchart with start, end and decision steps.",
   "mcpExample3": "Join my live session and add the missing database to the board.",
-  "mcpLiveHint": "To draw together, start a live session with the button at the top right, then choose Invite AI agent next to it and paste the copied prompt into your agent.",
+  "mcpLiveHint": "To draw together, start a live session with the button at the top right, then open People, choose Invite AI agent and paste the copied prompt into your agent.",
   "mcpDocs": "Full setup, tools and security notes",
   "clearCanvas": "Clear canvas",
   "clearCanvasTitle": "Clear the canvas?",

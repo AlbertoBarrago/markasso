@@ -179,7 +179,7 @@
   "mcpExample1": "Disegna l’architettura di un servizio di checkout con le icone, da sinistra a destra, e dammi un link di condivisione.",
   "mcpExample2": "Trasforma questo processo in un flowchart con inizio, fine e decisioni.",
   "mcpExample3": "Entra nella mia sessione live e aggiungi alla lavagna il database mancante.",
-  "mcpLiveHint": "Per disegnare insieme, avvia una sessione live dal bottone in alto a destra, poi scegli Invita agente AI lì accanto e incolla il prompt copiato nel tuo agente.",
+  "mcpLiveHint": "Per disegnare insieme, avvia una sessione live dal bottone in alto a destra, poi apri Persone, scegli Invita agente AI e incolla il prompt copiato nel tuo agente.",
   "mcpDocs": "Configurazione completa, strumenti e note di sicurezza",
   "clearCanvas": "Cancella tela",
   "clearCanvasTitle": "Cancellare la tela?",

@@ -147,7 +147,7 @@
   "mcpExample1": "Dibuja la arquitectura de un servicio de checkout con iconos, de izquierda a derecha, y dame un enlace para compartir.",
   "mcpExample2": "Convierte este proceso en un diagrama de flujo con inicio, fin y decisiones.",
   "mcpExample3": "Únete a mi sesión en directo y añade a la pizarra la base de datos que falta.",
-  "mcpLiveHint": "Para dibujar juntos, inicia una sesión en directo con el botón de arriba a la derecha, luego elige Invitar agente de IA justo al lado y pega el prompt copiado en tu agente.",
+  "mcpLiveHint": "Para dibujar juntos, inicia una sesión en directo con el botón de arriba a la derecha, luego abre Personas, elige Invitar agente de IA y pega el prompt copiado en tu agente.",
   "mcpDocs": "Configuración completa, herramientas y notas de seguridad",
   "clearCanvas": "Limpiar lienzo",
   "clearCanvasTitle": "¿Vaciar el lienzo?",

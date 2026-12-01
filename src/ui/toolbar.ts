@@ -339,8 +339,6 @@ export function initToolbar(
   // in the room. Leaving is in the People popover.
   const liveIcon =
     '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="2"/><path d="M6.5 6.5a5 5 0 000 7M13.5 6.5a5 5 0 010 7M4 4a8.5 8.5 0 000 12M16 4a8.5 8.5 0 010 12"/></svg>';
-  const agentIcon =
-    '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="12" height="9" rx="2"/><path d="M10 4v3M8 11h.01M12 11h.01M2 11v2M18 11v2"/></svg>';
   const liveIsland = div('ui-island tb-island tb-live-island');
   const liveStartBtn = mkBtn(liveIcon, t('startLiveSession'));
   liveStartBtn.id = 'tb-start-live';
@@ -373,19 +371,8 @@ export function initToolbar(
       showShareToast(copied, url, t('shareLiveCopied')),
     );
   }
-  const inviteAgentBtn = mkBtn(agentIcon, t('inviteAiAgent'));
-  inviteAgentBtn.id = 'tb-invite-agent';
-  inviteAgentBtn.addEventListener('click', inviteAgent);
-  // Small cloud in the corner while a licence is needed: the title alone
-  // left the lock invisible until hover.
-  const inviteAgentCloudMark = document.createElement('span');
-  inviteAgentCloudMark.className = 'tb-cloud-mark';
-  inviteAgentCloudMark.setAttribute('aria-hidden', 'true');
-  inviteAgentCloudMark.innerHTML =
-    '<svg width="12" height="12" viewBox="0 0 16 16"><path d="M4.5 13a3.5 3.5 0 0 1-.4-6.98A4.5 4.5 0 0 1 12.8 6.6 3.2 3.2 0 0 1 12.5 13z"/></svg>';
-  inviteAgentBtn.append(inviteAgentCloudMark);
-  // The same two actions, as items of the People popover (built further
-  // down), where people look for them once a session runs.
+  // Copy link and Invite live in the People popover (built further down),
+  // where people look for them once a session runs.
   const peopleCopyLinkBtn = peopleAction(t('copyLiveLink'), copyLiveLink);
   const peopleInviteBtn = peopleAction(t('inviteAiAgent'), inviteAgent);
   // Without a licence the item keeps its short label and shows a "Cloud"
@@ -394,7 +381,7 @@ export function initToolbar(
   peopleInviteBadge.className = 'pp-badge';
   peopleInviteBadge.textContent = 'Cloud';
   peopleInviteBtn.append(peopleInviteBadge);
-  liveIsland.append(liveStartBtn, inviteAgentBtn);
+  liveIsland.append(liveStartBtn);
   // The top-right row (live, people and name islands) springs into its new
   // layout when a session connects or ends. Resolved lazily: the island is
   // placed in the row further down.
@@ -408,28 +395,24 @@ export function initToolbar(
     return !readStorage(LICENSE_KEY);
   }
   /**
-   * Start shows until the session is connected; Invite takes its place once
-   * it is. While a session connects (or reconnects) Start stays in place in a
-   * busy state, so the island never blinks out between the two.
+   * Start shows until the session is connected; People and the name take
+   * its place once it is. While a session connects (or reconnects) Start
+   * stays in place in a busy state, so the corner never blinks out.
    */
   function refreshLiveControls(): void {
     const connecting = !!getLiveSessionUrl() && !liveActive;
     liveRowMorph.capture();
-    liveStartBtn.style.display = liveActive ? 'none' : '';
+    liveIsland.style.display = liveActive ? 'none' : '';
     liveStartBtn.disabled = connecting;
     liveStartBtn.classList.toggle('tb-btn--connecting', connecting);
     liveStartBtn.setAttribute('aria-busy', String(connecting));
-    inviteAgentBtn.style.display = liveActive ? '' : 'none';
     const locked = inviteAgentLocked();
     const label = locked
       ? `${t('inviteAiAgent')} (${t('inviteAiAgentLocked')})`
       : t('inviteAiAgent');
-    inviteAgentBtn.title = label;
-    inviteAgentBtn.setAttribute('aria-label', label);
     peopleInviteBtn.title = label;
     peopleInviteBtn.setAttribute('aria-label', label);
     peopleInviteBadge.hidden = !locked;
-    inviteAgentCloudMark.hidden = !locked;
   }
   function leaveLive(): boolean {
     if (!leaveLiveSession()) return false;

@@ -136,7 +136,7 @@ Icons are named `<pack>/<icon>`, like `aws/amazon-ec2` or `aws/aws-lambda`; `ico
 
 ## Live mode
 
-1. In Markasso, choose **Start live session** at the top right: the live link is copied to the clipboard. Or, once the session is running, choose **Invite AI agent**, next to it, to copy a ready-made prompt with the link.
+1. In Markasso, choose **Start live session** at the top right: the live link is copied to the clipboard. Or, once the session is running, choose **People → Invite AI agent** to copy a ready-made prompt with the link.
 2. Ask the agent to `live_join` it. If the room already has content, it becomes the agent's current diagram; if it is empty, the agent's diagram is published to it.
 3. Every change the agent makes is applied for everyone in the room; changes made by people show up when the agent calls `diagram_read`.
 4. People in the room who have a Markasso Cloud licence stored in the app see an **Ask** button next to the agent in the participant list. Their requests reach the agent at the end of its next tool result, or through `live_wait_request` while it waits; `live_reply` sends an answer that shows up under the agent's name. Without a licence the button does not appear and the room refuses the request.
