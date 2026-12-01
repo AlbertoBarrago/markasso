@@ -354,6 +354,7 @@ With an element selected, the **Properties panel** (slider icon in the context t
 | Zoom to selection | `Shift+2` |
 | Reset zoom to 100% | `Shift+0` |
 | Toggle all panels | `\` (backslash) |
+| Zen mode | `Alt+Z` (`⌥Z` on Mac), or **⋯ More tools → Zen mode**: side panels, live controls, undo / redo and the minimap fade out; the toolbar and the zoom level stay. **Exit zen mode** at the bottom brings them back |
 | Minimap | Map button in the bottom-right corner (or left, from Preferences), or `M`: click or drag the minimap to pan |
 
 ---
@@ -477,6 +478,7 @@ Switch between **Dark**, **Light**, and **System** themes from **Menu → Prefer
 | `Escape` | Back to Select / exit group / deselect |
 | `G` | Toggle grid |
 | `Q` | Tool lock |
+| `Alt+Z` | Zen mode |
 | `M` | Show / hide the minimap |
 | `Shift+1` / `F` | Fit canvas to elements |
 | `Shift+2` | Zoom to selection |

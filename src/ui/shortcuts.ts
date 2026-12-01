@@ -26,7 +26,7 @@ import {
   viewShortcut,
 } from './keyboard_utils';
 import { toggleLibrary } from './library_panel';
-import { toggleMinimap } from './settings';
+import { toggleMinimap, toggleZenMode } from './settings';
 import {
   copyStyle,
   duplicateSelection,
@@ -135,6 +135,23 @@ export function initShortcuts(
   let previousTool: ActiveTool | null = null;
 
   window.addEventListener('keydown', (e) => {
+    // Alt+Z: zen mode, as in Excalidraw. Matched by physical key, since Alt
+    // turns Z into another character on macOS; never while typing, where
+    // Option+Z is a character, nor held down (key repeat would flicker).
+    if (
+      e.altKey &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      e.code === 'KeyZ' &&
+      !e.repeat &&
+      !isEditableTarget(e.target) &&
+      // Behind an open dialog the key is the dialog's, as for every shortcut.
+      !keyBelongsToDialog(e)
+    ) {
+      e.preventDefault();
+      toggleZenMode();
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key === ',') {
       e.preventDefault();
       // The menu would open on top of the dialog, behind its overlay.
@@ -170,10 +187,10 @@ export function initShortcuts(
     if (keyBelongsToDialog(e)) return;
     const target = e.target as HTMLElement;
 
-    // Ctrl+Plus / Ctrl+Minus — same as the toolbar zoom buttons; this also
-    // keeps the browser from zooming the page.
+    // Ctrl or Cmd + Plus / Minus, as in Excalidraw and as the zoom menu
+    // shows it: zooms the board and keeps the browser from zooming the page.
     if (!e.ctrlKey && !e.altKey && !e.metaKey) learnZoomKey(e);
-    if (e.ctrlKey && !e.altKey && !e.metaKey) {
+    if ((e.ctrlKey || e.metaKey) && !(e.ctrlKey && e.metaKey) && !e.altKey) {
       const dir = zoomKeyDirection(e);
       if (dir) {
         e.preventDefault();

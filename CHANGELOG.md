@@ -4,6 +4,21 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [1.32.1] - 2026-12-01
+
+### Added
+- **Zen mode, as in Excalidraw.** `Alt+Z` (`⌥Z` on Mac) or **⋯ More tools → Zen mode** fades out the side panels, the live controls, undo / redo and the minimap, and leaves the toolbar and the zoom level without their island chrome. **Exit zen mode** at the bottom brings everything back; the choice is remembered. Not on touch screens.
+
+### Fixed
+- **Zoom to selection fits what is drawn.** `Shift+2` fits a bound connector between its shapes, not at its stored points, and counts rotated shapes and elbow routes in full.
+- **Keys on a menu stay in the menu.** With the zoom menu open, `Delete` or the arrow keys no longer erase or move the selection on the canvas; the menu closes when focus leaves it. `Alt+Z` is ignored behind an open dialog.
+- **A short window no longer changes the saved toolbar band.** When the chosen band has no room, the toolbar falls back for as long as needed and returns afterwards.
+- **Touch layouts get Fit to content and Reset zoom back** in Preferences, and no longer show Move toolbar or Zen mode in More tools.
+- **Smaller fixes.** The zoom menu opens above the library and agent chat; the empty-canvas hints step aside while they are open; Preferences fits phone screens; the minimap toggle hides below 48rem; `Cmd` + Plus / Minus zoom the board on macOS; the shortcuts help focuses Close and gives focus back.
+- **The shortcuts help lists the current shortcuts.** The toolbar handle keys are gone, Tool lock (`Q`), Zoom to fit (`Shift+1` / `F`) and Zoom to selection (`Shift+2`) are listed.
+
+---
+
 ## [1.32.0] - 2026-12-01
 
 ### Changed

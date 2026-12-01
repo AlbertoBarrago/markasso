@@ -28,15 +28,21 @@ export interface ToolbarDockControl {
  * the More tools panel (toolbar.ts); there is no drag handle.
  */
 export function initToolbarDock(pill: HTMLElement): ToolbarDockControl {
-  // New visitors get the toolbar at the top; a saved band wins.
+  // The band the user chose (saved), and the one shown now: they differ
+  // only while the chosen band has no room (a very short window), and the
+  // fallback must not overwrite the choice. New visitors get the top.
   let anchor: DockId = 'top-center';
+  let shown: DockId = anchor;
   let legacy: { x: number; y: number } | undefined;
   try {
     const saved = parseSavedDock(
       JSON.parse(readStorage(STORAGE_KEY) ?? 'null'),
     );
-    if (saved && 'anchor' in saved) anchor = saved.anchor;
-    else if (saved) legacy = saved.legacy;
+    if (saved && 'anchor' in saved) {
+      anchor = saved.anchor;
+      // Older left / right docks become their band: store the new name once.
+      if (JSON.parse(readStorage(STORAGE_KEY) ?? 'null') !== anchor) save();
+    } else if (saved) legacy = saved.legacy;
   } catch {
     /* An unreadable saved position: keep the default. */
   }
@@ -83,8 +89,13 @@ export function initToolbarDock(pill: HTMLElement): ToolbarDockControl {
         : docks.find((d) => d.id === anchor)) ??
       nearestDock(docks, { x: r.left, y: r.top });
     if (!dock) return;
-    legacy = undefined;
-    anchor = dock.id;
+    // Free coordinates from older versions settle on their nearest band once.
+    if (legacy) {
+      legacy = undefined;
+      anchor = dock.id;
+      save();
+    }
+    shown = dock.id;
     pill.classList.add('tb-island-tools--moved');
     pill.classList.toggle('tb-island-tools--below', dock.id.startsWith('top-'));
     pill.style.left = `${dock.x}px`;
@@ -120,7 +131,6 @@ export function initToolbarDock(pill: HTMLElement): ToolbarDockControl {
       '--toolbar-hint-transform',
       atTop ? 'translateX(-50%)' : 'translate(-50%, -100%)',
     );
-    save();
   }
   let frame = 0;
   function schedule(): void {
@@ -165,10 +175,11 @@ export function initToolbarDock(pill: HTMLElement): ToolbarDockControl {
   schedule();
 
   return {
-    dock: () => anchor,
+    dock: () => shown,
     setDock: (dock) => {
       anchor = dock;
       legacy = undefined;
+      save();
       apply();
     },
   };

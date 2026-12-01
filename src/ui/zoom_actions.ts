@@ -1,7 +1,12 @@
 import { getSelectedElements } from '../core/scene';
-import { fitToElements, resetZoom } from '../core/viewport';
-import type { Element } from '../elements/element';
+import {
+  fitToBox,
+  fitToElements,
+  resetZoom,
+  unionBounds,
+} from '../core/viewport';
 import type { History } from '../engine/history';
+import { getRotatedBounds } from '../rendering/draw_selection';
 
 /**
  * Zoom actions, shared by the zoom menu, Ctrl+Plus/Minus, Shift+0/1/2, F,
@@ -31,28 +36,34 @@ export function zoomReset(history: History): void {
 
 /** Fits every element in the window (Shift+1, F). */
 export function zoomToFit(history: History): void {
-  fitView(history, history.present.elements);
+  const vp = fitToElements(
+    history.present.elements,
+    window.innerWidth,
+    window.innerHeight,
+  );
+  history.dispatch({ type: 'SET_VIEWPORT', ...vp });
 }
 
-/** Fits the selected elements in the window (Shift+2); no-op without one. */
+/**
+ * Fits the selected elements in the window (Shift+2); no-op without one. The
+ * box is what is drawn (getRotatedBounds), so a bound connector is fitted
+ * where its resolved endpoints are, not where its stored points were.
+ */
 export function zoomToSelection(history: History): void {
-  const selected = getSelectedElements(history.present);
-  if (selected.length > 0) fitView(history, selected);
+  const { present } = history;
+  const selected = getSelectedElements(present);
+  if (selected.length === 0) return;
+  const vp = fitToBox(
+    unionBounds(selected.map((el) => getRotatedBounds(el, present.elements))),
+    window.innerWidth,
+    window.innerHeight,
+  );
+  history.dispatch({ type: 'SET_VIEWPORT', ...vp });
 }
 
 /** Whether Zoom to selection has something to fit. */
 export function canZoomToSelection(history: History): boolean {
   return history.present.selectedIds.size > 0;
-}
-
-function fitView(history: History, elements: ReadonlyArray<Element>): void {
-  const vp = fitToElements(elements, window.innerWidth, window.innerHeight);
-  history.dispatch({
-    type: 'SET_VIEWPORT',
-    offsetX: vp.offsetX,
-    offsetY: vp.offsetY,
-    zoom: vp.zoom,
-  });
 }
 
 function zoomByFactor(history: History, factor: number): void {

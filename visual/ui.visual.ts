@@ -129,6 +129,15 @@ for (const theme of THEMES) {
       await snap(page, `${theme}-canvas`);
     });
 
+    test('zen mode', async ({ page }, testInfo) => {
+      // Zen mode is a desktop feature, as in Excalidraw.
+      test.skip(testInfo.project.name === 'mobile');
+      await openApp(page, { theme, board: true });
+      await page.keyboard.press('Alt+z');
+      await expect(page.locator('.zen-exit')).toBeVisible();
+      await snap(page, `${theme}-zen-mode`);
+    });
+
     test('zoom menu', async ({ page }, testInfo) => {
       // The bottom-left controls are a desktop (fine pointer) feature.
       test.skip(testInfo.project.name === 'mobile');

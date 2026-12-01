@@ -30,6 +30,5 @@ Status: `idea` (not evaluated), `wanted` (agreed, not planned), `planned` (has a
 | Snap to midpoints | Connectors snap to the middle of a side | Connectors snap to the outline | idea |
 | Arrow binding toggle | Turn off connectors attaching to shapes | Always on | idea |
 | View mode | A local read-only mode to look around without editing | Read-only only for cloud boards without an edit link | idea |
-| Zen mode | Hide all UI but the canvas, from the menu | `\` hides the UI, with no menu entry | idea |
 | Input: trackpad or mouse | Picks how the wheel behaves (pan or zoom) | One behavior for both: the wheel pans, `Ctrl` + wheel or a pinch zooms | idea |
 | Select on wrap or overlap | Marquee selects elements fully inside or merely touched | Fully inside only | idea |

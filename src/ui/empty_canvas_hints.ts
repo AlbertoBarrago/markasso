@@ -215,6 +215,7 @@ export function initEmptyCanvasHints(
     if (show === !root.hidden) return;
     root.hidden = !show;
     if (show) {
+      syncInert();
       renderActions();
       relayout();
     }
@@ -243,13 +244,20 @@ export function initEmptyCanvasHints(
       relayout();
     });
 
-  // Behind a modal (What's New, the agent setup, the shortcuts help) the
-  // actions must leave the tab order: the overlays are added to and removed
-  // from the app element.
+  // Behind a modal (What's New, the agent setup, the shortcuts help, the
+  // Mermaid import) the actions must leave the tab order. Some dialogs are
+  // added and removed, others stay in the page and toggle their display, in
+  // or outside the app element: watch both, only while the hints show.
   const syncInert = (): void => {
+    if (root.hidden) return;
     root.inert = isModalDialogOpen();
   };
-  new MutationObserver(syncInert).observe(appEl, { childList: true });
+  new MutationObserver(syncInert).observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['style', 'hidden', 'open', 'class'],
+  });
 
   appEl.appendChild(root);
   update();

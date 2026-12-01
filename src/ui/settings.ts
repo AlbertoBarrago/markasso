@@ -28,6 +28,7 @@ import {
   type StyleControlsMode,
   setStyleControlsMode,
 } from './style_controls_mode';
+import { zoomReset, zoomToFit } from './zoom_actions';
 
 // ── Theme ─────────────────────────────────────────────────────────────────
 export type ThemeMode = 'light' | 'dark' | 'device';
@@ -67,6 +68,12 @@ export interface UISettings {
   /** The bottom-left Undo / Redo island. */
   showHistoryControls: boolean;
   showTips: boolean;
+  /**
+   * Zen mode, as in Excalidraw (Alt+Z): side panels, live controls, undo /
+   * redo and the minimap fade out; the toolbar, the menu and the zoom level
+   * stay, without their island chrome.
+   */
+  zenMode: boolean;
   /** Where selection and tool styles live (desktop only). */
   styleControls: StyleControlsMode;
   /** Which bottom corner holds the zoom, minimap and undo controls (right by default). */
@@ -87,6 +94,7 @@ export function loadSettings(): UISettings {
     showZoomControls: true,
     showHistoryControls: true,
     showTips: true,
+    zenMode: false,
     styleControls: 'panel',
     bottomControlsSide: 'right',
   };
@@ -122,6 +130,16 @@ export function applySettings(appEl: HTMLElement, s: UISettings): void {
   appEl.classList.toggle('zoom-controls-hidden', !s.showZoomControls);
   appEl.classList.toggle('history-controls-hidden', !s.showHistoryControls);
   appEl.classList.toggle('tips-hidden', !s.showTips);
+  // Not on touch screens, as in Excalidraw: their bottom bar is the only way
+  // to undo there.
+  appEl.classList.toggle(
+    'zen-mode',
+    s.zenMode &&
+      !(
+        typeof matchMedia === 'function' &&
+        matchMedia('(pointer: coarse)').matches
+      ),
+  );
   appEl.classList.toggle(
     'bottom-controls-right',
     s.bottomControlsSide === 'right',
@@ -236,6 +254,12 @@ export const ICONS = {
   prefs: svg(p('M3 5h14M3 10h14M3 15h14M7 3v4M13 8v4M10 13v4')),
   chevron: svg(p('M8 5l5 5-5 5')),
   check: svg(p('M4 10.5l4 4 8-9')),
+  fit: svg(
+    p(
+      'M3 7V4a1 1 0 011-1h3M13 3h3a1 1 0 011 1v3M17 13v3a1 1 0 01-1 1h-3M7 17H4a1 1 0 01-1-1v-3',
+    ),
+  ),
+  zoomReset: svg(`<circle cx="9" cy="9" r="5.5"/>${p('M13 13l4 4M7 9h4')}`),
   guide: svg(p('M10 2a8 8 0 100 16A8 8 0 0010 2zM10 7v4M10 13h.01')),
   agent: svg(
     p(
@@ -277,6 +301,13 @@ let minimapToggle: (() => void) | null = null;
 
 export function toggleMinimap(): void {
   minimapToggle?.();
+}
+
+// Same for Alt+Z, the menu item and the Exit zen mode button.
+let zenToggle: (() => void) | null = null;
+
+export function toggleZenMode(): void {
+  zenToggle?.();
 }
 
 export function initSettings(
@@ -509,7 +540,14 @@ export function initSettings(
               t('showHistoryControls'),
             )
           }</ul></li>` +
-          checkItem('menuitemcheckbox', 'id="sp-tips-visible"', t('showTips')),
+          checkItem('menuitemcheckbox', 'id="sp-tips-visible"', t('showTips')) +
+          // Touch screens have no zoom menu (bottom_controls.ts is desktop
+          // only): fit and reset stay reachable here.
+          `<li role="none" id="sp-touch-zoom"><ul role="group">${
+            separator +
+            item('sp-fit-to-content', ICONS.fit, t('fitToContent')) +
+            item('sp-reset-zoom', ICONS.zoomReset, t('resetZoom100'))
+          }</ul></li>`,
         kbd(navigator.platform.toUpperCase().includes('MAC') ? '⌘,' : 'Ctrl+,'),
       )}
       ${parentItem(
@@ -909,6 +947,8 @@ export function initSettings(
     .addEventListener('click', () => {
       history.dispatch({ type: 'TOGGLE_GRID' });
     });
+  onActivate('#sp-fit-to-content', () => zoomToFit(history));
+  onActivate('#sp-reset-zoom', () => zoomReset(history));
   panel
     .querySelector<HTMLElement>('#sp-minimap-visible')!
     .addEventListener('click', () => minimapToggle?.());
@@ -929,8 +969,10 @@ export function initSettings(
     ),
   ];
   const touch = window.matchMedia('(pointer: coarse)');
+  const touchZoom = panel.querySelector<HTMLElement>('#sp-touch-zoom')!;
   const syncCornerControls = (): void => {
     for (const group of cornerControls) group.hidden = touch.matches;
+    touchZoom.hidden = !touch.matches;
   };
   syncCornerControls();
   touch.addEventListener('change', syncCornerControls);
@@ -968,6 +1010,19 @@ export function initSettings(
       syncPanel();
     });
   });
+  zenToggle = () => {
+    current = { ...current, zenMode: !current.zenMode };
+    saveSettings(current);
+    applySettings(appEl, current);
+    syncPanel();
+  };
+  // The way out for mouse users: the only new control zen mode shows.
+  const zenExit = document.createElement('button');
+  zenExit.type = 'button';
+  zenExit.className = 'ui-button zen-exit';
+  zenExit.textContent = t('exitZenMode');
+  zenExit.addEventListener('click', () => zenToggle?.());
+  appEl.appendChild(zenExit);
   minimapToggle = () => {
     current = { ...current, showMinimap: !current.showMinimap };
     saveSettings(current);

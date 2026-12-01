@@ -354,6 +354,7 @@ Con un elemento selezionato, il **pannello Proprietà** (icona a cursori nella t
 | Zoom avanti / indietro | `Ctrl+Più` / `Ctrl+Meno` |
 | Reimposta zoom al 100% | `Shift+0` |
 | Mostra/nascondi tutti i pannelli | `\` (backslash) |
+| Modalità zen | `Alt+Z` (`⌥Z` su Mac), oppure **⋯ Altri strumenti → Modalità zen**: pannelli laterali, controlli live, annulla / ripeti e minimappa spariscono; restano la toolbar e la percentuale di zoom. **Esci dalla modalità zen** in basso li riporta |
 | Minimappa | Pulsante della mappa nell’angolo in basso a destra (o a sinistra, dalle Preferenze), oppure `M`: clicca o trascina la minimappa per spostare la vista |
 
 ---
@@ -477,6 +478,7 @@ Passa tra i temi **Scuro**, **Chiaro** e **Sistema** da **Menu → Preferenze �
 | `Esc` | Torna a Selezione / esci dal gruppo / deseleziona |
 | `G` | Attiva/disattiva griglia |
 | `Q` | Blocca strumento |
+| `Alt+Z` | Modalità zen |
 | `M` | Mostra/nascondi la minimappa |
 | `Shift+1` / `F` | Adatta il canvas agli elementi |
 | `Shift+2` | Zoom sulla selezione |
