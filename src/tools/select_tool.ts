@@ -711,6 +711,9 @@ export class SelectTool implements Tool {
             type: 'CREATE_ELEMENTS',
             elements: newElements,
           });
+        } else {
+          // Nothing left to clone (a peer deleted it): never move the originals.
+          this.moveIds = [];
         }
         // fall through to move the newly selected clones
       }
@@ -739,6 +742,9 @@ export class SelectTool implements Tool {
             elements: newElements,
           });
           // CREATE_ELEMENTS selects the clones — subsequent moves drag them
+        } else {
+          // Nothing left to clone (a peer deleted it): never move the originals.
+          this.moveIds = [];
         }
         // Fall through to move the newly selected clones
       }

@@ -221,8 +221,9 @@ export function initCanvasView(
     ) {
       textTool.onDeactivate(toolCtx);
     }
-    if (e.button === 1 || (e.button === 0 && e.altKey)) {
-      // Middle click or Alt+click = pan
+    // Middle click pans (Space+drag goes through the hand tool). Alt+drag
+    // reaches the tools: the select tool clones with it, as in Excalidraw.
+    if (e.button === 1) {
       gesture.begin(TOOLS.hand);
       isPanning = true;
       panStartX = e.clientX;
