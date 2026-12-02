@@ -4,6 +4,14 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [1.34.1] - 2026-12-03
+
+### Fixed
+- **Alt+drag clones, as in Excalidraw.** Holding `Alt` (`⌥` on Mac) and dragging an element leaves the original in place and drags a copy, like `Shift+drag`. Alt+click used to pan the board before the tool saw it, so the clone never happened: pan with `Space`+drag or the middle mouse button instead.
+- **A clone drag never moves the originals.** When someone in a live session deletes the element you started to Alt+drag or Shift+drag, the rest of your selection stays where it is instead of being moved.
+
+---
+
 ## [1.34.0] - 2026-12-02
 
 ### Added
