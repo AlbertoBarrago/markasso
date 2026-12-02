@@ -26,7 +26,7 @@ import {
   viewShortcut,
 } from './keyboard_utils';
 import { toggleLibrary } from './library_panel';
-import { toggleMinimap, toggleZenMode } from './settings';
+import { toggleMinimap, toggleObjectsSnap, toggleZenMode } from './settings';
 import {
   copyStyle,
   duplicateSelection,
@@ -151,6 +151,20 @@ export function initShortcuts(
     ) {
       e.preventDefault();
       toggleZenMode();
+      return;
+    }
+    // Alt+S: snap to objects, as in Excalidraw; same guards as Alt+Z.
+    if (
+      e.altKey &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      e.code === 'KeyS' &&
+      !e.repeat &&
+      !isEditableTarget(e.target) &&
+      !keyBelongsToDialog(e)
+    ) {
+      e.preventDefault();
+      toggleObjectsSnap();
       return;
     }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key === ',') {

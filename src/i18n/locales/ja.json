@@ -158,6 +158,7 @@
   "openLinkConfirm": "リンクを開く",
   "preferences": "環境設定",
   "grid": "グリッド",
+  "snapToObjects": "オブジェクトにスナップ",
   "dotGrid": "ドットグリッド",
   "lineGrid": "ラインリッド",
   "graphPaper": "方眼紙",

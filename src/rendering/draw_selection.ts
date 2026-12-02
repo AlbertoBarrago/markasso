@@ -249,7 +249,8 @@ function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
 }
 
-function rotatePoint(
+/** Rotates (x, y) by `angle` radians around (cx, cy). */
+export function rotatePoint(
   x: number,
   y: number,
   cx: number,
@@ -2373,36 +2374,47 @@ export function hitTestHandle(
   return null;
 }
 
-export function drawAlignGuides(
+/** Half the size of the cross on each snapped point, in CSS pixels. */
+const SNAP_CROSS_PX = 2;
+
+/**
+ * Snap lines of a move, as in Excalidraw's renderSnaps: a thin line from the
+ * first to the last aligned point, and a small cross on each point. Drawn in
+ * screen space so they stay one pixel wide at any zoom.
+ */
+export function drawSnapLines(
   ctx: CanvasRenderingContext2D,
-  guides: Array<{ axis: 'x' | 'y'; worldPos: number }>,
+  lines: ReadonlyArray<{
+    readonly points: ReadonlyArray<readonly [number, number]>;
+  }>,
   viewport: Viewport,
-  canvasWidth: number,
-  canvasHeight: number,
 ): void {
-  if (guides.length === 0) return;
+  if (lines.length === 0) return;
   const dpr = window.devicePixelRatio;
+  const cross = SNAP_CROSS_PX * dpr;
   ctx.save();
   ctx.resetTransform();
-  ctx.strokeStyle = '#4d96ff';
-  ctx.lineWidth = 1;
-  ctx.setLineDash([4, 4]);
-  ctx.globalAlpha = 0.85;
-
-  for (const guide of guides) {
-    const [sx, sy] = worldToScreen(viewport, guide.worldPos, guide.worldPos);
-    ctx.beginPath();
-    if (guide.axis === 'x') {
-      const px = sx * dpr;
-      ctx.moveTo(px, 0);
-      ctx.lineTo(px, canvasHeight);
-    } else {
-      const py = sy * dpr;
-      ctx.moveTo(0, py);
-      ctx.lineTo(canvasWidth, py);
+  // The connector snap color, which follows the canvas background.
+  ctx.strokeStyle = snapColor();
+  ctx.lineWidth = dpr;
+  ctx.beginPath();
+  for (const line of lines) {
+    const screen = line.points.map(([x, y]) => {
+      const [sx, sy] = worldToScreen(viewport, x, y);
+      return [sx * dpr, sy * dpr] as const;
+    });
+    const first = screen[0];
+    const last = screen[screen.length - 1];
+    if (!first || !last) continue;
+    ctx.moveTo(first[0], first[1]);
+    ctx.lineTo(last[0], last[1]);
+    for (const [px, py] of screen) {
+      ctx.moveTo(px - cross, py - cross);
+      ctx.lineTo(px + cross, py + cross);
+      ctx.moveTo(px + cross, py - cross);
+      ctx.lineTo(px - cross, py + cross);
     }
-    ctx.stroke();
   }
-
+  ctx.stroke();
   ctx.restore();
 }

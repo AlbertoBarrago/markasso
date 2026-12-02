@@ -158,6 +158,7 @@
   "openLinkConfirm": "Link öffnen",
   "preferences": "Einstellungen",
   "grid": "Raster",
+  "snapToObjects": "Einrasten an Objekten",
   "dotGrid": "Punktraster",
   "lineGrid": "Linienraster",
   "graphPaper": "Millimeterpapier",

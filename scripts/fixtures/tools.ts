@@ -109,7 +109,7 @@ const TOOL_OUTPUT_ENCODING =
   'output {steps, scene, canUndo, canRedo}: steps[i] belongs to events[i] and has calls (History calls made ' +
   'by the tool during the event, in order: {op: "dispatch", command} or {op: "beginDrag" | "endDrag" | ' +
   '"cancelDrag"}) and the tool state after the event: cursor (getCursor(wx, wy) for pointer events); ' +
-  'select: marquee ([x1, y1, x2, y2] screen while marqueeActive, else null), alignGuides, hoveredId, ' +
+  'select: marquee ([x1, y1, x2, y2] screen while marqueeActive, else null), snapLines, hoveredId, ' +
   'activeGroupId, endpointSnapIndicator, endpointSnapElementId, endpointSnapAnchor; rectangle, ellipse, ' +
   'rombo, pen: preview (element or null); text: preview (getPreview()), editingId, textarea (null or ' +
   '{value, left, top, width, height, font, textAlign, padding} from the open overlay style). scene, canUndo, ' +
@@ -326,7 +326,7 @@ function toolState(
       const t = tool as SelectTool;
       return {
         marquee: t.marqueeActive ? t.getMarquee() : null,
-        alignGuides: snapshot(t.alignGuides),
+        snapLines: snapshot(t.snapLines),
         hoveredId: t.hoveredId,
         activeGroupId: t.activeGroupId,
         endpointSnapIndicator: snapshot(t.endpointSnapIndicator),
