@@ -28,6 +28,15 @@ import {
   resolveConnectorRoute,
 } from '../rendering/draw_selection';
 import { PORT_SNAP_RADIUS_PX } from './line_tool';
+import {
+  referenceSnapPoints,
+  SNAP_DISTANCE_PX,
+  type SnapLine,
+  type SnapPoint,
+  type SnapRect,
+  selectionSnapPoints,
+  snapMove,
+} from './snapping';
 import type { Tool, ToolContext } from './tool';
 
 type DragMode =
@@ -169,8 +178,37 @@ export class SelectTool implements Tool {
     return [this.marqueeX1, this.marqueeY1, this.marqueeX2, this.marqueeY2];
   }
 
-  /** Alignment guides computed during element move. Each guide is a world-space x or y coordinate. */
-  alignGuides: Array<{ axis: 'x' | 'y'; worldPos: number }> = [];
+  /**
+   * Snap to objects while moving (Excalidraw's `objectsSnapModeEnabled`).
+   * The canvas points it at the user's preference; holding Ctrl/Cmd during
+   * the drag inverts it.
+   */
+  snapToObjects: () => boolean = () => true;
+
+  /** Snap lines of the current move, drawn by the canvas. */
+  snapLines: readonly SnapLine[] = [];
+
+  // Move state. The move is computed from where the pointer went down, not
+  // from the previous event, so snapping never accumulates drift; each
+  // pointer move still dispatches the difference as MOVE_ELEMENTS, which
+  // keeps undo (one drag step) and live replication unchanged.
+  private moveOriginX = 0;
+  private moveOriginY = 0;
+  /** Ids moved by this drag, fixed by the first move (after a clone). */
+  private moveIds: string[] | null = null;
+  /** Offset already dispatched since the drag began. */
+  private moveAppliedX = 0;
+  private moveAppliedY = 0;
+  /** Snap points of the moved selection at the drag's start position. */
+  private moveSelectionPoints: SnapPoint[] = [];
+  /** Snap points of everything else on screen, rebuilt lazily. */
+  private moveReferencePoints: SnapPoint[] | null = null;
+  /**
+   * The scene as this drag last left it: any other change (a peer's edit in
+   * a live room) shows up as a different object, and the snap points are
+   * rebuilt from it.
+   */
+  private moveSeenScene: unknown = null;
 
   /**
    * Format painter: when active, next click on an element applies `formatPainterStyle` to it.
@@ -205,6 +243,9 @@ export class SelectTool implements Tool {
 
     this.lastWorldX = worldX;
     this.lastWorldY = worldY;
+    this.moveOriginX = worldX;
+    this.moveOriginY = worldY;
+    this.resetMoveState();
 
     const scene = ctx.history.present;
     const selectedEls = scene.elements.filter((el) =>
@@ -640,6 +681,13 @@ export class SelectTool implements Tool {
     }
 
     if (this.dragMode === 'move') {
+      // A live room replaying its log drops the history drag: this drag is
+      // over too, before a pending clone or a move lands outside any undo
+      // step.
+      if (!ctx.history.isDragging) {
+        this.resetInteractionState();
+        return;
+      }
       if (this.altClonePending) {
         const dist = Math.hypot(
           worldX - this.lastWorldX,
@@ -695,23 +743,7 @@ export class SelectTool implements Tool {
         // Fall through to move the newly selected clones
       }
 
-      const dx = worldX - this.lastWorldX;
-      const dy = worldY - this.lastWorldY;
-      const { elements, selectedIds } = ctx.history.present;
-      const ids = [...selectedIds].filter((id) => {
-        const el = elements.find((e) => e.id === id);
-        return el && !el.locked;
-      });
-      ctx.history.dispatch({ type: 'MOVE_ELEMENTS', ids, dx, dy });
-      this.lastWorldX = worldX;
-      this.lastWorldY = worldY;
-
-      // Compute alignment guides from updated scene state
-      this.alignGuides = computeAlignGuides(
-        ctx.history.present.elements,
-        ctx.history.present.selectedIds,
-        ctx.history.present.viewport.zoom,
-      );
+      this.moveTo(e, worldX, worldY, ctx);
       return;
     }
 
@@ -736,11 +768,19 @@ export class SelectTool implements Tool {
   }
 
   onMouseUp(
-    _e: MouseEvent,
-    _worldX: number,
-    _worldY: number,
+    e: MouseEvent,
+    worldX: number,
+    worldY: number,
     ctx: ToolContext,
   ): void {
+    // The drop lands where the release says: Ctrl/Cmd pressed or released
+    // since the last pointer move, or a peer moving the snap target, counts.
+    if (
+      this.dragMode === 'move' &&
+      this.moveIds !== null &&
+      ctx.history.isDragging
+    )
+      this.moveTo(e, worldX, worldY, ctx);
     // Shift+click (no drag): fall back to toggle selection
     if (this.shiftClonePending && this.shiftCloneTarget) {
       const hit = this.shiftCloneTarget;
@@ -835,7 +875,7 @@ export class SelectTool implements Tool {
     this.endpointSnapIndicator = null;
     this.endpointSnapElementId = null;
     this.endpointSnapAnchor = null;
-    this.alignGuides = [];
+    this.resetMoveState();
     this.dragMode = 'none';
     this.resizeHandle = null;
     this.resizeOrigEl = null;
@@ -872,7 +912,96 @@ export class SelectTool implements Tool {
     this.endpointSnapElementId = null;
     this.endpointSnapAnchor = null;
     this.endpointMoved = false;
-    this.alignGuides = [];
+    this.resetMoveState();
+  }
+
+  private resetMoveState(): void {
+    this.moveIds = null;
+    this.moveAppliedX = 0;
+    this.moveAppliedY = 0;
+    this.moveSelectionPoints = [];
+    this.moveReferencePoints = null;
+    this.moveSeenScene = null;
+    this.snapLines = [];
+  }
+
+  /**
+   * One pointer move of a move drag: the pointer's travel since the drag
+   * began, snapped to other elements, minus what was already dispatched.
+   */
+  private moveTo(
+    e: MouseEvent,
+    worldX: number,
+    worldY: number,
+    ctx: ToolContext,
+  ): void {
+    let scene = ctx.history.present;
+    if (this.moveIds === null) {
+      // Fixed here, after an Alt or Shift clone selected the clones.
+      this.moveIds = scene.elements
+        .filter((el) => scene.selectedIds.has(el.id) && !el.locked)
+        .map((el) => el.id);
+      this.moveSeenScene = null;
+    }
+    if (this.moveSeenScene !== scene) this.refreshSnapPoints(ctx);
+
+    const dragX = worldX - this.moveOriginX;
+    const dragY = worldY - this.moveOriginY;
+    const snapping = this.snapToObjects() !== (e.ctrlKey || e.metaKey);
+    let snapX = 0;
+    let snapY = 0;
+    this.snapLines = [];
+    if (snapping && this.moveSelectionPoints.length > 0) {
+      this.moveReferencePoints ??= referenceSnapPoints(
+        scene.elements,
+        new Set(this.moveIds),
+        visibleWorldRect(ctx),
+      );
+      const result = snapMove(
+        this.moveSelectionPoints,
+        this.moveReferencePoints,
+        { x: dragX, y: dragY },
+        SNAP_DISTANCE_PX / scene.viewport.zoom,
+      );
+      snapX = result.offset.x;
+      snapY = result.offset.y;
+      this.snapLines = result.lines;
+    }
+    const dx = dragX + snapX - this.moveAppliedX;
+    const dy = dragY + snapY - this.moveAppliedY;
+    if ((dx !== 0 || dy !== 0) && this.moveIds.length > 0) {
+      ctx.history.dispatch({
+        type: 'MOVE_ELEMENTS',
+        ids: this.moveIds,
+        dx,
+        dy,
+      });
+      this.moveAppliedX += dx;
+      this.moveAppliedY += dy;
+    }
+    scene = ctx.history.present;
+    this.moveSeenScene = scene;
+    this.lastWorldX = worldX;
+    this.lastWorldY = worldY;
+  }
+
+  /**
+   * Rebuilds the snap points from the current scene: the moved elements'
+   * points taken back to where the drag began, and the references lazily on
+   * the next snap. Ids that vanished or got locked meanwhile stop moving.
+   */
+  private refreshSnapPoints(ctx: ToolContext): void {
+    const { elements } = ctx.history.present;
+    const byId = new Map(elements.map((el) => [el.id, el]));
+    this.moveIds = (this.moveIds ?? []).filter((id) => {
+      const el = byId.get(id);
+      return el !== undefined && !el.locked;
+    });
+    const moving = this.moveIds.map((id) => byId.get(id)!);
+    this.moveSelectionPoints = selectionSnapPoints(moving).map(
+      ([x, y]) => [x - this.moveAppliedX, y - this.moveAppliedY] as SnapPoint,
+    );
+    this.moveReferencePoints = null;
   }
 
   onKeyDown(e: KeyboardEvent, ctx: ToolContext): void {
@@ -1482,75 +1611,14 @@ function distToSegment(
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
 }
 
-// ── Alignment guide computation ───────────────────────────────────────────────
-
-function computeAlignGuides(
-  elements: ReadonlyArray<Element>,
-  selectedIds: ReadonlySet<string>,
-  zoom: number,
-): Array<{ axis: 'x' | 'y'; worldPos: number }> {
-  const selected = elements.filter((el) => selectedIds.has(el.id));
-  const others = elements.filter(
-    (el) => !selectedIds.has(el.id) && el.visible !== false,
-  );
-  if (selected.length === 0 || others.length === 0) return [];
-
-  // Compute bounding box of all selected elements
-  let selMinX = Infinity,
-    selMinY = Infinity,
-    selMaxX = -Infinity,
-    selMaxY = -Infinity;
-  for (const el of selected) {
-    const b = getElementBounds(el);
-    selMinX = Math.min(selMinX, b.x);
-    selMinY = Math.min(selMinY, b.y);
-    selMaxX = Math.max(selMaxX, b.x + b.w);
-    selMaxY = Math.max(selMaxY, b.y + b.h);
-  }
-  const selCX = (selMinX + selMaxX) / 2;
-  const selCY = (selMinY + selMaxY) / 2;
-  const selXEdges = [selMinX, selCX, selMaxX];
-  const selYEdges = [selMinY, selCY, selMaxY];
-
-  // Tolerance: 5px in screen space
-  const tol = 5 / zoom;
-  const guides: Array<{ axis: 'x' | 'y'; worldPos: number }> = [];
-
-  for (const other of others) {
-    const b = getElementBounds(other);
-    const otherXEdges = [b.x, b.x + b.w / 2, b.x + b.w];
-    const otherYEdges = [b.y, b.y + b.h / 2, b.y + b.h];
-
-    for (const sx of selXEdges) {
-      for (const ox of otherXEdges) {
-        if (Math.abs(sx - ox) <= tol) {
-          const pos = Math.round(ox * 100) / 100;
-          if (
-            !guides.some(
-              (g) => g.axis === 'x' && Math.abs(g.worldPos - pos) < tol,
-            )
-          ) {
-            guides.push({ axis: 'x', worldPos: pos });
-          }
-        }
-      }
-    }
-
-    for (const sy of selYEdges) {
-      for (const oy of otherYEdges) {
-        if (Math.abs(sy - oy) <= tol) {
-          const pos = Math.round(oy * 100) / 100;
-          if (
-            !guides.some(
-              (g) => g.axis === 'y' && Math.abs(g.worldPos - pos) < tol,
-            )
-          ) {
-            guides.push({ axis: 'y', worldPos: pos });
-          }
-        }
-      }
-    }
-  }
-
-  return guides;
+/** The part of the board on screen, in world units. */
+function visibleWorldRect(ctx: ToolContext): SnapRect {
+  const { offsetX, offsetY, zoom } = ctx.history.present.viewport;
+  const rect = ctx.canvas.getBoundingClientRect();
+  return {
+    x: -offsetX / zoom,
+    y: -offsetY / zoom,
+    w: rect.width / zoom,
+    h: rect.height / zoom,
+  };
 }

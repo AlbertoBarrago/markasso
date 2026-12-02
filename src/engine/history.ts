@@ -9,6 +9,7 @@ import {
   deepEqual,
   diffScenes,
   emptyChange,
+  isNoopChange,
   rebaseIndices,
   type SceneChange,
 } from './scene_diff';
@@ -133,7 +134,7 @@ export class History {
     // The commands of the drag notified while it was open, before the undo
     // and redo stacks were settled: notify once more when they change, so
     // undo/redo buttons follow.
-    if (!drag.touched) {
+    if (!drag.touched || isNoopChange(drag.change)) {
       this.future = drag.future;
       if (drag.future.length > 0) this.notify();
       return;

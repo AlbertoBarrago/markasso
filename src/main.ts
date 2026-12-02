@@ -33,7 +33,12 @@ import { initMcpSetup } from './ui/mcp_setup';
 import { initMinimap } from './ui/minimap';
 import { initMobileActionBar } from './ui/mobile_action_bar';
 import { initReportForm } from './ui/report_form';
-import { applySettings, initSettings, loadSettings } from './ui/settings';
+import {
+  applySettings,
+  initSettings,
+  loadSettings,
+  objectsSnapEnabled,
+} from './ui/settings';
 import {
   showLiveEndedToast,
   showLiveRejectedToast,
@@ -162,6 +167,8 @@ async function bootstrap(): Promise<void> {
     () => mcpSetup.open(),
   );
   const { selectTool, historyActions, editText } = initCanvasView(canvas, hist);
+  // Moves snap to objects per the user's preference (Alt+S, Preferences).
+  selectTool.snapToObjects = objectsSnapEnabled;
   initContextMenu({ canvas, history: hist, selectTool, editText });
   const contextPanel = initContextPanel(workspace, hist, (source) =>
     selectTool.activateFormatPainter(source),

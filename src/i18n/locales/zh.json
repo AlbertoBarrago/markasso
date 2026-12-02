@@ -158,6 +158,7 @@
   "openLinkConfirm": "打开链接",
   "preferences": "偏好设置",
   "grid": "网格",
+  "snapToObjects": "吸附至对象",
   "dotGrid": "点状网格",
   "lineGrid": "线状网格",
   "graphPaper": "方格纸",

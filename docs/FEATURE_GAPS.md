@@ -19,15 +19,13 @@ Status: `idea` (not evaluated), `wanted` (agreed, not planned), `planned` (has a
 
 | Feature | What it does | What Markasso has today | Status |
 |---|---|---|---|
-| Text to diagram | Describe a diagram, get it drawn | AI agents draw through the MCP server and in live sessions; an in-app entry point is the open question | idea |
+| Text to diagram | Describe a diagram, get it drawn | AI agents draw through the MCP server and in live sessions | rejected (2026-12-02): an in-app generator would run on our LLM key, so the token cost would grow with free users; AI stays bring-your-own-agent |
 | Wireframe to code | Turn a drawn wireframe into HTML | Nothing | idea |
 
 ## Preferences
 
 | Feature | What it does | What Markasso has today | Status |
 |---|---|---|---|
-| Snap to objects | Moving elements snap to the edges and centers of others, with guides | Grid snapping and connector endpoint snapping | idea |
-| Snap to midpoints | Connectors snap to the middle of a side | Connectors snap to the outline | idea |
 | Arrow binding toggle | Turn off connectors attaching to shapes | Always on | idea |
 | View mode | A local read-only mode to look around without editing | Read-only only for cloud boards without an edit link | idea |
 | Input: trackpad or mouse | Picks how the wheel behaves (pan or zoom) | One behavior for both: the wheel pans, `Ctrl` + wheel or a pinch zooms | idea |

@@ -4,6 +4,19 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [1.34.0] - 2026-12-02
+
+### Added
+- **Snap to objects, as in Excalidraw.** Moving a selection snaps its corners and center (the side midpoints of ellipses and rhombuses) to those of the other elements on screen within 8 pixels, and thin lines with small crosses show the alignment. On by default: **Preferences → Snap to objects**, `Alt+S` (`⌥S` on Mac) or the command palette toggle it, and holding `Ctrl` (`Cmd` on Mac) during a drag inverts it. Connectors attached to shapes or routed as elbows do not snap. It replaces the alignment guides, which were drawn but never snapped.
+
+### Changed
+- **Escape cancels a drag.** Pressing `Escape` while dragging puts the elements back where the drag began, as in Excalidraw, instead of clearing the selection under the drag.
+
+### Fixed
+- **No empty undo step.** A drag that ends exactly where it began no longer adds an undo step that changes nothing.
+
+---
+
 ## [1.33.0] - 2026-12-01
 
 ### Added

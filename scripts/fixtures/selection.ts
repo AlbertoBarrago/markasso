@@ -14,7 +14,6 @@
 import type { Viewport } from '../../src/core/viewport';
 import type { ConnectorAnchor, Element } from '../../src/elements/element';
 import { SHAPE_KINDS } from '../../src/elements/element';
-import { History } from '../../src/engine/history';
 import {
   anchorToWorld,
   distToShapeBoundary,
@@ -37,12 +36,10 @@ import {
   anchorY,
   computeResize,
   hitTest,
-  SelectTool,
 } from '../../src/tools/select_tool';
-import type { ToolContext } from '../../src/tools/tool';
 import { Family, prng } from './common';
 import type { LiftedCall } from './lift';
-import { makeScene, SAMPLE_NAMES, type SampleName, sample } from './samples';
+import { SAMPLE_NAMES, type SampleName, sample } from './samples';
 
 export const HANDLES: ReadonlyArray<HandlePosition> = [
   'nw',
@@ -166,61 +163,11 @@ function probePoints(el: Element): Array<[number, number]> {
   return pts;
 }
 
-function makeToolCtx(history: History): ToolContext {
-  return {
-    history,
-    canvas: {
-      getBoundingClientRect: () => ({ left: 0, top: 0 }) as DOMRect,
-    } as HTMLCanvasElement,
-  };
-}
-
-/**
- * Alignment guides as the SelectTool computes them after a move: a press on
- * the first selected element and a zero-length drag (MOVE_ELEMENTS by 0, 0)
- * leave the scene unchanged and expose `alignGuides`.
- */
-export function alignGuidesFor(
-  elements: ReadonlyArray<Element>,
-  selectedIds: ReadonlyArray<string>,
-  zoom: number,
-): Array<{ axis: 'x' | 'y'; worldPos: number }> {
-  const history = new History(
-    makeScene(elements, selectedIds, {}, { offsetX: 0, offsetY: 0, zoom }),
-  );
-  const ctx = makeToolCtx(history);
-  const tool = new SelectTool();
-  const first = elements.find((el) => el.id === selectedIds[0])!;
-  const [wx, wy] = getElementCenter(first);
-  const ev = {
-    clientX: wx * zoom,
-    clientY: wy * zoom,
-    shiftKey: false,
-    altKey: false,
-    preventDefault: () => {},
-  } as unknown as MouseEvent;
-  tool.onMouseDown(ev, wx, wy, ctx);
-  const selected = [...history.present.selectedIds];
-  if (JSON.stringify(selected) !== JSON.stringify(selectedIds)) {
-    throw new Error('alignGuidesFor: press changed the selection');
-  }
-  tool.onMouseMove(ev, wx, wy, ctx);
-  const guides = tool.alignGuides.map((g) => ({ ...g }));
-  tool.onMouseUp(ev, wx, wy, ctx);
-  if (JSON.stringify(history.present.elements) !== JSON.stringify(elements)) {
-    throw new Error('alignGuidesFor: drag moved the elements');
-  }
-  return guides;
-}
-
 export function buildSelection(lifted: ReadonlyArray<[string, LiftedCall[]]>) {
   const fam = new Family('selection', {
     inputs:
       'TS parameter names. Elements are plain element objects; viewport is {offsetX, offsetY, zoom}; ' +
       'screen coordinates are CSS pixels relative to the canvas.',
-    alignGuides:
-      'fn alignGuides is SelectTool.computeAlignGuides (private): {elements, selectedIds, zoom} -> the guides ' +
-      'the tool exposes after a move of the selection, in push order.',
   });
 
   // Lifted test calls first, deduplicated on (fn, input).
@@ -594,102 +541,6 @@ export function buildSelection(lifted: ReadonlyArray<[string, LiftedCall[]]>) {
         }
       }
     }
-  }
-
-  // Alignment guides through the SelectTool.
-  const base = sample('rect', { x: 0, y: 0, width: 100, height: 60 });
-  const guideCases: ReadonlyArray<[string, Element[], string[], number]> = [
-    [
-      'left edges aligned',
-      [
-        base,
-        sample('ellipse', { id: 'e', x: 2, y: 200, width: 80, height: 40 }),
-      ],
-      ['e'],
-      1,
-    ],
-    [
-      'centers aligned',
-      [
-        base,
-        sample('ellipse', { id: 'e', x: 10, y: 120, width: 80, height: 40 }),
-      ],
-      ['e'],
-      1,
-    ],
-    [
-      'tolerance scales with zoom',
-      [
-        base,
-        sample('ellipse', { id: 'e', x: 4, y: 200, width: 80, height: 40 }),
-      ],
-      ['e'],
-      2,
-    ],
-    [
-      'no guide past tolerance',
-      [
-        base,
-        sample('ellipse', { id: 'e', x: 6, y: 200, width: 80, height: 40 }),
-      ],
-      ['e'],
-      1,
-    ],
-    [
-      'tops and bottoms',
-      [
-        base,
-        sample('ellipse', { id: 'e', x: 300, y: 0.004, width: 80, height: 60 }),
-      ],
-      ['e'],
-      1,
-    ],
-    [
-      'rounding to 2 decimals',
-      [
-        sample('rect', { x: 0.123456, y: 0, width: 100, height: 60 }),
-        sample('ellipse', { id: 'e', x: 0.12, y: 200, width: 80, height: 40 }),
-      ],
-      ['e'],
-      1,
-    ],
-    [
-      'hidden elements ignored',
-      [
-        sample('rect', { visible: false }),
-        sample('ellipse', { id: 'e', x: 0, y: 200, width: 80, height: 40 }),
-      ],
-      ['e'],
-      1,
-    ],
-    [
-      'multi selection',
-      [
-        base,
-        sample('ellipse', { id: 'e', x: 300, y: 300, width: 80, height: 40 }),
-        sample('rhombus', { id: 'd', x: 200, y: 400, width: 100, height: 20 }),
-        sample('text', { id: 't', x: 380, y: 0, width: 50, height: 60 }),
-      ],
-      ['e', 'd'],
-      1,
-    ],
-  ];
-  for (const [gl, elements, selectedIds, zoom] of guideCases) {
-    fam.add(
-      `align guides ${gl}`,
-      'alignGuides',
-      { elements, selectedIds, zoom },
-      alignGuidesFor(elements, selectedIds, zoom),
-    );
-  }
-  const full = sampleScene().filter((el) => el.id !== 'l' && el.id !== 'a');
-  for (const id of ['r', 'e', 'd', 's', 't', 'n', 'gi', 'im']) {
-    fam.add(
-      `align guides sample scene ${id}`,
-      'alignGuides',
-      { elements: full, selectedIds: [id], zoom: 1 },
-      alignGuidesFor(full, [id], 1),
-    );
   }
 
   return fam;

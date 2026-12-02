@@ -21,6 +21,7 @@ import { isCompactLayout, onCompactLayoutEnter } from './compact_layout';
 import { exportImage } from './export_actions';
 import { insertStencil } from './library_insert';
 import { startNewBoard } from './new_board';
+import { toggleObjectsSnap } from './settings';
 import { SHAPE_KIND_LABEL_KEYS, shapeKindIcon } from './shape_icons';
 import { copyToClipboard, showShareToast } from './share_actions';
 import { GENERIC_ICON_LABEL_KEYS, genericIconSvg } from './stencil_icons';
@@ -345,6 +346,14 @@ export function initCommandPalette(
       category: 'action',
       icon: `<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 7h16M2 13h16M7 2v16M13 2v16"/></svg>`,
       execute: () => history.dispatch({ type: 'TOGGLE_GRID' }),
+    });
+    items.push({
+      id: 'action:toggle-objects-snap',
+      label: t('snapToObjects'),
+      hint: 'Alt+S',
+      category: 'action',
+      icon: `<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v7a5 5 0 0 0 10 0V3"/><path d="M5 6h3M12 6h3"/></svg>`,
+      execute: toggleObjectsSnap,
     });
     items.push({
       id: 'action:select-all',
