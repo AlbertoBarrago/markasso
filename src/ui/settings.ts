@@ -76,6 +76,12 @@ export interface UISettings {
    * Exit zen mode shows in the bottom-right corner.
    */
   zenMode: boolean;
+  /**
+   * Snap to objects while moving, as in Excalidraw (Alt+S; holding Ctrl/Cmd
+   * during a drag inverts it). On by default: Markasso showed alignment
+   * guides on every move before it snapped to them.
+   */
+  objectsSnap: boolean;
   /** Where selection and tool styles live (desktop only). */
   styleControls: StyleControlsMode;
   /** Which bottom corner holds the zoom, minimap and undo controls (right by default). */
@@ -97,6 +103,7 @@ export function loadSettings(): UISettings {
     showHistoryControls: true,
     showTips: true,
     zenMode: false,
+    objectsSnap: true,
     styleControls: 'panel',
     bottomControlsSide: 'right',
   };
@@ -312,6 +319,19 @@ export function toggleZenMode(): void {
   zenToggle?.();
 }
 
+// Same for Alt+S, the preferences item and the command palette.
+let objectsSnapToggle: (() => void) | null = null;
+let objectsSnapOn = true;
+
+export function toggleObjectsSnap(): void {
+  objectsSnapToggle?.();
+}
+
+/** Whether moves snap to other elements (read by the canvas on each drag). */
+export function objectsSnapEnabled(): boolean {
+  return objectsSnapOn;
+}
+
 export function initSettings(
   appEl: HTMLElement,
   toolbarEl: HTMLElement,
@@ -322,6 +342,7 @@ export function initSettings(
 ): { openPreferences: () => void; openFile: () => void } {
   let current = loadSettings();
   applySettings(appEl, current);
+  objectsSnapOn = current.objectsSnap;
 
   // ── Menu button ─────────────────────────────────────────────────────────
   // A menu button and a menu whose submenus open on the right, following the
@@ -495,6 +516,14 @@ export function initSettings(
             'id="sp-tool-lock" aria-keyshortcuts="Q"',
             t('toolLock'),
             kbd('Q'),
+          ) +
+          checkItem(
+            'menuitemcheckbox',
+            'id="sp-objects-snap" aria-keyshortcuts="Alt+S"',
+            t('snapToObjects'),
+            kbd(
+              navigator.platform.toUpperCase().includes('MAC') ? '⌥S' : 'Alt+S',
+            ),
           ) +
           checkItem(
             'menuitemcheckbox',
@@ -851,6 +880,7 @@ export function initSettings(
         setChecked(b, isActive);
       });
     setChecked(panel.querySelector('#sp-grid-visible')!, gridVisible);
+    setChecked(panel.querySelector('#sp-objects-snap')!, current.objectsSnap);
     setChecked(
       panel.querySelector('#sp-tool-lock')!,
       history.present.appState.toolLocked,
@@ -975,6 +1005,9 @@ export function initSettings(
     .querySelector<HTMLElement>('#sp-minimap-visible')!
     .addEventListener('click', () => minimapToggle?.());
   panel
+    .querySelector<HTMLElement>('#sp-objects-snap')!
+    .addEventListener('click', () => objectsSnapToggle?.());
+  panel
     .querySelector<HTMLElement>('#sp-tool-lock')!
     .addEventListener('click', () => {
       history.dispatch({
@@ -1042,6 +1075,12 @@ export function initSettings(
       syncPanel();
     });
   });
+  objectsSnapToggle = () => {
+    current = { ...current, objectsSnap: !current.objectsSnap };
+    objectsSnapOn = current.objectsSnap;
+    saveSettings(current);
+    syncPanel();
+  };
   zenToggle = () => {
     current = { ...current, zenMode: !current.zenMode };
     saveSettings(current);

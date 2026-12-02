@@ -37,11 +37,11 @@ import {
   resolveStrokeColorForTheme,
 } from '../rendering/draw_element';
 import {
-  drawAlignGuides,
   drawHoverHighlight,
   drawMarquee,
   drawPortIndicators,
   drawSnapIndicator,
+  drawSnapLines,
   resolveConnectorRoute,
 } from '../rendering/draw_selection';
 import { onImageLoad } from '../rendering/image_cache';
@@ -750,6 +750,15 @@ export function initCanvasView(
       (e.target instanceof Element && e.target.closest('[role="menu"]'))
     )
       return;
+    // Escape during a drag cancels it, as in Excalidraw: the elements go back
+    // to where it began (instead of the drag going on with the selection
+    // cleared under it). Held down, its repeats stay with the cancelled
+    // drag. A pan is left alone: it has nothing to put back.
+    if (e.key === 'Escape' && !isPanning && gesture.cancel()) {
+      e.preventDefault();
+      needsRender = true;
+      return;
+    }
     getActiveTool().onKeyDown?.(e, toolCtx);
     needsRender = true;
   });
@@ -959,16 +968,8 @@ export function initCanvasView(
       drawMarquee(ctx2d, x1, y1, x2, y2);
     }
 
-    // Draw alignment guides during element move
-    if (selectTool.alignGuides.length > 0) {
-      drawAlignGuides(
-        ctx2d,
-        selectTool.alignGuides,
-        scene.viewport,
-        canvas.width,
-        canvas.height,
-      );
-    }
+    // Snap lines of the move in progress
+    drawSnapLines(ctx2d, selectTool.snapLines, scene.viewport);
 
     // Draw curve control point handle when a single curve element is selected
     if (scene.selectedIds.size === 1) {

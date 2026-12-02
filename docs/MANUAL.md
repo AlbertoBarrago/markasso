@@ -198,6 +198,8 @@ Good to know:
 ### Moving
 Drag any selected element to move it. When multiple elements are selected they all move together.
 
+**Snap to objects:** while you drag, the corners and center of the selection (side midpoints for ellipses and rhombuses) snap to those of the other elements on screen when they come within 8 pixels, and a thin line with small crosses shows the alignment. It is on by default: toggle it with `Alt+S` (`⌥S` on Mac) or **Menu → Preferences → Snap to objects**, and hold `Ctrl` (`Cmd` on Mac) during a drag to invert it for that drag. Connectors attached to shapes or routed as elbows do not snap. `Escape` during a drag cancels it and puts the elements back.
+
 **Shift+drag to clone:** hold `Shift` and drag a selected element to leave the original in place and drag a copy. If multiple elements are selected, all of them are cloned.
 
 ### Resizing
@@ -495,6 +497,7 @@ Switch between **Dark**, **Light**, and **System** themes from **Menu → Prefer
 | `G` | Toggle grid |
 | `Q` | Tool lock |
 | `Alt+Z` | Zen mode |
+| `Alt+S` | Snap to objects on / off |
 | `M` | Show / hide the minimap |
 | `Shift+1` / `F` | Fit canvas to elements |
 | `Shift+2` | Zoom to selection |
@@ -521,3 +524,4 @@ Switch between **Dark**, **Light**, and **System** themes from **Menu → Prefer
 | `Delete` / `Backspace` | Delete selection |
 | `Shift+click` | Add/remove from selection |
 | `Shift+drag` | Clone and drag (leave original in place) |
+| `Ctrl+drag` / `Cmd+drag` | Move with snap to objects inverted |

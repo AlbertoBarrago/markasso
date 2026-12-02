@@ -198,6 +198,8 @@ Da sapere:
 ### Spostare
 Trascina un elemento selezionato per spostarlo. Quando sono selezionati più elementi si spostano tutti insieme.
 
+**Aggancia agli oggetti:** mentre trascini, gli angoli e il centro della selezione (i punti medi dei lati per ellissi e rombi) si agganciano a quelli degli altri elementi sullo schermo quando arrivano entro 8 pixel, e una linea sottile con piccole croci mostra l'allineamento. È attivo di default: si accende e spegne con `Alt+S` (`⌥S` su Mac) o da **Menu → Preferenze → Aggancia agli oggetti**, e tenendo `Ctrl` (`Cmd` su Mac) durante un trascinamento lo inverti per quel trascinamento. I connettori collegati alle forme o con percorso a gomito non si agganciano. `Esc` durante un trascinamento lo annulla e rimette gli elementi al loro posto.
+
 **Shift+trascina per clonare:** tieni premuto `Shift` e trascina un elemento selezionato per lasciare l'originale al suo posto e trascinarne una copia. Se sono selezionati più elementi, vengono clonati tutti.
 
 ### Ridimensionare
@@ -495,6 +497,7 @@ Passa tra i temi **Scuro**, **Chiaro** e **Sistema** da **Menu → Preferenze �
 | `G` | Attiva/disattiva griglia |
 | `Q` | Blocca strumento |
 | `Alt+Z` | Modalità zen |
+| `Alt+S` | Aggancia agli oggetti sì / no |
 | `M` | Mostra/nascondi la minimappa |
 | `Shift+1` / `F` | Adatta il canvas agli elementi |
 | `Shift+2` | Zoom sulla selezione |
@@ -521,3 +524,4 @@ Passa tra i temi **Scuro**, **Chiaro** e **Sistema** da **Menu → Preferenze �
 | `Canc` / `Backspace` | Elimina selezione |
 | `Shift+clic` | Aggiungi/rimuovi dalla selezione |
 | `Shift+trascina` | Clona e trascina (lascia l'originale al suo posto) |
+| `Ctrl+trascina` / `Cmd+trascina` | Sposta con l'aggancio agli oggetti invertito |

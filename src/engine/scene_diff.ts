@@ -157,6 +157,21 @@ export function composeChange(into: SceneChange, step: SceneChange): void {
 }
 
 /**
+ * Whether a composed change leaves every element as it found it, e.g. a drag
+ * that ends exactly where it began (easy once moves snap): no undo step.
+ */
+export function isNoopChange(change: SceneChange): boolean {
+  if (change.order && !deepEqual(change.order.before, change.order.after))
+    return false;
+  for (const delta of change.elements.values()) {
+    if ((delta.before === null) !== (delta.after === null)) return false;
+    for (const field of delta.fields.values())
+      if (!deepEqual(field.before, field.after)) return false;
+  }
+  return true;
+}
+
+/**
  * After composing several steps, each delta's indices are relative to the
  * intermediate scene of its own step (e.g. two elements erased in one drag
  * both report index 0). Re-anchor them to the scenes around the whole change
