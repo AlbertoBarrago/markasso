@@ -2,7 +2,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { sceneToSVG } from '../../src/rendering/export';
 import type { Diagram } from './diagram';
 import { writeFileAtomic } from './storage';
-import { findWarnings, formatWarnings } from './warnings';
+import { diagramWarnings } from './warnings';
 
 /** Longest side of a rendered PNG, so huge boards stay a sane payload. */
 const MAX_SIDE = 4096;
@@ -58,11 +58,11 @@ export async function exportPng(
   if (!svg)
     return [{ type: 'text', text: 'The diagram is empty: nothing to export.' }];
   const png = svgToPng(svg);
+  // Judged on the board as rendered, before a live peer can change it
+  // while the file is written. The packs are already loaded above.
+  const warnings = await diagramWarnings(diagram);
   if (path) await writeFileAtomic(path, png);
-  const notes = [
-    path ? `Saved PNG to ${path}.` : '',
-    formatWarnings(findWarnings(diagram)),
-  ].filter(Boolean);
+  const notes = [path ? `Saved PNG to ${path}.` : '', warnings].filter(Boolean);
   return [
     ...(returnImage
       ? [

@@ -20,7 +20,7 @@ import {
   MIN_INSIDE,
   nodeCoreRect,
 } from '../../src/rendering/route_obstacles';
-import { type Diagram, edgeShortId } from './diagram';
+import { type Diagram, edgeShortId, type UnresolvedIcon } from './diagram';
 
 /**
  * Geometric checks of a diagram as it is drawn: connectors through nodes,
@@ -254,11 +254,8 @@ function listed(items: ReadonlyArray<string>): string {
   return rest > 0 ? `${shown}; and ${rest} more` : shown;
 }
 
-/**
- * Short text for the agent, one line per kind of problem with a hint, or
- * an empty string when the diagram is clear.
- */
-export function formatWarnings(w: DiagramWarnings): string {
+/** One line per kind of geometric problem, each with a hint. */
+function warningLines(w: DiagramWarnings): string[] {
   const lines: string[] = [];
   if (w.throughNodes.length > 0) {
     const byEdge = new Map<string, { edge: EdgeName; nodes: string[] }>();
@@ -297,11 +294,59 @@ export function formatWarnings(w: DiagramWarnings): string {
     lines.push(
       `- Overlapping nodes: ${listed(w.nodeOverlaps.map(([a, b]) => `${a} and ${b}`))}. Hint: run diagram_layout, or move them (diagram_update x/y).`,
     );
+  return lines;
+}
+
+/** Warning lines as one block, or an empty string when there are none. */
+function warningsBlock(lines: ReadonlyArray<string>): string {
   return lines.length > 0 ? `Warnings:\n${lines.join('\n')}` : '';
 }
 
+/**
+ * Short text for the agent, one line per kind of problem with a hint, or
+ * an empty string when the diagram is clear.
+ */
+export function formatWarnings(w: DiagramWarnings): string {
+  return warningsBlock(warningLines(w));
+}
+
+/**
+ * Icon nodes drawn as dashed placeholders, one line per cause: a pack not
+ * loaded can be imported again, a built-in icon that does not exist cannot.
+ * Re-creating a node drops its connections, so the hint says to redo them.
+ */
+function missingIconLines(missing: ReadonlyArray<UnresolvedIcon>): string[] {
+  const text = (items: ReadonlyArray<UnresolvedIcon>) =>
+    listed(items.map((m) => `${m.node} (${m.ref})`));
+  const notLoaded = missing.filter((m) => m.reason === 'pack-not-loaded');
+  const unknown = missing.filter((m) => m.reason === 'unknown-icon');
+  const lines: string[] = [];
+  if (notLoaded.length > 0)
+    lines.push(
+      `- Icon pack not loaded, icons drawn as dashed boxes: ${text(notLoaded)}. Hint: load the pack with icons_import, then re-create these nodes (diagram_remove, diagram_add_nodes) and their connections (diagram_connect).`,
+    );
+  if (unknown.length > 0)
+    lines.push(
+      `- Unknown icons, drawn as dashed boxes: ${text(unknown)}. Hint: pick an existing icon with icons_search, then re-create these nodes (diagram_remove, diagram_add_nodes) and their connections (diagram_connect).`,
+    );
+  return lines;
+}
+
+/**
+ * All warnings of a diagram: missing icons first, then the geometry. Loads
+ * the bundled icon packs the board uses, so a missing icon is reported the
+ * same whichever tool runs first.
+ */
+export async function diagramWarnings(diagram: Diagram): Promise<string> {
+  await diagram.loadUsedIconPacks();
+  return warningsBlock([
+    ...missingIconLines(diagram.unresolvedIcons()),
+    ...warningLines(findWarnings(diagram)),
+  ]);
+}
+
 /** Warnings of the current diagram as text to append to a tool result. */
-export function warningsSuffix(diagram: Diagram): string {
-  const text = formatWarnings(findWarnings(diagram));
+export async function warningsSuffix(diagram: Diagram): Promise<string> {
+  const text = await diagramWarnings(diagram);
   return text ? `\n${text}` : '';
 }

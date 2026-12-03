@@ -382,11 +382,12 @@ server.registerTool(
     inputSchema: {},
     annotations: { readOnlyHint: true },
   },
-  guarded(() => {
+  guarded(async () => {
     const peers = live?.connected
       ? `\nPeople in the room: ${live.otherPeers.map((p) => p.name).join(', ') || 'none'}`
       : '';
-    return `${describeDiagram(diagram)}${peers}${warningsSuffix(diagram)}`;
+    const warnings = await warningsSuffix(diagram);
+    return `${describeDiagram(diagram)}${peers}${warnings}`;
   }),
 );
 
@@ -561,7 +562,7 @@ server.registerTool(
     },
   },
   guarded(
-    ({
+    async ({
       direction,
       keys,
     }: {
@@ -570,7 +571,8 @@ server.registerTool(
     }) => {
       const count = diagram.layout(direction ?? 'TB', keys);
       if (count === 0) return 'Nothing to lay out.';
-      return `Arranged ${count} nodes (${direction ?? 'TB'}).${warningsSuffix(diagram)}`;
+      const warnings = await warningsSuffix(diagram);
+      return `Arranged ${count} nodes (${direction ?? 'TB'}).${warnings}`;
     },
   ),
 );
@@ -630,7 +632,7 @@ server.registerTool(
   {
     title: 'Load an icon pack',
     description:
-      'Load an icon pack the user downloaded, so its icons can be used as nodes: the official AWS, Azure or Google Cloud icon ZIP, or a folder of SVG files. The icons stay available until the server stops; nodes embed their SVG, so the diagram renders anywhere. Example: path="/Users/me/Downloads/Icon-package.zip".',
+      'Load an icon pack the user downloaded, so its icons can be used as nodes: the official AWS, Azure or Google Cloud icon ZIP, or a folder of SVG files. The icons stay available until the server stops (after a restart, load the pack again; MARKASSO_ICON_PACKS loads it on every start); nodes embed their SVG, so the diagram renders anywhere. Example: path="/Users/me/Downloads/Icon-package.zip".',
     inputSchema: {
       path: z
         .string()
@@ -649,7 +651,7 @@ server.registerTool(
     const skipped = pack.skipped
       ? ` Skipped ${pack.skipped} files that were not plain, safe SVG icons.`
       : '';
-    return `Loaded ${pack.icons.length} icons from ${pack.name} as "${pack.slug}/..." (e.g. ${sample}).${skipped} Find them with icons_search.`;
+    return `Loaded ${pack.icons.length} icons from ${pack.name} as "${pack.slug}/..." (e.g. ${sample}).${skipped} Find them with icons_search. The pack lasts until the server stops: to have it on every start, add its path to MARKASSO_ICON_PACKS.`;
   }),
 );
 

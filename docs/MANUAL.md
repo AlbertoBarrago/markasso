@@ -200,7 +200,7 @@ Drag any selected element to move it. When multiple elements are selected they a
 
 **Snap to objects:** while you drag, the corners and center of the selection (side midpoints for ellipses and rhombuses) snap to those of the other elements on screen when they come within 8 pixels, and a thin line with small crosses shows the alignment. It is on by default: toggle it with `Alt+S` (`⌥S` on Mac) or **Menu → Preferences → Snap to objects**, and hold `Ctrl` (`Cmd` on Mac) during a drag to invert it for that drag. Connectors attached to shapes or routed as elbows do not snap. `Escape` during a drag cancels it and puts the elements back.
 
-**Shift+drag to clone:** hold `Shift` and drag a selected element to leave the original in place and drag a copy. If multiple elements are selected, all of them are cloned.
+**Shift+drag or Alt+drag to clone:** hold `Shift` or `Alt` (`⌥` on Mac) and drag a selected element to leave the original in place and drag a copy. If multiple elements are selected, all of them are cloned, except locked ones.
 
 ### Resizing
 Select an element: eight handles appear around the bounding box. Drag any handle to resize. Hold `Shift` while dragging a corner handle to preserve aspect ratio.
@@ -354,7 +354,7 @@ With an element selected, the **Properties panel** (slider icon in the context t
 
 | Action | How |
 |--------|-----|
-| Pan | Middle-click drag, or `Alt+drag` |
+| Pan | Middle-click drag, or hold `Space` and drag |
 | Zoom | Scroll wheel, or pinch on trackpad/touch |
 | Zoom in / out | `Ctrl+Plus` / `Ctrl+Minus` |
 | Fit all elements | `Shift+1` or `F` |
@@ -523,5 +523,5 @@ Switch between **Dark**, **Light**, and **System** themes from **Menu → Prefer
 | `Shift+Arrow` | Nudge 10px |
 | `Delete` / `Backspace` | Delete selection |
 | `Shift+click` | Add/remove from selection |
-| `Shift+drag` | Clone and drag (leave original in place) |
+| `Shift+drag` or `Alt+drag` | Clone and drag (leave original in place) |
 | `Ctrl+drag` / `Cmd+drag` | Move with snap to objects inverted |

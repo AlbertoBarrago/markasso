@@ -193,7 +193,12 @@ describe('snapMove', () => {
 function me(
   x: number,
   y: number,
-  mods: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean } = {},
+  mods: {
+    shiftKey?: boolean;
+    altKey?: boolean;
+    ctrlKey?: boolean;
+    metaKey?: boolean;
+  } = {},
 ): MouseEvent {
   return {
     clientX: x,
@@ -332,6 +337,34 @@ describe('SelectTool move with snap to objects', () => {
       (el) => !['a', 'b'].includes(el.id),
     )!;
     expect({ x: clone.x, y: clone.y }).toEqual({ x: 300, y: 50 });
+  });
+
+  it('moves the clones of an Alt drag in one undo step, which snap too', () => {
+    const { history, ctx, tool } = setup(board(), []);
+    tool.onMouseDown(me(50, 30, { altKey: true }), 50, 30, ctx);
+    tool.onMouseMove(me(347, 80, { altKey: true }), 347, 80, ctx);
+    tool.onMouseUp(me(347, 80, { altKey: true }), 347, 80, ctx);
+    expect(at(history, 'a')).toEqual({ x: 0, y: 0 });
+    const clone = history.present.elements.find(
+      (el) => !['a', 'b'].includes(el.id),
+    )!;
+    expect({ x: clone.x, y: clone.y }).toEqual({ x: 300, y: 50 });
+    expect([...history.present.selectedIds]).toEqual([clone.id]);
+    history.undo();
+    expect(history.present.elements.map((el) => el.id)).toEqual(['a', 'b']);
+  });
+
+  it.each([
+    'altKey',
+    'shiftKey',
+  ] as const)('moves no original when a peer deletes the %s clone source', (mod) => {
+    const { history, ctx, tool } = setup(board(), ['a', 'b']);
+    tool.onMouseDown(me(50, 30, { [mod]: true }), 50, 30, ctx);
+    history.applyRemote({ type: 'DELETE_ELEMENTS', ids: ['a'] });
+    tool.onMouseMove(me(150, 80), 150, 80, ctx);
+    tool.onMouseUp(me(150, 80), 150, 80, ctx);
+    expect(history.present.elements.map((el) => el.id)).toEqual(['b']);
+    expect(at(history, 'b')).toEqual({ x: 300, y: 200 });
   });
 
   it('snaps to where a peer moved an element during the drag', () => {
