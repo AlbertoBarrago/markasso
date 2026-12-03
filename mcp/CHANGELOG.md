@@ -4,6 +4,15 @@ All notable changes to `@markasso/mcp` are documented here. The MCP server is ve
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- **An icon from a pack that is not loaded is refused, not drawn as an empty box.** Packs loaded with `icons_import` last until the server stops. After a restart, a reference like `aws/amazon-ec2` was accepted as a built-in icon that does not exist, and exports showed a dashed placeholder without a word. Now the node is refused with a message that says to load the pack again with `icons_import`, or to list it in `MARKASSO_ICON_PACKS` to keep it across restarts.
+- **Boards that already have such nodes say so.** `diagram_read`, `diagram_layout` and `diagram_export_png` warn about icon nodes drawn as dashed boxes: those from a pack that is not loaded (load it again, then re-create the nodes and their connections) and built-in icons that do not exist (pick another with `icons_search`). A reference into an imported pack whose name has a hyphen (`team-icons/server`) also gets the "not loaded" message instead of "Invalid icon reference".
+- `icons_import` now says the pack lasts until the server stops and how to load it on every start.
+
+---
+
 ## [0.10.2] - 2026-11-29
 
 ### Added

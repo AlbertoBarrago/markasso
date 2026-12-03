@@ -14,6 +14,7 @@ import { DEFAULT_LABEL_FONT_FAMILY } from '../../src/elements/label_defaults';
 import { SHAPE_DEFINITIONS } from '../../src/elements/shapes';
 import {
   getBundledIcon,
+  getLoadedPack,
   isBundledPack,
   loadBundledPack,
 } from '../../src/elements/stencils/packs';
@@ -872,6 +873,48 @@ export class Diagram {
     }
     await Promise.all([...packs].map((p) => loadBundledPack(p)));
   }
+
+  /**
+   * Icon nodes whose built-in reference draws only a dashed placeholder.
+   * `pack-not-loaded`: a pack that is not built in. An imported pack's icons
+   * are embedded, so a reference into one means the pack was not loaded
+   * when the node was made. `unknown-icon`: a generic or bundled icon that
+   * does not exist. Bundled packs must be loaded first
+   * (`loadUsedIconPacks`); one that is not is not judged.
+   */
+  unresolvedIcons(): UnresolvedIcon[] {
+    const keys = this.nodeKeys();
+    const found: UnresolvedIcon[] = [];
+    for (const el of this.elements) {
+      if (el.type !== 'stencil' || el.source.kind !== 'builtin') continue;
+      const reason = unresolvedReason(el.source.ref);
+      if (reason)
+        found.push({
+          node: keys.get(el.id) ?? el.id,
+          ref: el.source.ref,
+          reason,
+        });
+    }
+    return found;
+  }
+}
+
+export interface UnresolvedIcon {
+  readonly node: string;
+  readonly ref: string;
+  readonly reason: 'pack-not-loaded' | 'unknown-icon';
+}
+
+/** Why a built-in reference draws no icon, or null when it draws one. */
+function unresolvedReason(ref: string): UnresolvedIcon['reason'] | null {
+  const [pack = '', id = ''] = ref.split('/');
+  if (pack === 'generic')
+    return genericIconIdOf(ref) === null ? 'unknown-icon' : null;
+  if (!isBundledPack(pack)) return 'pack-not-loaded';
+  const icons = getLoadedPack(pack);
+  return icons === null || icons.some((icon) => icon.id === id)
+    ? null
+    : 'unknown-icon';
 }
 
 /** Size a labeled node of this kind takes when created without one. */
@@ -919,6 +962,11 @@ function autoSizeOf(el: Element): Size | null {
   }
 }
 
+/** Error for a reference into an imported pack that is not loaded. */
+function unloadedPackMessage(pack: string): string {
+  return `Icon pack "${pack}" is not loaded. Load it with icons_import, then use icons_search. Imported packs last until the server stops: list the pack in MARKASSO_ICON_PACKS to keep it across restarts.`;
+}
+
 /**
  * Accepts "generic/database", "k8s/pod" or a bare name ("database", "pod"):
  * bare names are looked up in the generic set first, then in bundled packs.
@@ -936,13 +984,20 @@ export async function resolveIconRef(input: string): Promise<string> {
 async function findBuiltinRef(input: string): Promise<string | null> {
   const raw = input.trim();
   if (raw.includes('/')) {
+    const [pack = ''] = raw.split('/');
+    // Any pack but the built-in ones is one the user imports (aws, azure,
+    // team-icons...): getting here means it is not loaded, typically after
+    // a server restart. Checked before the built-in syntax, which an
+    // imported pack's slug (with a hyphen) does not have to follow.
+    // Accepting the reference would draw a dashed placeholder box.
+    if (pack !== 'generic' && !isBundledPack(pack))
+      throw new DiagramError(unloadedPackMessage(pack));
     if (!isValidStencilRef(raw))
       throw new DiagramError(`Invalid icon reference "${raw}".`);
-    const [pack] = raw.split('/');
     if (pack === 'generic' && !genericIconIdOf(raw)) {
       throw new DiagramError(`Unknown icon "${raw}". Use icons_search.`);
     }
-    if (pack && isBundledPack(pack)) {
+    if (isBundledPack(pack)) {
       await loadBundledPack(pack);
       if (!getBundledIcon(raw))
         throw new DiagramError(`Unknown icon "${raw}". Use icons_search.`);

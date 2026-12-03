@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Diagram, type NodeSpec } from '../src/diagram';
-import { findWarnings, formatWarnings } from '../src/warnings';
+import { diagramWarnings, findWarnings, formatWarnings } from '../src/warnings';
 
 /** Fixed-size rectangles at the given top-left corners. */
 async function boxes(
@@ -211,5 +211,66 @@ describe('fan-outs after layout', () => {
     const w = findWarnings(d);
     expect(w.throughNodes).toEqual([]);
     expect(w.crossings).toEqual([]);
+  });
+});
+
+describe('missing icons', () => {
+  /** A board whose icon nodes carry these built-in references, as opened. */
+  async function iconBoard(refs: ReadonlyArray<string>): Promise<Diagram> {
+    const d = new Diagram();
+    await d.addNodes(
+      refs.map((_, i) => ({ key: `n${i}`, kind: 'icon', icon: 'server' })),
+    );
+    return new Diagram(
+      d
+        .snapshot()
+        .map((el, i) =>
+          el.type === 'stencil'
+            ? { ...el, source: { kind: 'builtin', ref: refs[i]! } }
+            : el,
+        ),
+    );
+  }
+
+  it('reports references into a pack that is not loaded', async () => {
+    const d = await iconBoard(['azure/virtual-machines', 'generic/server']);
+    expect(d.unresolvedIcons()).toEqual([
+      {
+        node: expect.any(String),
+        ref: 'azure/virtual-machines',
+        reason: 'pack-not-loaded',
+      },
+    ]);
+    const text = await diagramWarnings(d);
+    expect(text).toMatch(
+      /^Warnings:\n- Icon pack not loaded, icons drawn as dashed boxes: /,
+    );
+    expect(text).toContain('(azure/virtual-machines)');
+    expect(text).toContain('icons_import');
+    // Re-creating a node drops its connections: the hint says so.
+    expect(text).toContain('diagram_connect');
+    expect(text).not.toContain('Unknown icons');
+  });
+
+  it('reports built-in icons that do not exist without the import hint', async () => {
+    // A fresh board: the k8s pack is loaded by the warning check itself,
+    // so the result does not depend on which tool ran first.
+    const d = await iconBoard([
+      'generic/no-such-icon',
+      'k8s/no-such-icon',
+      'k8s/pod',
+    ]);
+    const text = await diagramWarnings(d);
+    expect(text).toContain(
+      '- Unknown icons, drawn as dashed boxes: n0 (generic/no-such-icon); n1 (k8s/no-such-icon).',
+    );
+    expect(text).not.toContain('k8s/pod');
+    expect(text).not.toContain('icons_import');
+  });
+
+  it('stays quiet when every icon resolves', async () => {
+    const d = await iconBoard(['generic/server', 'generic/database']);
+    expect(d.unresolvedIcons()).toEqual([]);
+    expect(await diagramWarnings(d)).toBe('');
   });
 });
