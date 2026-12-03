@@ -4,7 +4,7 @@ All notable changes to `@markasso/mcp` are documented here. The MCP server is ve
 
 ---
 
-## [Unreleased]
+## [0.10.3] - 2026-12-03
 
 ### Fixed
 - **An icon from a pack that is not loaded is refused, not drawn as an empty box.** Packs loaded with `icons_import` last until the server stops. After a restart, a reference like `aws/amazon-ec2` was accepted as a built-in icon that does not exist, and exports showed a dashed placeholder without a word. Now the node is refused with a message that says to load the pack again with `icons_import`, or to list it in `MARKASSO_ICON_PACKS` to keep it across restarts.
