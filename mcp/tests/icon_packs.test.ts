@@ -198,6 +198,28 @@ describe('UserIconPacks', () => {
   });
 });
 
+describe('icons from a pack that is not loaded', () => {
+  it('rejects the reference instead of drawing a placeholder', async () => {
+    // No test loads an "azure" pack, so this holds in any order.
+    await expect(resolveIcon('azure/virtual-machines')).rejects.toThrow(
+      'Icon pack "azure" is not loaded. Load it with icons_import',
+    );
+    const d = new Diagram();
+    await expect(
+      d.addNodes([{ key: 'vm', kind: 'icon', icon: 'azure/virtual-machines' }]),
+    ).rejects.toThrow('MARKASSO_ICON_PACKS');
+    expect(d.elements).toEqual([]);
+  });
+
+  it('names the pack even when its slug is not built-in syntax', async () => {
+    // Imported pack slugs may hold hyphens ("team-icons"), which built-in
+    // references never do: the error must still say the pack is not loaded.
+    await expect(resolveIcon('team-icons/server')).rejects.toThrow(
+      'Icon pack "team-icons" is not loaded.',
+    );
+  });
+});
+
 describe('icons from a loaded pack in diagrams', () => {
   beforeAll(async () => {
     await userIconPacks.load(zipPath);
