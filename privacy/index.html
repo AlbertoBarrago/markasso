@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Markasso: Privacy</title>
+    <meta name="description" content="What Markasso stores, for how long, and who else sees it. No account, no analytics, no tracking cookies." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://markasso.it/privacy/" />
+    <meta property="og:title" content="Markasso: Privacy" />
+    <meta property="og:description" content="What Markasso stores, for how long, and who else sees it. No account, no analytics, no tracking cookies." />
+    <meta property="og:image" content="https://markasso.it/og-image.png" />
+    <meta property="og:site_name" content="Markasso" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Kode+Mono:wght@500&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href="https://markasso.it/privacy/" />
+    <script type="module" src="/src/site/privacy/main.ts"></script>
+  </head>
+  <body>
+    <header><a class="brand" href="https://markasso.it"><img src="/markasso-logo-icon.svg" width="36" height="36" alt="" />Markasso</a><a href="https://markasso.it">Open Markasso</a></header>
+    <main>
+      <section class="hero">
+        <h1>Privacy</h1>
+        <p class="pitch">No account, no analytics, no tracking cookies. Your boards live in your browser unless you choose to share them.</p>
+        <p>Last updated: 4 December 2026</p>
+      </section>
+      <section data-reveal>
+        <h2>Who runs Markasso</h2>
+        <p>Markasso is made and run by Alberto Barrago, who is the data controller for the data described here. Write to <a href="mailto:assistenza@markasso.it">assistenza@markasso.it</a> for any question about your data.</p>
+      </section>
+      <section data-reveal>
+        <h2>What stays on your device</h2>
+        <p>The boards you draw, your preferences and your Markasso Cloud licence key are kept in your browser's local storage, and in the .markasso files you save. They are not sent to our servers unless you use one of the features below.</p>
+      </section>
+      <section data-reveal>
+        <h2>What reaches our servers</h2>
+        <ul>
+          <li><strong>Share links</strong>: the board you share is stored so the link can open it. It is deleted after 90 days.</li>
+          <li><strong>Live sessions</strong>: the changes made in a session are stored so people joining later see the same board. A session is deleted after 7 days with nobody in it.</li>
+          <li><strong>Cloud boards</strong> (Markasso Cloud): the board is stored until you delete it from its edit link, or until one year passes without changes. Anyone with its read link can see it.</li>
+          <li><strong>Licence checks</strong>: we keep only a SHA-256 hash of your licence key with the answer of the last check, for at most 7 days.</li>
+          <li><strong>Problem reports</strong>: what you write in the report form, and your browser's user agent, is published as a public issue on GitHub. Do not put personal data in it. To limit abuse we keep a SHA-256 hash of your network address for a few minutes, never the address itself.</li>
+          <li><strong>Network address</strong>: every request carries your IP address. We use it only to rate limit requests, and do not store it.</li>
+        </ul>
+        <p>We do not sell or share this data, and we do not use it to profile you.</p>
+      </section>
+      <section data-reveal>
+        <h2>Payments</h2>
+        <p>Markasso Cloud is sold by Polar (polar.sh), the merchant of record. Polar collects your name, email and payment details, issues the invoice and emails you the licence key. We never see your card details. See Polar's privacy policy for how they handle your data.</p>
+      </section>
+      <section data-reveal>
+        <h2>Other services involved</h2>
+        <ul>
+          <li><strong>Cloudflare</strong> hosts the site and stores the data above, and sees each request as part of serving it.</li>
+          <li><strong>Google Fonts</strong> serves the fonts, so your browser sends it your IP address when a page loads.</li>
+          <li><strong>GitHub</strong> hosts the problem reports.</li>
+          <li><strong>Polar</strong> handles payments, as described above.</li>
+        </ul>
+        <p>AI agents you connect through the MCP server run on your own machine and with your own provider: what they send to that provider is between you and it.</p>
+      </section>
+      <section data-reveal>
+        <h2>Your rights</h2>
+        <p>Under the GDPR you can ask to access, correct or delete your data, to restrict or object to its processing, and to receive it in a portable format. Since there are no accounts, tell us which share link, session or cloud board the request is about. You can also complain to your data protection authority (in Italy, the Garante per la protezione dei dati personali).</p>
+        <p>The legal bases are the performance of the service you asked for (sharing, live sessions, cloud boards, licences) and our legitimate interest in keeping it safe from abuse (rate limits).</p>
+      </section>
+      <section data-reveal>
+        <h2>Changes</h2>
+        <p>When this page changes, the date at the top changes too. The source of Markasso, this page included, is on <a href="https://github.com/AlbertoBarrago/markasso" target="_blank" rel="noopener">GitHub</a>.</p>
+      </section>
+    </main>
+  </body>
+</html>

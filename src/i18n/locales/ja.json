@@ -270,6 +270,7 @@
   "presetSwot": "SWOT分析",
   "presetSequence": "シーケンス図",
   "reportProblem": "問題を報告",
+  "menuPrivacy": "プライバシー",
   "reportDesc": "不具合の内容を記入してください。GitHub に公開 issue を作成します。",
   "reportTitleLabel": "タイトル",
   "reportCategoryLabel": "カテゴリ",
