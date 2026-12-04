@@ -4,6 +4,13 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [1.36.0] - 2026-12-04
+
+### Added
+- **Sponsor Markasso.** A **Sponsor** item in the main menu, links on the `/agents/` and `/cloud/` pages and a README badge lead to [GitHub Sponsors](https://github.com/sponsors/AlbertoBarrago), and the repository shows the Sponsor button.
+
+---
+
 ## [1.35.0] - 2026-12-04
 
 ### Added
