@@ -303,6 +303,7 @@
   "presetSequence": "Sequenza",
   "reportProblem": "Segnala un problema",
   "menuPrivacy": "Privacy",
+  "menuSponsor": "Sponsorizza",
   "reportDesc": "Descrivi cosa non funziona: apriremo una issue pubblica su GitHub.",
   "reportTitleLabel": "Titolo",
   "reportCategoryLabel": "Categoria",

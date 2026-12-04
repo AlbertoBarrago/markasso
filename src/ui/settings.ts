@@ -282,6 +282,10 @@ export const ICONS = {
   ),
   // Shield.
   privacy: svg(p('M10 2.5l6 2.5v4.5c0 4-2.6 6.9-6 8-3.4-1.1-6-4-6-8V5z')),
+  // Heart.
+  sponsor: svg(
+    p('M10 17s-7-4.35-7-9.5A4 4 0 0110 5a4 4 0 017 2.5C17 12.65 10 17 10 17z'),
+  ),
   // Outline mark on a 24-unit grid, matching the stroke style of the others.
   github: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>`,
   about: svg(
@@ -618,6 +622,7 @@ export function initSettings(
         <ul class="menu-bg-swatches" id="menu-bg-swatches" role="group" aria-labelledby="menu-bg-label"></ul>
       </li>
       ${separator}
+      ${item('menu-sponsor', ICONS.sponsor, t('menuSponsor'))}
       ${item('menu-github', ICONS.github, 'GitHub', '', hint(`v${pkg.version}`))}
     </ul>
   `;
@@ -982,6 +987,13 @@ export function initSettings(
   onActivate('#menu-report', openReportForm);
   onActivate('#menu-privacy', () =>
     window.open('/privacy/', '_blank', 'noopener'),
+  );
+  onActivate('#menu-sponsor', () =>
+    window.open(
+      'https://github.com/sponsors/AlbertoBarrago',
+      '_blank',
+      'noopener',
+    ),
   );
   onActivate('#menu-github', () =>
     window.open(
