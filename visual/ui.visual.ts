@@ -302,7 +302,7 @@ for (const theme of THEMES) {
       await snap(page, `${theme}-shortcuts`);
     });
 
-    for (const path of ['/agents/', '/cloud/']) {
+    for (const path of ['/agents/', '/cloud/', '/privacy/']) {
       test(`page ${path}`, async ({ page }) => {
         await page.addInitScript((theme) => {
           localStorage.setItem('markasso-theme', theme);

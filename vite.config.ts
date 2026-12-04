@@ -43,6 +43,7 @@ export default defineConfig(({ mode }) => {
             input: {
               app: 'index.html',
               agents: 'agents/index.html',
+              privacy: 'privacy/index.html',
               ...(cloudEnabled ? { cloud: 'cloud/index.html' } : {}),
             },
           },

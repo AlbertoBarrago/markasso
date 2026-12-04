@@ -270,6 +270,7 @@
   "presetSwot": "Análise SWOT",
   "presetSequence": "Sequência",
   "reportProblem": "Reportar um problema",
+  "menuPrivacy": "Privacidade",
   "reportDesc": "Descreva o que não está funcionando: abriremos uma issue pública no GitHub.",
   "reportTitleLabel": "Título",
   "reportCategoryLabel": "Categoria",

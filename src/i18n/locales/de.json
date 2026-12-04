@@ -270,6 +270,7 @@
   "presetSwot": "SWOT-Analyse",
   "presetSequence": "Sequenz",
   "reportProblem": "Problem melden",
+  "menuPrivacy": "Datenschutz",
   "reportDesc": "Beschreibe, was nicht funktioniert: wir erstellen ein öffentliches Issue auf GitHub.",
   "reportTitleLabel": "Titel",
   "reportCategoryLabel": "Kategorie",

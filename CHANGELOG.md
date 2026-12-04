@@ -4,6 +4,13 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [1.35.0] - 2026-12-04
+
+### Added
+- **Privacy page.** [markasso.it/privacy](https://markasso.it/privacy/) explains what stays in your browser and what reaches our servers (shared links, cloud boards, live rooms, licence checks). It is linked from the main menu, the `/agents/` and `/cloud/` pages and the sitemap.
+
+---
+
 ## [1.34.1] - 2026-12-03
 
 ### Fixed

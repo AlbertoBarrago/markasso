@@ -302,6 +302,7 @@
   "presetSwot": "SWOT Analysis",
   "presetSequence": "Sequence",
   "reportProblem": "Report a problem",
+  "menuPrivacy": "Privacy",
   "reportDesc": "Describe what's not working: we'll open a public issue on GitHub.",
   "reportTitleLabel": "Title",
   "reportCategoryLabel": "Category",
