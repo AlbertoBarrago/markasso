@@ -271,6 +271,7 @@
   "presetSequence": "序列图",
   "reportProblem": "报告问题",
   "menuPrivacy": "隐私",
+  "menuSponsor": "赞助",
   "reportDesc": "描述遇到的问题，我们会在 GitHub 上创建一个公开的 issue。",
   "reportTitleLabel": "标题",
   "reportCategoryLabel": "类别",

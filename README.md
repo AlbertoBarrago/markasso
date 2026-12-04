@@ -27,6 +27,7 @@
 ![Status](https://img.shields.io/badge/status-stable-blue)
 ![Zero-dependency core](https://img.shields.io/badge/core%20dependencies-0-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
+[![Sponsor](https://img.shields.io/badge/sponsor-%E2%99%A5-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AlbertoBarrago)
 
 [![AlbertoBarrago/markasso MCP server](https://glama.ai/mcp/servers/AlbertoBarrago/markasso/badges/score.svg)](https://glama.ai/mcp/servers/AlbertoBarrago/markasso)
 

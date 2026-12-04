@@ -271,6 +271,7 @@
   "presetSequence": "Séquence",
   "reportProblem": "Signaler un problème",
   "menuPrivacy": "Confidentialité",
+  "menuSponsor": "Sponsoriser",
   "reportDesc": "Décrivez ce qui ne fonctionne pas : nous ouvrirons une issue publique sur GitHub.",
   "reportTitleLabel": "Titre",
   "reportCategoryLabel": "Catégorie",
