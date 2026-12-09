@@ -4,6 +4,13 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [1.36.1] - 2026-12-09
+
+### Fixed
+- **A shorter style sheet on phones.** In the touch style sheet, stroke width and stroke style, and roughness and corners, share a row when they fit and stack when they do not, so the sheet covers less of the canvas. The custom stroke width field is now as tall as the buttons beside it, an easier touch target ([#242](https://github.com/AlbertoBarrago/markasso/issues/242)).
+
+---
+
 ## [1.36.0] - 2026-12-04
 
 ### Added
