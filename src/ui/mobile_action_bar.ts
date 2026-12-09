@@ -75,14 +75,16 @@ export function initMobileActionBar(
       </div>
     </div>
 
-    <div class="cp-section">
-      <div class="cp-label">${t('strokeWidth')}</div>
-      <div class="cp-btn-row" id="mss-width-presets"></div>
-    </div>
+    <div class="mss-pair">
+      <div class="cp-section">
+        <div class="cp-label">${t('strokeWidth')}</div>
+        <div class="cp-btn-row" id="mss-width-presets"></div>
+      </div>
 
-    <div class="cp-section">
-      <div class="cp-label">${t('strokeStyle')}</div>
-      <div class="cp-btn-row" id="mss-style-presets"></div>
+      <div class="cp-section">
+        <div class="cp-label">${t('strokeStyle')}</div>
+        <div class="cp-btn-row" id="mss-style-presets"></div>
+      </div>
     </div>
 
     <div class="cp-section" id="mss-arrowhead-section">
@@ -105,14 +107,16 @@ export function initMobileActionBar(
       <div class="cp-btn-row" id="mss-end-head-presets" role="group" aria-label="${t('endHead')}"></div>
     </div>
 
-    <div class="cp-section">
-      <div class="cp-label">${t('roughness')}</div>
-      <div class="cp-btn-row" id="mss-roughness-presets"></div>
-    </div>
+    <div class="mss-pair">
+      <div class="cp-section">
+        <div class="cp-label">${t('roughness')}</div>
+        <div class="cp-btn-row" id="mss-roughness-presets"></div>
+      </div>
 
-    <div class="cp-section">
-      <div class="cp-label">${t('corners')}</div>
-      <div class="cp-btn-row" id="mss-border-presets"></div>
+      <div class="cp-section">
+        <div class="cp-label">${t('corners')}</div>
+        <div class="cp-btn-row" id="mss-border-presets"></div>
+      </div>
     </div>
 
     <div class="cp-section">
@@ -762,8 +766,25 @@ export function initMobileActionBar(
     ).style.display = first.type !== 'rectangle' ? 'none' : '';
   }
 
-  history.subscribe(sync);
-  sync();
+  /**
+   * Hides a `.mss-pair` row when `sync` has hidden both of its sections, so an
+   * empty row does not leave an extra gap in the sheet's column layout.
+   */
+  function syncPairs(): void {
+    for (const pair of sheet.querySelectorAll<HTMLElement>('.mss-pair')) {
+      const sections = pair.querySelectorAll<HTMLElement>(
+        ':scope > .cp-section',
+      );
+      pair.hidden = [...sections].every((s) => s.style.display === 'none');
+    }
+  }
+
+  const syncSheet = (): void => {
+    sync();
+    syncPairs();
+  };
+  history.subscribe(syncSheet);
+  syncSheet();
 }
 
 // ── Icons ──────────────────────────────────────────────────────────────────────

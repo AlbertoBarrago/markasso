@@ -285,6 +285,26 @@
     min-height: 44px;
   }
 
+  /* Two short sections share a row when both fit and wrap onto two rows
+     when they do not, so the sheet spends width before height (#242). */
+  .mss-pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
+  }
+
+  .mss-pair > .cp-section {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  /* Touch target as tall as the preset buttons beside it; the extra width
+     keeps it a field rather than a square button. */
+  #mobile-style-sheet .cp-width-input {
+    width: 64px;
+    height: 44px;
+  }
+
   #mss-routing-presets .cp-btn {
     width: auto;
     padding-inline: calc(var(--spacing) * 3);
