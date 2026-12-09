@@ -20,11 +20,11 @@ pnpm preview      # Build, then serve app and worker with wrangler dev
 pnpm typecheck    # App, worker and MCP TypeScript projects
 pnpm lint         # Biome check with fixes (pnpm lint:ci: check only, as in CI)
 pnpm test         # Vitest, once (pnpm test:watch: watch mode)
-pnpm coverage     # Tests with coverage, then refresh the README badge
+pnpm coverage     # Tests with coverage (pnpm coverage:badge: then refresh the README badge)
 pnpm mcp:build    # Build the MCP server into mcp/dist/
 ```
 
-The pre-commit hook (`.husky/pre-commit`) runs `pnpm lint`, stages the fixes of tracked files (`git add -u`), then runs `pnpm typecheck`, `pnpm test` and `pnpm coverage`.
+The pre-commit hook (`.husky/pre-commit`) runs `pnpm lint:ci`, `pnpm typecheck`, `pnpm test` and `pnpm coverage`. It only checks: it never fixes, stages or rewrites files.
 
 ## Repository layout
 
@@ -100,5 +100,5 @@ When adding an element type, a command or a tool behaviour, add tests for it. Ne
 
 - One task, one branch from `main` (`feat/`, `fix/`, `docs/`, `test/`, `chore/`), merged through a PR with a merge commit; GitHub deletes the branch on merge
 - A push to `main` deploys production (Cloudflare Workers Builds)
-- An app release bumps `package.json` and `CHANGELOG.md` on a `release/vX.Y.Z` branch; after its PR is merged, the `vX.Y.Z` tag runs `.github/workflows/release.yml` (lint, tests, build, GitHub release from the changelog section, deploy)
+- An app release bumps `package.json` and `CHANGELOG.md` on a `release/vX.Y.Z` branch, and runs `pnpm coverage:badge` so the same commit carries the README coverage badge; after its PR is merged, the `vX.Y.Z` tag runs `.github/workflows/release.yml` (lint, tests, build, GitHub release from the changelog section, deploy)
 - An MCP release bumps `mcp/package.json`, both versions in `mcp/server.json` and `mcp/CHANGELOG.md`; the `mcp-vX.Y.Z` tag publishes to npm and the MCP Registry (`.github/workflows/mcp-release.yml`)
