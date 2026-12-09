@@ -23,7 +23,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8.x-646cff?logo=vite&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Tested-Vitest-6e9f18?logo=vitest&logoColor=white)
-![Coverage](https://img.shields.io/badge/coverage-83%25-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-84%25-brightgreen)
 ![Status](https://img.shields.io/badge/status-stable-blue)
 ![Zero-dependency core](https://img.shields.io/badge/core%20dependencies-0-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
@@ -136,7 +136,7 @@ pnpm mcp:build  # Build the MCP server → mcp/dist/markasso-mcp.js
 
 Local development needs no `.env` file, API key or container. Cloud boards and licensing are off unless `VITE_CLOUD_ENABLED=true` (set in `.env.production` for release builds). `pnpm preview` serves the production build together with the worker through `wrangler dev`.
 
-`pnpm coverage` runs the suite and updates the coverage badge. UI and rendering modules need a browser and are excluded from Node tests by design. How the code is organized: [AGENTS.md](./AGENTS.md) (repository and module map, conventions) and [ARCHITECTURE.md](./docs/ARCHITECTURE.md) (data flow, realtime, backend).
+`pnpm coverage` runs the suite with coverage; `pnpm coverage:badge` also updates the coverage badge (done in each release commit). UI and rendering modules need a browser and are excluded from Node tests by design. How the code is organized: [AGENTS.md](./AGENTS.md) (repository and module map, conventions) and [ARCHITECTURE.md](./docs/ARCHITECTURE.md) (data flow, realtime, backend).
 
 ---
 

@@ -4,6 +4,13 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [1.36.2] - 2026-12-09
+
+### Dev
+- The pre-commit hook no longer rewrites the README coverage badge: `pnpm coverage` only measures, and `pnpm coverage:badge` refreshes the badge once per release.
+
+---
+
 ## [1.36.1] - 2026-12-09
 
 ### Fixed
