@@ -298,6 +298,13 @@
     min-width: 0;
   }
 
+  /* Touch target as tall as the preset buttons beside it; the extra width
+     keeps it a field rather than a square button. */
+  #mobile-style-sheet .cp-width-input {
+    width: 64px;
+    height: 44px;
+  }
+
   #mss-routing-presets .cp-btn {
     width: auto;
     padding-inline: calc(var(--spacing) * 3);
