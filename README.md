@@ -136,7 +136,7 @@ pnpm mcp:build  # Build the MCP server → mcp/dist/markasso-mcp.js
 
 Local development needs no `.env` file, API key or container. Cloud boards and licensing are off unless `VITE_CLOUD_ENABLED=true` (set in `.env.production` for release builds). `pnpm preview` serves the production build together with the worker through `wrangler dev`.
 
-`pnpm coverage` runs the suite and updates the coverage badge. UI and rendering modules need a browser and are excluded from Node tests by design. How the code is organized: [AGENTS.md](./AGENTS.md) (repository and module map, conventions) and [ARCHITECTURE.md](./docs/ARCHITECTURE.md) (data flow, realtime, backend).
+`pnpm coverage` runs the suite with coverage; `pnpm coverage:badge` also updates the coverage badge (done in each release commit). UI and rendering modules need a browser and are excluded from Node tests by design. How the code is organized: [AGENTS.md](./AGENTS.md) (repository and module map, conventions) and [ARCHITECTURE.md](./docs/ARCHITECTURE.md) (data flow, realtime, backend).
 
 ---
 
