@@ -11,6 +11,7 @@
   },
   "homepage": "https://github.com/AlbertoBarrago/markasso/tree/main/mcp#readme",
   "bugs": "https://github.com/AlbertoBarrago/markasso/issues",
+  "funding": "https://github.com/sponsors/AlbertoBarrago",
   "keywords": [
     "mcp",
     "model-context-protocol",
