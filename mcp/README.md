@@ -149,3 +149,7 @@ Icons are named `<pack>/<icon>`, like `aws/amazon-ec2` or `aws/aws-lambda`; `ico
 - **Live links grant edit access.** Anyone with the link can edit the room; the agent gets the same rights as any participant.
 - **Limits.** The app's server limits apply: 200 commands per 5 seconds per peer, 512 KB per message, share link uploads are rate limited. Tools batch changes into single commands to stay well within them.
 - Share links are stored on markasso.it for 90 days (`diagram_share` reports the date); publishing sends the diagram's content.
+
+## Support Markasso
+
+Markasso and this server are free. If they save you time, you can support development through [GitHub Sponsors](https://github.com/sponsors/AlbertoBarrago).
