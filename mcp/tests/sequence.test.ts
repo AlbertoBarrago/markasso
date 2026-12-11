@@ -39,8 +39,9 @@ describe('buildSequence', () => {
     const { elements } = buildSequence(LOGIN, { x: 0, y: 0 });
     expect(elements.every((el) => sequenceKeyOf(el) === 'login')).toBe(true);
     expect(elements.filter((el) => el.type === 'rectangle')).toHaveLength(4);
-    // One lifeline per participant, one line per message.
-    expect(lines(elements)).toHaveLength(3 + 5);
+    // One lifeline per participant (api's cut in two by its note), one line
+    // per message.
+    expect(lines(elements)).toHaveLength(3 + 1 + 5);
   });
 
   it('puts messages top to bottom in the order given', () => {
@@ -305,6 +306,42 @@ describe('Diagram sequences', () => {
     expect(await diagramWarnings(d)).toContain(
       'Sequence login: participant user has no lifeline',
     );
+  });
+});
+
+describe('lifelines around notes', () => {
+  it('cuts the lifelines a note covers, and only those', () => {
+    const { elements } = buildSequence(
+      {
+        key: 's',
+        participants: [{ key: 'a' }, { key: 'b' }, { key: 'c' }],
+        steps: [
+          { from: 'a', to: 'b' },
+          { note: 'over a and b', over: ['a', 'b'] },
+          { from: 'b', to: 'c' },
+        ],
+      },
+      { x: 0, y: 0 },
+    );
+    const note = getElementBounds(
+      elements.find(
+        (el) => el.type === 'rectangle' && el.label === 'over a and b',
+      )!,
+    );
+    const lifelines = lines(elements).filter((el) => el.arrowHead === 'none');
+    const byX = new Map<number, LineElement[]>();
+    for (const l of lifelines) byX.set(l.x, [...(byX.get(l.x) ?? []), l]);
+    expect([...byX.values()].map((segments) => segments.length)).toEqual([
+      2, 2, 1,
+    ]);
+    // No segment runs through the note.
+    for (const l of lifelines.filter(
+      (l) => l.x >= note.x && l.x <= note.x + note.w,
+    ))
+      expect(l.y2 <= note.y || l.y >= note.y + note.h).toBe(true);
+    const [seq] = readSequences(elements);
+    expect(seq!.participants.map((p) => p.key)).toEqual(['a', 'b', 'c']);
+    expect(seq!.issues).toEqual([]);
   });
 });
 

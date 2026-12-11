@@ -285,6 +285,14 @@ export function buildSequence(
   const message = NODE_COLORS.default.stroke;
   let y = origin.y + boxH + FIRST_STEP_GAP;
   const steps: Element[] = [];
+  /**
+   * Vertical spans the notes cover, per column. Note fills are translucent
+   * (they must read on light and dark canvases alike), so a lifeline is cut
+   * where a note sits instead of showing through its text.
+   */
+  const gaps: Array<Array<{ top: number; bottom: number }>> = centers.map(
+    () => [],
+  );
   for (const step of spec.steps) {
     if (isNoteStep(step)) {
       const cols = step.over.map((k) => centers[index.get(k)!]!);
@@ -310,6 +318,10 @@ export function buildSequence(
         groupId,
       };
       steps.push(note);
+      centers.forEach((c, i) => {
+        if (c >= note.x && c <= note.x + width)
+          gaps[i]!.push({ top: y, bottom: y + size.h });
+      });
       y += size.h + ROW_PAD / 2;
       continue;
     }
@@ -363,28 +375,43 @@ export function buildSequence(
   }
 
   const bottom = y + LIFELINE_TAIL;
-  centers.forEach((x) => {
-    const lifeline: LineElement = {
-      ...BASE_STYLE,
-      strokeWidth: 1.5,
-      id: crypto.randomUUID(),
-      type: 'line',
-      x,
-      y: origin.y + boxH,
-      x2: x,
-      y2: bottom,
-      strokeColor: NODE_COLORS.gray.stroke,
-      fillColor: 'transparent',
-      strokeStyle: 'dashed',
-      arrowHead: 'none',
-      routing: 'straight',
-      groupId,
-    };
-    elements.push(lifeline);
+  centers.forEach((x, i) => {
+    // Gaps come in top-to-bottom order, as the steps do.
+    let from = origin.y + boxH;
+    for (const segment of [...gaps[i]!, { top: bottom, bottom }]) {
+      if (segment.top > from)
+        elements.push(lifelineSegment(x, from, segment.top, groupId));
+      from = segment.bottom;
+    }
   });
   // Lifelines first, so messages and notes are drawn on top of them.
   elements.push(...steps);
   return { elements, participantIds };
+}
+
+/** One dashed stretch of a lifeline. */
+function lifelineSegment(
+  x: number,
+  top: number,
+  bottom: number,
+  groupId: string,
+): LineElement {
+  return {
+    ...BASE_STYLE,
+    strokeWidth: 1.5,
+    id: crypto.randomUUID(),
+    type: 'line',
+    x,
+    y: top,
+    x2: x,
+    y2: bottom,
+    strokeColor: NODE_COLORS.gray.stroke,
+    fillColor: 'transparent',
+    strokeStyle: 'dashed',
+    arrowHead: 'none',
+    routing: 'straight',
+    groupId,
+  };
 }
 
 // ── Reading back ────────────────────────────────────────────────────────────
@@ -481,9 +508,20 @@ function readOne(
   const boxes = members.filter((el) => el.type === 'rectangle');
   // A participant is the box a lifeline hangs from. A box whose lifeline a
   // person deleted still counts when it sits in the top row with the others.
+  // Only the top segment of a lifeline counts: the ones below restart under
+  // a note, which must not read as a participant.
+  const firstSegments = lifelines.filter(
+    (l) =>
+      !lifelines.some(
+        (o) =>
+          o !== l &&
+          Math.abs(o.x - l.x) <= END_SLACK &&
+          lifelineTop(o) < lifelineTop(l),
+      ),
+  );
   const hangs = (el: Element) => {
     const b = getElementBounds(el);
-    return lifelines.some(
+    return firstSegments.some(
       (l) =>
         l.x >= b.x &&
         l.x <= b.x + b.w &&
@@ -520,8 +558,18 @@ function readOne(
       if (!best || Math.abs(p.x - x) < Math.abs(best.x - x)) best = p;
     return best;
   };
-  const lifelineOf = (p: SequenceParticipant) =>
-    lifelines.find((l) => Math.abs(l.x - p.x) <= END_SLACK);
+  /**
+   * Vertical extent of a participant's lifeline, whose segments (cut around
+   * notes) are taken together; null when it has none.
+   */
+  const lifelineOf = (p: SequenceParticipant) => {
+    const segments = lifelines.filter((l) => Math.abs(l.x - p.x) <= END_SLACK);
+    if (segments.length === 0) return null;
+    return {
+      top: Math.min(...segments.map(lifelineTop)),
+      bottom: Math.max(...segments.map((l) => Math.max(l.y, l.y2))),
+    };
+  };
   for (const p of participants)
     if (!lifelineOf(p)) issues.push(`participant ${p.key} has no lifeline`);
   /** Whether the point lies on the participant's lifeline (when it has one). */
@@ -529,9 +577,7 @@ function readOne(
     if (Math.abs(p.x - x) > END_SLACK) return false;
     const l = lifelineOf(p);
     if (!l) return true;
-    return (
-      y >= lifelineTop(l) - END_SLACK && y <= Math.max(l.y, l.y2) + END_SLACK
-    );
+    return y >= l.top - END_SLACK && y <= l.bottom + END_SLACK;
   };
 
   const texts = members.filter((el): el is TextElement => el.type === 'text');
