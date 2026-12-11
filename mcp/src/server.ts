@@ -336,7 +336,8 @@ server.registerTool(
   'diagram_new',
   {
     title: 'New diagram',
-    description: 'Start a new empty diagram (leaves any live session).',
+    description:
+      'Start a new empty diagram. The current diagram is replaced without saving: call diagram_save or diagram_share first to keep it. Files on disk are not touched. If a live session is open, the agent leaves the room, and the board in the room keeps its content.',
     inputSchema: {},
   },
   guarded(() => {
@@ -457,7 +458,7 @@ server.registerTool(
   {
     title: 'Remove nodes',
     description:
-      'Remove nodes by key; their connections are removed too. Example: keys=["cache"].',
+      'Remove nodes by key from the current diagram; their connections are removed too. Only the diagram held by this server changes: files on disk change only with diagram_save, and removed nodes can be added back with diagram_add_nodes and diagram_connect. In a live session the removal reaches everyone in the room. Example: keys=["cache"].',
     inputSchema: {
       keys: z
         .array(z.string())
