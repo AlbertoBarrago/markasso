@@ -4,6 +4,13 @@ All notable changes to `@markasso/mcp` are documented here. The MCP server is ve
 
 ---
 
+## [0.10.4] - 2026-12-10
+
+### Added
+- **Support link.** The README ends with a "Support Markasso" section pointing to GitHub Sponsors, and `package.json` has a `funding` field, so `npm fund` and the npm page show it. No change to the server or its tools.
+
+---
+
 ## [0.10.3] - 2026-12-03
 
 ### Fixed

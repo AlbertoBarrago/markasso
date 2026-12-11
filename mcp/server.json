@@ -20,12 +20,12 @@
       "sizes": ["512x512"]
     }
   ],
-  "version": "0.10.3",
+  "version": "0.10.4",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@markasso/mcp",
-      "version": "0.10.3",
+      "version": "0.10.4",
       "transport": {
         "type": "stdio"
       },
