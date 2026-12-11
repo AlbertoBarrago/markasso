@@ -34,6 +34,14 @@ import {
 } from '../../src/rendering/draw_selection';
 
 import { userIconPacks } from './icon_packs';
+import {
+  buildSequence,
+  isSequenceMember,
+  readSequences,
+  type SequenceSpec,
+  sequenceKey,
+  sequenceKeyOf,
+} from './sequence';
 import { type Size, sizeForLabel, sizeForText } from './sizing';
 
 /**
@@ -232,6 +240,12 @@ export class Diagram {
   private readonly keys = new Map<string, string>();
   /** Nodes created without width/height: they follow their label's size. */
   private readonly autoSized = new Set<string>();
+  /**
+   * Keys the agent gave sequence participants, by element id. Like `keys`,
+   * they last as long as this server; a reopened board derives them from
+   * the labels.
+   */
+  private readonly participantKeys = new Map<string, string>();
 
   constructor(elements: ReadonlyArray<Element> = []) {
     this.history = new History();
@@ -276,7 +290,11 @@ export class Diagram {
    */
   nodeKeys(): Map<string, string> {
     const byId = new Map<string, string>();
-    const taken = new Set<string>();
+    // Sequence keys are taken too, so a node labeled like a sequence ("Login"
+    // next to sequence "login") never answers to the sequence's key.
+    const taken = new Set<string>(
+      this.elements.flatMap((el) => sequenceKeyOf(el) ?? []),
+    );
     for (const [key, id] of this.keys) {
       if (this.elements.some((el) => el.id === id)) {
         byId.set(id, key);
@@ -284,7 +302,8 @@ export class Diagram {
       }
     }
     for (const el of this.elements) {
-      if (!isNode(el) || byId.has(el.id)) continue;
+      // A sequence's participants are edited through its key, as a whole.
+      if (!isNode(el) || byId.has(el.id) || isSequenceMember(el)) continue;
       const base =
         slugify(elementLabel(el)) || `${el.type}-${el.id.slice(0, 4)}`;
       let key = base;
@@ -323,9 +342,143 @@ export class Diagram {
   private idOf(key: string): string {
     const id = this.findId(key);
     if (id !== undefined) return id;
+    const sequence = this.sequenceOfParticipant(key);
+    if (sequence !== undefined)
+      throw new DiagramError(
+        `"${key}" is a participant of sequence "${sequence}": change it by calling diagram_add_sequence again with key "${sequence}" and the full sequence, or remove the whole sequence with diagram_remove keys=["${sequence}"].`,
+      );
     throw new DiagramError(
       `Unknown node "${key}". Call diagram_read to see the keys.`,
     );
+  }
+
+  /** The sequence whose participant has this key, if any. */
+  private sequenceOfParticipant(key: string): string | undefined {
+    const wanted = new Set([key, slugify(key)]);
+    for (const sequence of this.sequences())
+      if (sequence.participants.some((p) => wanted.has(p.key)))
+        return sequence.key;
+    return undefined;
+  }
+
+  /** The sequences on the board, read from their elements. */
+  sequences(): ReturnType<typeof readSequences> {
+    return readSequences(this.elements, this.participantKeys);
+  }
+
+  /** Ids of the elements of sequence `key` (empty when there is none). */
+  private sequenceMemberIds(key: string): string[] {
+    return this.elements
+      .filter((el) => sequenceKeyOf(el) === key)
+      .map((el) => el.id);
+  }
+
+  /**
+   * Draws a sequence diagram, or replaces the sequence with the same key in
+   * one undoable step: the new one takes the old one's place. Creation and
+   * removal travel as a single command, so a live room never keeps one
+   * without the other. Returns the normalized key.
+   */
+  addSequence(spec: SequenceSpec): string {
+    const key = sequenceKey(spec.key);
+    if (this.findId(key) !== undefined)
+      throw new DiagramError(
+        `"${key}" is already a node key: give the sequence another key.`,
+      );
+    const old = this.sequenceMemberIds(key);
+    const oldSet = new Set(old);
+    const previous = this.sequences().find((s) => s.key === key);
+    // A redraw starts where the participant row was, not at the members'
+    // corner: a note wider than the first box would push it left each time.
+    const origin =
+      previous?.origin ??
+      (old.length > 0
+        ? this.topLeftOf(this.elements.filter((el) => oldSet.has(el.id)))
+        : this.nextRowOrigin());
+    const built = buildSequence({ ...spec, key }, origin);
+    const valid = validateElements(built.elements);
+    if (!valid || valid.length !== built.elements.length)
+      throw new DiagramError('The sequence is invalid (check its labels).');
+    if (old.length === 0) {
+      this.dispatch({ type: 'CREATE_ELEMENTS', elements: built.elements });
+    } else {
+      const at = this.elements.findIndex((el) => oldSet.has(el.id));
+      const dangling = this.danglingAfter(previous, built, oldSet);
+      this.dispatch({
+        type: 'PATCH_ELEMENTS',
+        delete: [...old, ...dangling.delete],
+        ...(dangling.update.length > 0 && { update: dangling.update }),
+        create: built.elements.map((element, i) => ({
+          element,
+          index: at + i,
+        })),
+      });
+    }
+    // Old ids keep their keys: undo can bring those elements back.
+    for (const [participant, id] of built.participantIds)
+      this.participantKeys.set(id, participant);
+    return key;
+  }
+
+  /**
+   * Connectors a person drew from outside a sequence to one of its
+   * participants. A redraw gives every participant a new id; PATCH_ELEMENTS
+   * does not cascade like DELETE_ELEMENTS, so these are moved to the
+   * participant with the same key, or deleted with the participant that is
+   * gone, in the same patch.
+   */
+  private danglingAfter(
+    previous: ReturnType<typeof readSequences>[number] | undefined,
+    built: ReturnType<typeof buildSequence>,
+    oldIds: ReadonlySet<string>,
+  ): {
+    update: Array<{ id: string; set: Partial<Element> }>;
+    delete: string[];
+  } {
+    const renamed = new Map<string, string>();
+    for (const p of previous?.participants ?? []) {
+      const id = built.participantIds.get(p.key);
+      if (id) renamed.set(p.id, id);
+    }
+    const update: Array<{ id: string; set: Partial<Element> }> = [];
+    const remove: string[] = [];
+    for (const el of this.elements) {
+      if (!isConnector(el) || oldIds.has(el.id)) continue;
+      const start = el.startElementId;
+      const end = el.endElementId;
+      const touches =
+        (start !== undefined && oldIds.has(start)) ||
+        (end !== undefined && oldIds.has(end));
+      if (!touches) continue;
+      const newStart = start && oldIds.has(start) ? renamed.get(start) : start;
+      const newEnd = end && oldIds.has(end) ? renamed.get(end) : end;
+      if ((start && !newStart) || (end && !newEnd)) {
+        remove.push(el.id);
+        continue;
+      }
+      update.push({
+        id: el.id,
+        set: {
+          ...(newStart && { startElementId: newStart }),
+          ...(newEnd && { endElementId: newEnd }),
+        } as Partial<Element>,
+      });
+    }
+    return { update, delete: remove };
+  }
+
+  private topLeftOf(elements: ReadonlyArray<Element>): {
+    x: number;
+    y: number;
+  } {
+    let x = Infinity;
+    let y = Infinity;
+    for (const el of elements) {
+      const b = getElementBounds(el);
+      x = Math.min(x, b.x);
+      y = Math.min(y, b.y);
+    }
+    return { x, y };
   }
 
   /** See onLocalChange. */
@@ -366,12 +519,16 @@ export class Diagram {
 
   /** Bottom-left of the current content, where new nodes start a row. */
   private nextRowOrigin(): { x: number; y: number } {
-    const nodes = this.elements.filter(isNode);
-    if (nodes.length === 0) return { x: 0, y: 0 };
+    // Sequence members count too: their messages and lifelines reach well
+    // below the participant boxes.
+    const placed = this.elements.filter(
+      (el) => isNode(el) || isSequenceMember(el),
+    );
+    if (placed.length === 0) return { x: 0, y: 0 };
     let minX = Infinity;
     let maxY = -Infinity;
-    for (const el of nodes) {
-      const b = getConnectorBox(el);
+    for (const el of placed) {
+      const b = isNode(el) ? getConnectorBox(el) : getElementBounds(el);
       minX = Math.min(minX, b.x);
       maxY = Math.max(maxY, b.y + b.h);
     }
@@ -380,7 +537,10 @@ export class Diagram {
 
   /** Creates nodes in one undoable step. Returns their keys. */
   async addNodes(specs: ReadonlyArray<NodeSpec>): Promise<string[]> {
-    const existing = new Set(this.nodeKeys().values());
+    const existing = new Set([
+      ...this.nodeKeys().values(),
+      ...this.elements.flatMap((el) => sequenceKeyOf(el) ?? []),
+    ]);
     const seen = new Set<string>();
     for (const spec of specs) {
       const key = slugify(spec.key) || spec.key;
@@ -612,7 +772,10 @@ export class Diagram {
   private edgeOf(
     ref: EdgeRef,
   ): LineElement | Extract<Element, { type: 'arrow' }> {
-    const connectors = this.elements.filter(isConnector);
+    // A sequence's messages are changed through the sequence, as a whole.
+    const connectors = this.elements.filter(
+      (el) => isConnector(el) && !isSequenceMember(el),
+    ) as Array<LineElement | Extract<Element, { type: 'arrow' }>>;
     let matches: typeof connectors;
     if (ref.id) {
       matches = connectors.filter((el) => el.id.startsWith(ref.id!));
@@ -686,13 +849,20 @@ export class Diagram {
     });
   }
 
-  /** Removes nodes; their connectors go with them. */
+  /**
+   * Removes nodes (their connectors go with them) and whole sequences, by
+   * key, in one undoable step. Returns how many of the keys it removed.
+   */
   remove(keys: ReadonlyArray<string>): number {
-    const ids = keys.map((k) => this.idOf(k));
+    const ids = keys.flatMap((k) => {
+      if (this.findId(k) !== undefined) return [this.idOf(k)];
+      const members = this.sequenceMemberIds(sequenceKey(k));
+      return members.length > 0 ? members : [this.idOf(k)];
+    });
     this.dispatch({ type: 'DELETE_ELEMENTS', ids });
     for (const [key, id] of this.keys)
       if (ids.includes(id)) this.keys.delete(key);
-    return ids.length;
+    return keys.length;
   }
 
   /** Moves nodes to new top-left positions in one undoable step. */
