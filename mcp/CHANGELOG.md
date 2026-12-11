@@ -4,6 +4,19 @@ All notable changes to `@markasso/mcp` are documented here. The MCP server is ve
 
 ---
 
+## [0.11.0] - 2026-12-11
+
+### Added
+- **Sequence diagrams: `diagram_add_sequence`.** Give participants and steps, and the tool draws participants with dashed lifelines, then messages top to bottom in the order given: replies dashed, calls to oneself as a loop with the label beside it, and notes over one participant or between two. It lays itself out, with room for every label between the lifelines it spans, and `diagram_layout` leaves it alone. To change a sequence, call the tool again with the same key and the full sequence: it is replaced in place in one undoable step, and connectors people drew to its participants follow them. `diagram_remove` with the sequence key removes it.
+- A sequence is ordinary elements grouped together, so the app moves, edits and exports it like any group. A copy, or members a person ungroups, become a plain drawing.
+- `diagram_read` lists sequences as participants (with their colors) and numbered steps, read from what is drawn, so edits made in the app show up. Warnings report a sequence a person left broken (a lifeline deleted, a message dragged off its lifelines) and nodes drawn on top of a sequence.
+
+### Changed
+- Participants and the lines of a sequence are not nodes or connections: `diagram_update`, `diagram_connect`, `diagram_disconnect` and `diagram_update_edge` refuse them with a hint, and node keys never take a sequence's key.
+- Clearer descriptions for `diagram_new` (the current diagram is replaced without saving; save or share it first) and `diagram_remove` (only the diagram in memory changes until `diagram_save`; in a live session the removal reaches the room).
+
+---
+
 ## [0.10.4] - 2026-12-10
 
 ### Added
