@@ -342,6 +342,7 @@ export async function diagramWarnings(diagram: Diagram): Promise<string> {
   return warningsBlock([
     ...missingIconLines(diagram.unresolvedIcons()),
     ...warningLines(findWarnings(diagram)),
+    ...sequenceLines(diagram),
   ]);
 }
 
@@ -349,4 +350,29 @@ export async function diagramWarnings(diagram: Diagram): Promise<string> {
 export async function warningsSuffix(diagram: Diagram): Promise<string> {
   const text = await diagramWarnings(diagram);
   return text ? `\n${text}` : '';
+}
+
+/**
+ * Sequences a person's edit left broken (a lifeline deleted, a message
+ * dragged off its lifelines), and nodes drawn on top of a sequence (layout
+ * moves nodes but never a sequence), one line each.
+ */
+function sequenceLines(diagram: Diagram): string[] {
+  const keys = diagram.nodeKeys();
+  const nodes = diagram.elements.filter((el) => keys.has(el.id));
+  return diagram.sequences().flatMap((s) => {
+    const lines: string[] = [];
+    if (s.issues.length > 0)
+      lines.push(
+        `- Sequence ${s.key}: ${s.issues.join('; ')}. Hint: call diagram_add_sequence again with key "${s.key}" to redraw it.`,
+      );
+    const covering = nodes
+      .filter((el) => overlaps(getConnectorBox(el), s.bounds))
+      .map((el) => keys.get(el.id)!);
+    if (covering.length > 0)
+      lines.push(
+        `- Nodes on top of sequence ${s.key}: ${listed(covering)}. Hint: move them (diagram_update x/y) above or below the sequence; diagram_layout does not move sequences.`,
+      );
+    return lines;
+  });
 }

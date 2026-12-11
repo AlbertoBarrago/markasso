@@ -96,13 +96,14 @@ Bump `version` in `mcp/package.json` and both `version` fields in `mcp/server.js
 |---|---|
 | `diagram_new` | Start an empty diagram |
 | `diagram_open` | Open a `.markasso` file or a markasso.it share link |
-| `diagram_read` | Describe nodes (key, kind, label, position, size), connections (with their ids) and layout warnings |
+| `diagram_read` | Describe nodes (key, kind, label, position, size), connections (with their ids), sequences (participants and steps in order) and layout warnings |
 | `diagram_add_nodes` | Add nodes by key: rectangle, ellipse, rhombus, text, flowchart symbols, icons, with an optional font size. Nodes without a size fit their label |
 | `diagram_connect` | Connect nodes by key: label and its font size, elbow (default) or straight routing, arrowhead styles, dashed |
+| `diagram_add_sequence` | Draw a sequence diagram: participants with lifelines, then messages (replies dashed, self calls as loops) and notes, laid out by itself. Calling it again with the same key replaces the sequence in place |
 | `diagram_update` | Change a node's label, color, font size, position or size |
 | `diagram_update_edge` | Change a connection's label, label font size, routing, heads, dash or color |
 | `diagram_disconnect` | Remove connections (by id or by from/to), keeping the nodes |
-| `diagram_remove` | Remove nodes and their connections |
+| `diagram_remove` | Remove nodes and their connections, or a whole sequence by its key |
 | `diagram_layout` | Arrange nodes in layers (top-to-bottom or left-to-right), then report layout warnings. Connections that skip layers get a lane of their own, and gaps between layers fit connection labels |
 | `icons_search` | Find generic architecture icons, Kubernetes icons and the icons of packs you loaded |
 | `icons_import` | Load an icon pack you downloaded (AWS, Azure, Google Cloud ZIP, or a folder of SVGs) |
@@ -133,6 +134,7 @@ Icons are named `<pack>/<icon>`, like `aws/amazon-ec2` or `aws/aws-lambda`; `ico
 - *"Draw the architecture of a checkout service: users, CDN, API gateway, orders and payments services, Postgres, a queue and a worker. Use icons, lay it out left to right and give me a share link."*
 - *"Join https://markasso.it/?live=… as 'Claude' and add the missing database and cache to the architecture on the board."*
 - *"Read the board and turn it into a flowchart with start/end and decision steps."*
+- *"Draw the login sequence of this app: browser, API, auth service and database, with the replies and the token check."*
 
 ## Live mode
 
