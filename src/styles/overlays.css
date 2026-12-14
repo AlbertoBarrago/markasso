@@ -1004,6 +1004,37 @@ body:has(#mobile-style-sheet.open) #empty-hints {
   transform: translateX(-50%) translateY(0);
 }
 
+/* ── Modal enter/exit animations ───────────────────────────────────────────
+   Shared by the report, guide and Connect AI agent dialogs. Their close()
+   removes the overlay on animationend: without these keyframes no animation
+   runs, the event never fires and the overlay stays on screen, unclosable. */
+@keyframes star-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes star-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes star-card-in {
+  from {
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes star-card-out {
+  to {
+    transform: scale(0.95) translateY(8px);
+  }
+}
+
 /* ── Report a problem modal ────────────────────────────────────────────────── */
 #report-modal {
   position: fixed;
