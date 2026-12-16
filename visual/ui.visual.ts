@@ -14,8 +14,12 @@ import board from './fixtures/board.json' with { type: 'json' };
  *   runs never depend on the network;
  * - `fixtures/stable.css` (playwright.config.ts) hides the timed hint pill
  *   and the app version;
+ * - the clock starts on a date outside any season, so seasonal decorations never show;
  * - every screenshot waits for web fonts and two animation frames.
  */
+
+/** Where the page's clock starts. */
+const START_DATE = Date.parse('2026-06-15T12:00:00Z');
 
 const BOARD = JSON.stringify(board);
 const THEMES = ['dark', 'light'] as const;
@@ -25,6 +29,24 @@ type Theme = (typeof THEMES)[number];
 const CANVAS_BG: Record<Theme, string> = { dark: '#080808', light: '#ffffff' };
 
 test.beforeEach(async ({ page }, testInfo) => {
+  // Shifts `Date` only. `page.clock` also fakes timers and animation frames,
+  // and the toolbar's key badges no longer match their baselines under it.
+  await page.addInitScript((start) => {
+    const RealDate = Date;
+    const shift = start - RealDate.now();
+    globalThis.Date = new Proxy(RealDate, {
+      construct: (target, args, newTarget) =>
+        Reflect.construct(
+          target,
+          args.length ? args : [target.now() + shift],
+          newTarget,
+        ),
+      get: (target, key, receiver) =>
+        key === 'now'
+          ? () => target.now() + shift
+          : Reflect.get(target, key, receiver),
+    });
+  }, START_DATE);
   const fonts = `${testInfo.project.testDir}/fixtures/fonts`;
   await page.route('https://fonts.googleapis.com/**', (route) =>
     route.fulfill({
