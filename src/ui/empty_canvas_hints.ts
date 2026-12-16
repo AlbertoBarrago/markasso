@@ -14,6 +14,7 @@ import {
   type Rect,
 } from './empty_canvas_layout';
 import { isModalDialogOpen } from './keyboard_utils';
+import { decorateForSeason } from './seasonal';
 import { ICONS } from './settings';
 
 const isMac = navigator.platform.toUpperCase().includes('MAC');
@@ -142,6 +143,7 @@ export function initEmptyCanvasHints(
   `;
   const list = center.querySelector('.eh-actions')!;
   root.appendChild(center);
+  decorateForSeason(root, center.querySelector<HTMLElement>('.eh-brand')!);
 
   /** Rebuilds the action list: the cloud row depends on the licence. */
   const renderActions = (): void => {
