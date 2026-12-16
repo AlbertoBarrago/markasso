@@ -4,6 +4,19 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [1.37.0] - 2026-12-16
+
+### Added
+- **A festive empty board.** From 8 December to 10 January the empty board wears a hat on the logo and a light snowfall. It goes away as soon as you draw, stays out of exports, and holds still when your system asks for reduced motion.
+
+### Fixed
+- **Dialogs close again.** In Connect AI agent, Report a problem and Guide, the X, `Esc` and a click outside did nothing ([#249](https://github.com/AlbertoBarrago/markasso/pull/249)).
+
+### Dev
+- The visual suite starts the page clock on a fixed date, so date-driven UI never changes its baselines.
+
+---
+
 ## [1.36.2] - 2026-12-09
 
 ### Dev
