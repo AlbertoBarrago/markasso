@@ -1,0 +1,65 @@
+/* Festive decoration of the empty-canvas hints (ui/seasonal.ts). */
+.festive-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* The hints' muted text color: white flakes would vanish on a light board. */
+.festive-snow span {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+  animation: festive-fall linear infinite;
+}
+[data-theme="light"] .festive-snow span {
+  opacity: 0.3;
+}
+@media (width < 40rem) {
+  .festive-snow span:nth-child(even) {
+    display: none;
+  }
+}
+/* Zen mode only makes the hints invisible: stop the animations too. */
+#app.zen-mode .festive-snow {
+  display: none;
+}
+@keyframes festive-fall {
+  from {
+    transform: translate(0, -5vh);
+  }
+  50% {
+    transform: translate(24px, 50vh);
+  }
+  to {
+    transform: translate(0, 105vh);
+  }
+}
+
+/* On the head in the logo, sized on the logo through the row height. */
+.eh-brand:has(.festive-hat) {
+  position: relative;
+}
+.festive-hat {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 75%;
+  transform: translate(-14%, -62%) rotate(-18deg);
+  stroke: var(--color-text-strong);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.festive-hat-cloth {
+  fill: var(--color-accent);
+}
+.festive-hat-fur {
+  fill: var(--color-text-on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-snow span {
+    animation-play-state: paused;
+  }
+}
