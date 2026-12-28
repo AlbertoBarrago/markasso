@@ -1,4 +1,5 @@
 import { copyFile, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
 /**
@@ -8,11 +9,13 @@ import { defineConfig, type Plugin } from 'vite';
 function thirdPartyLicenses(): Plugin {
   return {
     name: 'markasso-third-party-licenses',
-    async writeBundle() {
-      await mkdir('dist/licenses', { recursive: true });
+    async writeBundle({ dir }) {
+      if (!dir) throw new Error('The MCP build needs an output directory.');
+      const licenses = join(dir, 'licenses');
+      await mkdir(licenses, { recursive: true });
       await copyFile(
-        '../src/libraries/kubernetes/LICENSE',
-        'dist/licenses/kubernetes-icons-LICENSE',
+        join(import.meta.dirname, '../src/libraries/kubernetes/LICENSE'),
+        join(licenses, 'kubernetes-icons-LICENSE'),
       );
     },
   };
