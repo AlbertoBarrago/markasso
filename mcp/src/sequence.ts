@@ -56,6 +56,12 @@ const ROW_PAD = 28;
 const SELF_LOOP_W = 50;
 const SELF_LOOP_H = 30;
 const SELF_LABEL_GAP = 8;
+/**
+ * A note is a sticky note: an opaque pale yellow that reads on light and
+ * dark canvases alike, so nothing behind it shows through. Its text color
+ * follows from the fill (dark on light), in the app and in exports.
+ */
+const NOTE_FILL = '#fff3bf';
 /** Smallest note; longer text widens it. */
 const NOTE_SIZE = { w: 100, h: 40 } as const;
 /** How far a note over two participants reaches past their lifelines. */
@@ -286,9 +292,9 @@ export function buildSequence(
   let y = origin.y + boxH + FIRST_STEP_GAP;
   const steps: Element[] = [];
   /**
-   * Vertical spans the notes cover, per column. Note fills are translucent
-   * (they must read on light and dark canvases alike), so a lifeline is cut
-   * where a note sits instead of showing through its text.
+   * Vertical spans the notes cover, per column. A lifeline is cut where a
+   * note sits, so a person who gives a note a translucent fill in the app
+   * still sees no line through its text.
    */
   const gaps: Array<Array<{ top: number; bottom: number }>> = centers.map(
     () => [],
@@ -312,7 +318,7 @@ export function buildSequence(
         width,
         height: size.h,
         strokeColor: NODE_COLORS.yellow.stroke,
-        fillColor: NODE_COLORS.yellow.fill,
+        fillColor: NOTE_FILL,
         cornerRadius: 4,
         label: step.note,
         groupId,
