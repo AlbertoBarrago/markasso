@@ -4,6 +4,13 @@ All notable changes to `@markasso/mcp` are documented here. The MCP server is ve
 
 ---
 
+## [0.12.1] - 2026-12-28
+
+### Fixed
+- **Notes in sequence diagrams are easy to read on any background.** They are now opaque pale yellow with dark text, instead of a translucent yellow with yellow text that almost disappeared on a light background. Sequences already on a board keep their colors until they are drawn again.
+
+---
+
 ## [0.12.0] - 2026-12-28
 
 ### Added
