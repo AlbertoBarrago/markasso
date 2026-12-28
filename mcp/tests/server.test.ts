@@ -1,7 +1,11 @@
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { createHash } from 'node:crypto';
+import { once } from 'node:events';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { createServer, type Server, type ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { join, resolve } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { build } from 'vite';
@@ -16,12 +20,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const packageDir = resolve(import.meta.dirname, '..');
 /** Inside the package, so the bundle resolves its external dependencies. */
 let buildDir = '';
-let filesDir = '';
 let serverPath = '';
 
 beforeAll(async () => {
   buildDir = await mkdtemp(join(packageDir, 'node_modules', '.server-test-'));
-  filesDir = await mkdtemp(join(tmpdir(), 'markasso-mcp-'));
   serverPath = join(buildDir, 'markasso-mcp.js');
   await build({
     root: packageDir,
@@ -33,18 +35,124 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await rm(buildDir, { recursive: true, force: true });
-  await rm(filesDir, { recursive: true, force: true });
 });
 
-async function connect(): Promise<Client> {
-  const client = new Client({ name: 'server-test', version: '1.0.0' });
+/** The protocol revisions clients speak: the current one, and before it. */
+const ERAS = ['modern', 'legacy'] as const;
+type Era = (typeof ERAS)[number];
+const MODERN_REVISION = '2026-07-28';
+
+async function connect(era: Era): Promise<Client> {
+  const client = new Client(
+    { name: 'server-test', version: '1.0.0' },
+    {
+      versionNegotiation: {
+        // A pin fails instead of falling back to the older handshake.
+        mode: era === 'modern' ? { pin: MODERN_REVISION } : 'legacy',
+      },
+    },
+  );
   await client.connect(
     new StdioClientTransport({
       command: process.execPath,
       args: [serverPath],
     }),
   );
+  expect(client.getProtocolEra()).toBe(era);
   return client;
+}
+
+/** Starts the server without a client, to speak to it in raw messages. */
+function start(stdout: 'pipe' | 'ignore', env: Record<string, string> = {}) {
+  const { MARKASSO_LICENSE: _unused, ...inherited } = process.env;
+  const server = spawn(process.execPath, [serverPath], {
+    stdio: ['pipe', stdout, 'inherit'],
+    env: { ...inherited, ...env },
+  });
+  const exited = new Promise<number | null>((done) =>
+    server.once('exit', done),
+  );
+  const { stdin } = server;
+  if (!stdin) throw new Error('The server started without stdin.');
+  return { server, stdin, exited };
+}
+
+/** Listens on a free local port and returns the origin. */
+async function listen(http: Server): Promise<string> {
+  await new Promise<void>((done) => http.listen(0, '127.0.0.1', done));
+  const { port } = http.address() as AddressInfo;
+  return `http://127.0.0.1:${port}`;
+}
+
+/**
+ * The least a live room does: accepts a WebSocket, sends an empty board and
+ * says when the peer joined and left.
+ */
+async function startRoom() {
+  const http = createServer();
+  const joined = once(http, 'upgrade');
+  let markLeft = (): void => {};
+  const left = new Promise<void>((done) => {
+    markLeft = done;
+  });
+  http.on('upgrade', (request, socket) => {
+    const accept = createHash('sha1')
+      .update(
+        `${request.headers['sec-websocket-key']}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`,
+      )
+      .digest('base64');
+    socket.write(
+      `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`,
+    );
+    const init = Buffer.from(
+      JSON.stringify({ type: 'init', self: 'a', peers: [], commands: [] }),
+    );
+    // One unmasked text frame; the message is shorter than 126 bytes.
+    socket.write(Buffer.concat([Buffer.from([0x81, init.length]), init]));
+    socket.on('data', () => {});
+    socket.on('error', () => {});
+    socket.on('close', markLeft);
+    socket.on('end', () => socket.end());
+  });
+  const url = await listen(http);
+  return {
+    url,
+    joined,
+    left,
+    close: () => {
+      http.closeAllConnections();
+      http.close();
+    },
+  };
+}
+
+/** The lines of a client that opens a connection and calls one tool. */
+function wire(era: Era, name: string, args: Record<string, unknown>): string {
+  return rawCall(era, name, args)
+    .map((m) => `${JSON.stringify({ jsonrpc: '2.0', ...m })}\n`)
+    .join('');
+}
+
+function rawCall(era: Era, name: string, args: Record<string, unknown>) {
+  const clientInfo = { name: 'server-test', version: '1.0.0' };
+  const call = { method: 'tools/call', params: { name, arguments: args } };
+  if (era === 'modern') {
+    const _meta = {
+      'io.modelcontextprotocol/protocolVersion': MODERN_REVISION,
+      'io.modelcontextprotocol/clientInfo': clientInfo,
+      'io.modelcontextprotocol/clientCapabilities': {},
+    };
+    return [{ id: 1, ...call, params: { ...call.params, _meta } }];
+  }
+  return [
+    {
+      id: 1,
+      method: 'initialize',
+      params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo },
+    },
+    { method: 'notifications/initialized' },
+    { id: 2, ...call },
+  ];
 }
 
 /** Calls a tool and returns its text, failing on a tool error. */
@@ -85,9 +193,9 @@ const TOOLS = [
   'live_reply',
 ];
 
-describe('MCP server over stdio', () => {
+describe.each(ERAS)('MCP server over stdio (%s protocol)', (era) => {
   it('lists every tool, each parameter described', async () => {
-    const client = await connect();
+    const client = await connect(era);
     try {
       const { tools } = await client.listTools();
       expect(tools.map((t) => t.name)).toEqual(TOOLS);
@@ -105,7 +213,7 @@ describe('MCP server over stdio', () => {
   });
 
   it('annotates every tool, none that writes files as read-only', async () => {
-    const client = await connect();
+    const client = await connect(era);
     try {
       const { tools } = await client.listTools();
       for (const { name, annotations } of tools)
@@ -124,7 +232,7 @@ describe('MCP server over stdio', () => {
   });
 
   it('draws, reads and renders a diagram', async () => {
-    const client = await connect();
+    const client = await connect(era);
     try {
       await callText(client, 'diagram_new');
       await callText(client, 'diagram_add_nodes', {
@@ -151,7 +259,7 @@ describe('MCP server over stdio', () => {
   });
 
   it('reports a failing tool and refused arguments as tool errors', async () => {
-    const client = await connect();
+    const client = await connect(era);
     try {
       const failed = await client.callTool({
         name: 'diagram_update',
@@ -168,40 +276,44 @@ describe('MCP server over stdio', () => {
     }
   });
 
-  it('finishes a running save, then exits, when stdin closes', async () => {
-    const path = join(filesDir, 'closing.markasso');
-    const server = spawn(process.execPath, [serverPath], {
-      stdio: ['pipe', 'ignore', 'inherit'],
-    });
-    const exited = new Promise<number | null>((done) =>
-      server.once('exit', done),
-    );
-    const messages = [
-      {
-        id: 1,
-        method: 'initialize',
-        params: {
-          protocolVersion: '2025-11-25',
-          capabilities: {},
-          clientInfo: { name: 'server-test', version: '1.0.0' },
-        },
-      },
-      { method: 'notifications/initialized' },
-      {
-        id: 2,
-        method: 'tools/call',
-        params: { name: 'diagram_save', arguments: { path } },
-      },
-    ];
-    server.stdin.end(
-      messages
-        .map((m) => `${JSON.stringify({ jsonrpc: '2.0', ...m })}\n`)
-        .join(''),
-    );
-    expect(await exited).toBe(0);
-    expect(JSON.parse(await readFile(path, 'utf8'))).toMatchObject({
-      version: 1,
-      elements: [],
-    });
+  it('lets a running call finish, then exits, when stdin closes', async () => {
+    // The call lasts until the test answers its request.
+    const http = createServer();
+    const url = await listen(http);
+    const { server, stdin, exited } = start('ignore');
+    try {
+      const requested = once(http, 'request');
+      const source = `${url}/#s=abcd1234`;
+      stdin.end(wire(era, 'diagram_open', { source }));
+      const [, response] = (await requested) as [unknown, ServerResponse];
+      const early = await Promise.race([exited, sleep(300, 'running')]);
+      expect(early).toBe('running');
+      response.end('[]');
+      expect(await exited).toBe(0);
+    } finally {
+      server.kill('SIGKILL');
+      http.closeAllConnections();
+      http.close();
+    }
+  });
+
+  it('leaves the live room and exits when stdout breaks', async () => {
+    const room = await startRoom();
+    const { server, stdin, exited } = start('pipe', { MARKASSO_URL: room.url });
+    try {
+      const joined = once(server.stdout!, 'data');
+      const link = `${room.url}/?live=room`;
+      stdin.write(wire(era, 'live_join', { link }));
+      await room.joined;
+      await joined;
+      // The client is gone, but stdin has not reported it.
+      server.stdout!.destroy();
+      stdin.write(wire(era, 'diagram_read', {}));
+      expect(await exited).toBe(0);
+      await room.left;
+    } finally {
+      server.kill('SIGKILL');
+      room.close();
+    }
   });
 });

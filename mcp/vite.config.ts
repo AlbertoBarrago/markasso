@@ -35,7 +35,7 @@ export default defineConfig({
     target: 'node22',
     rollupOptions: {
       external: [
-        /^@modelcontextprotocol\/sdk/,
+        /^@modelcontextprotocol\//,
         /^@resvg\/resvg-js/,
         /^zod/,
         /^node:/,
