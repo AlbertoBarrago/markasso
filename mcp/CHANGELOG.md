@@ -4,6 +4,20 @@ All notable changes to `@markasso/mcp` are documented here. The MCP server is ve
 
 ---
 
+## [0.12.0] - 2026-12-28
+
+### Added
+- **MCP protocol 2026-07-28.** The server speaks the current protocol revision with clients that ask for it (such as recent Claude Code versions) and the earlier one with all the others. Nothing to configure. It now runs on version 2 of the official MCP SDK (`@modelcontextprotocol/server`).
+
+### Changed
+- **Every tool declares what it does to your work**, so clients can decide what to confirm: whether it only reads, can replace or remove something, is safe to repeat, or connects to a share link, markasso.it or a live room.
+- The server instructions open with the whole workflow in one paragraph, for clients that read only the beginning.
+
+### Fixed
+- **`diagram_export_png` is no longer declared read-only.** It can write a file when given a `path`, but clients that ask only before writes (such as Codex with `default_tools_approval_mode = "writes"`) let it through without asking. They now ask for it.
+
+---
+
 ## [0.11.0] - 2026-12-11
 
 ### Added
