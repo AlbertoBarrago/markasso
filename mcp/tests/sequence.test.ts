@@ -94,6 +94,8 @@ describe('buildSequence', () => {
       (el) => el.type === 'rectangle' && el.label === 'both',
     )!;
     const b = getElementBounds(note);
+    // Opaque, so no lifeline or message shows through the text.
+    expect(note.fillColor).toMatch(/^#[0-9a-f]{6}$/);
     expect(b.x).toBeLessThan(left!);
     expect(b.x + b.w).toBeGreaterThan(right!);
   });
