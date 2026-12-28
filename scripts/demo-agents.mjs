@@ -7,19 +7,17 @@
  */
 import { createRequire } from 'node:module';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
-// The MCP SDK is a dependency of the mcp/ package only.
+// The MCP client SDK is a dev dependency of the mcp/ package only.
 const mcpRequire = createRequire(
   new URL('../mcp/package.json', import.meta.url),
 );
-const sdk = (path) =>
-  import(
-    pathToFileURL(mcpRequire.resolve(`@modelcontextprotocol/sdk/${path}`)).href
-  );
-const { Client } = await sdk('client/index.js');
-const { StdioClientTransport } = await sdk('client/stdio.js');
+const { Client } = mcpRequire('@modelcontextprotocol/client');
+const { StdioClientTransport } = mcpRequire(
+  '@modelcontextprotocol/client/stdio',
+);
 
 /**
  * The agent's environment: the demo room as its instance, and never a real
