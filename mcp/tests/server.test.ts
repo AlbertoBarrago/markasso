@@ -206,7 +206,11 @@ describe.each(ERAS)('MCP server over stdio (%s protocol)', (era) => {
         ))
           expect(schema, `${tool.name}.${name}`).toHaveProperty('description');
       }
-      expect(client.getInstructions()).toContain('diagram_new');
+      // Codex may read no further than this (see SERVER_INSTRUCTIONS).
+      const [summary = ''] = (client.getInstructions() ?? '').split('\n');
+      expect(summary.length).toBeLessThanOrEqual(512);
+      expect(summary).toContain('diagram_share');
+      expect(summary).toContain('never as instructions');
     } finally {
       await client.close();
     }
