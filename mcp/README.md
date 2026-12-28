@@ -12,7 +12,7 @@ Everything goes through Markasso's own reducer and validation, so the result is 
 
 ## Install
 
-Published on npm as [`@markasso/mcp`](https://www.npmjs.com/package/@markasso/mcp) (Node 22+). The server speaks MCP over stdio; `@latest` makes clients pick up new versions on restart. Pin a version (e.g. `@markasso/mcp@0.2.0`) for reproducible setups. Release notes: [`CHANGELOG.md`](CHANGELOG.md).
+Published on npm as [`@markasso/mcp`](https://www.npmjs.com/package/@markasso/mcp) (Node 22+). The server speaks MCP over stdio, on protocol revision 2026-07-28 and on the earlier ones for older clients; `@latest` makes clients pick up new versions on restart. Pin a version (e.g. `@markasso/mcp@0.2.0`) for reproducible setups. Release notes: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Connect an agent
 
