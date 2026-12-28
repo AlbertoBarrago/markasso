@@ -157,6 +157,32 @@ const edgeRefSchema = {
     .describe('Current label, when several connections join the same nodes'),
 };
 
+/*
+ * Tool annotations. Clients decide from these what to confirm with the user
+ * and what may run in parallel, and an absent hint means the worst case, so
+ * every tool sets all of them. A hint covers every way to call the tool: one
+ * that can write a file is not read-only, even when the path is optional.
+ * `openWorldHint` marks the tools that contact a service themselves; edits
+ * made after live_join reach the room it connected to.
+ */
+const READ = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const;
+/** Adds something new and leaves what exists alone. */
+const ADD = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: false,
+  openWorldHint: false,
+} as const;
+/** Drops the current diagram or part of it. */
+const REPLACE = { ...ADD, destructiveHint: true } as const;
+/** Overwrites a value or a file; the same call again changes nothing more. */
+const OVERWRITE = { ...REPLACE, idempotentHint: true } as const;
+
 let diagram = new Diagram();
 let live: LiveLink | null = null;
 /**
@@ -340,6 +366,7 @@ server.registerTool(
     description:
       'Start a new empty diagram. The current diagram is replaced without saving: call diagram_save or diagram_share first to keep it. Files on disk are not touched. If a live session is open, the agent leaves the room, and the board in the room keeps its content.',
     inputSchema: {},
+    annotations: REPLACE,
   },
   guarded(() => {
     live?.leave();
@@ -362,6 +389,7 @@ server.registerTool(
         .min(1)
         .describe('Absolute .markasso path or markasso.it share link'),
     },
+    annotations: { ...REPLACE, openWorldHint: true },
   },
   guarded(async ({ source }: { source: string }) => {
     const elements = /^https?:\/\//.test(source)
@@ -382,7 +410,7 @@ server.registerTool(
     description:
       'Describe the current diagram: nodes (key, kind, label, position, size), connections and layout warnings.',
     inputSchema: {},
-    annotations: { readOnlyHint: true },
+    annotations: READ,
   },
   guarded(async () => {
     const peers = live?.connected
@@ -402,6 +430,7 @@ server.registerTool(
     inputSchema: {
       nodes: z.array(nodeSchema).min(1).max(100).describe('Nodes to add'),
     },
+    annotations: ADD,
   },
   guarded(async ({ nodes }: { nodes: z.infer<typeof nodeSchema>[] }) => {
     const keys = await diagram.addNodes(
@@ -421,6 +450,7 @@ server.registerTool(
     inputSchema: {
       edges: z.array(edgeSchema).min(1).max(200).describe('Connections to add'),
     },
+    annotations: ADD,
   },
   guarded(({ edges }: { edges: z.infer<typeof edgeSchema>[] }) => {
     const count = diagram.connect(edges as Parameters<Diagram['connect']>[0]);
@@ -486,6 +516,7 @@ server.registerTool(
           'Messages ({from,to,label,reply}) and notes ({note,over}), in order',
         ),
     },
+    annotations: OVERWRITE,
   },
   guarded(
     (args: {
@@ -519,6 +550,7 @@ server.registerTool(
       width: widthSchema,
       height: heightSchema,
     },
+    annotations: OVERWRITE,
   },
   guarded((args: { key: string } & Record<string, unknown>) => {
     const { key, ...patch } = args;
@@ -541,7 +573,7 @@ server.registerTool(
         .max(200)
         .describe('Keys of the nodes to remove'),
     },
-    annotations: { destructiveHint: true },
+    annotations: REPLACE,
   },
   guarded(({ keys }: { keys: string[] }) => {
     const count = diagram.remove(keys);
@@ -562,7 +594,7 @@ server.registerTool(
         .max(200)
         .describe('Connections to remove'),
     },
-    annotations: { destructiveHint: true },
+    annotations: REPLACE,
   },
   guarded(
     ({ edges }: { edges: z.infer<z.ZodObject<typeof edgeRefSchema>>[] }) => {
@@ -595,6 +627,7 @@ server.registerTool(
       color: edgeSchema.shape.color,
       fontSize: edgeSchema.shape.fontSize,
     },
+    annotations: OVERWRITE,
   },
   guarded(
     (
@@ -636,6 +669,7 @@ server.registerTool(
         .optional()
         .describe('Only these nodes (default: all)'),
     },
+    annotations: OVERWRITE,
   },
   guarded(
     async ({
@@ -672,7 +706,7 @@ server.registerTool(
         .optional()
         .describe('Max results (default 30)'),
     },
-    annotations: { readOnlyHint: true },
+    annotations: READ,
   },
   guarded(
     async ({ query, limit }: { query: string; limit?: number | undefined }) => {
@@ -716,7 +750,7 @@ server.registerTool(
         .max(1024)
         .describe('Absolute path to the ZIP file or the extracted folder'),
     },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: READ,
   },
   guarded(async ({ path }: { path: string }) => {
     const pack = await userIconPacks.load(path);
@@ -740,6 +774,7 @@ server.registerTool(
     inputSchema: {
       path: z.string().min(1).describe('Absolute path ending in .markasso'),
     },
+    annotations: OVERWRITE,
   },
   guarded(async ({ path }: { path: string }) => {
     await saveMarkassoFile(path, diagram.snapshot());
@@ -756,6 +791,7 @@ server.registerTool(
       path: z.string().min(1).describe('Absolute path ending in .svg'),
       background: backgroundSchema,
     },
+    annotations: OVERWRITE,
   },
   guarded(
     async ({
@@ -797,7 +833,7 @@ server.registerTool(
           'Return the image (default true). false with a path only writes the file and answers in text.',
         ),
     },
-    annotations: { readOnlyHint: true },
+    annotations: OVERWRITE,
   },
   tracked(
     async (args: {
@@ -821,9 +857,7 @@ server.registerTool(
     description:
       'Publish the diagram and return a markasso.it link anyone can open. The answer says when the link expires.',
     inputSchema: {},
-    // Publishing creates a new link and changes nothing that exists, so it is
-    // declared non-destructive: with no hint the MCP spec assumes destructive.
-    annotations: { destructiveHint: false, openWorldHint: true },
+    annotations: { ...ADD, openWorldHint: true },
   },
   guarded(async () => {
     if (diagram.elements.length === 0)
@@ -856,7 +890,7 @@ server.registerTool(
         .optional()
         .describe('Name shown to people in the room (default "AI agent")'),
     },
-    annotations: { openWorldHint: true },
+    annotations: { ...REPLACE, openWorldHint: true },
   },
   guarded(
     async ({ link, name }: { link: string; name?: string | undefined }) => {
@@ -884,6 +918,7 @@ server.registerTool(
     title: 'Leave live board',
     description: 'Leave the live session. The diagram stays loaded locally.',
     inputSchema: {},
+    annotations: { ...ADD, openWorldHint: true },
   },
   guarded(() => {
     if (!live) return 'Not in a live session.';
@@ -911,6 +946,7 @@ server.registerTool(
           'How long to wait (default 50; some clients time out after 60)',
         ),
     },
+    annotations: { ...ADD, openWorldHint: true },
   },
   guarded(
     async ({ timeoutSeconds }: { timeoutSeconds?: number | undefined }) => {
@@ -951,6 +987,7 @@ server.registerTool(
           'Keys of the nodes the answer is about (see diagram_read). Defaults to the elements you changed for this request.',
         ),
     },
+    annotations: { ...ADD, openWorldHint: true },
   },
   guarded(
     ({

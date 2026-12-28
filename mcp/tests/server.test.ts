@@ -104,6 +104,25 @@ describe('MCP server over stdio', () => {
     }
   });
 
+  it('annotates every tool, none that writes files as read-only', async () => {
+    const client = await connect();
+    try {
+      const { tools } = await client.listTools();
+      for (const { name, annotations } of tools)
+        expect(annotations, name).toEqual({
+          readOnlyHint: expect.any(Boolean),
+          destructiveHint: expect.any(Boolean),
+          idempotentHint: expect.any(Boolean),
+          openWorldHint: expect.any(Boolean),
+        });
+      expect(
+        tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name),
+      ).toEqual(['diagram_read', 'icons_search', 'icons_import']);
+    } finally {
+      await client.close();
+    }
+  });
+
   it('draws, reads and renders a diagram', async () => {
     const client = await connect();
     try {
