@@ -7,7 +7,10 @@ import type { AddressInfo } from 'node:net';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Client } from '@modelcontextprotocol/client';
-import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import {
+  getDefaultEnvironment,
+  StdioClientTransport,
+} from '@modelcontextprotocol/client/stdio';
 import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -42,7 +45,10 @@ const ERAS = ['modern', 'legacy'] as const;
 type Era = (typeof ERAS)[number];
 const MODERN_REVISION = '2026-07-28';
 
-async function connect(era: Era): Promise<Client> {
+async function connect(
+  era: Era,
+  env: Record<string, string> = {},
+): Promise<Client> {
   const client = new Client(
     { name: 'server-test', version: '1.0.0' },
     {
@@ -56,6 +62,7 @@ async function connect(era: Era): Promise<Client> {
     new StdioClientTransport({
       command: process.execPath,
       args: [serverPath],
+      env: { ...getDefaultEnvironment(), ...env },
     }),
   );
   expect(client.getProtocolEra()).toBe(era);
@@ -86,9 +93,9 @@ async function listen(http: Server): Promise<string> {
 
 /**
  * The least a live room does: accepts a WebSocket, sends an empty board and
- * says when the peer joined and left.
+ * says when the peer joined and left. `initDelayMs` keeps a join under way.
  */
-async function startRoom() {
+async function startRoom(initDelayMs = 0) {
   const http = createServer();
   const joined = once(http, 'upgrade');
   let markLeft = (): void => {};
@@ -108,7 +115,10 @@ async function startRoom() {
       JSON.stringify({ type: 'init', self: 'a', peers: [], commands: [] }),
     );
     // One unmasked text frame; the message is shorter than 126 bytes.
-    socket.write(Buffer.concat([Buffer.from([0x81, init.length]), init]));
+    setTimeout(() => {
+      if (!socket.destroyed)
+        socket.write(Buffer.concat([Buffer.from([0x81, init.length]), init]));
+    }, initDelayMs);
     socket.on('data', () => {});
     socket.on('error', () => {});
     socket.on('close', markLeft);
@@ -259,6 +269,144 @@ describe.each(ERAS)('MCP server over stdio (%s protocol)', (era) => {
       });
     } finally {
       await client.close();
+    }
+  });
+
+  it('keeps diagrams apart when agents share the server', async () => {
+    const client = await connect(era);
+    const draw = async (label: string) => {
+      const created = await callText(client, 'diagram_new');
+      const diagram = created.match(/Diagram id: (d\d+)/)?.[1];
+      expect(diagram, created).toBeDefined();
+      for (const key of ['a', 'b'])
+        await callText(client, 'diagram_add_nodes', {
+          nodes: [{ key, label: `${label} ${key}` }],
+          diagram,
+        });
+      await callText(client, 'diagram_connect', {
+        edges: [{ from: 'a', to: 'b', label }],
+        diagram,
+      });
+      await callText(client, 'diagram_layout', { diagram });
+      return { label, diagram };
+    };
+    try {
+      const drawn = await Promise.all(['One', 'Two', 'Three'].map(draw));
+      expect(new Set(drawn.map((d) => d.diagram)).size).toBe(3);
+      for (const { label, diagram } of drawn) {
+        const read = await callText(client, 'diagram_read', { diagram });
+        expect(read).toContain(`a -> b "${label}"`);
+        expect(read).toContain(`Diagram: ${diagram}`);
+        for (const other of drawn)
+          if (other.label !== label) expect(read).not.toContain(other.label);
+      }
+      const png = await client.callTool({
+        name: 'diagram_export_png',
+        arguments: { diagram: drawn[0]!.diagram },
+      });
+      expect(png.content.at(-1)).toEqual({
+        type: 'text',
+        text: `Diagram: ${drawn[0]!.diagram}`,
+      });
+      const unknown = await client.callTool({
+        name: 'diagram_read',
+        arguments: { diagram: 'd99' },
+      });
+      expect(unknown.isError).toBe(true);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('takes a diagram parameter on every tool that works on one', async () => {
+    const client = await connect(era);
+    try {
+      const { tools } = await client.listTools();
+      const without = tools
+        .filter((t) => !('diagram' in (t.inputSchema.properties ?? {})))
+        .map((t) => t.name);
+      expect(without).toEqual([
+        'diagram_new',
+        'diagram_open',
+        'icons_search',
+        'icons_import',
+        'live_leave',
+        'live_wait_request',
+        'live_reply',
+      ]);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('keeps the live session while other diagrams open', async () => {
+    const room = await startRoom();
+    const client = await connect(era, { MARKASSO_URL: room.url });
+    try {
+      await callText(client, 'live_join', { link: `${room.url}/?live=room` });
+      const live = 'Live: changes are visible';
+      const nodes = [{ key: 'a' }];
+      expect(await callText(client, 'diagram_new')).toContain('d2');
+      expect(
+        await callText(client, 'diagram_add_nodes', { nodes }),
+      ).not.toContain(live);
+      expect(
+        await callText(client, 'diagram_add_nodes', { nodes, diagram: 'd1' }),
+      ).toContain(live);
+      expect(await callText(client, 'live_leave')).toContain('Left');
+    } finally {
+      await client.close();
+      room.close();
+    }
+  });
+
+  it('names the diagram of an answer when agents join at once', async () => {
+    const room = await startRoom();
+    const client = await connect(era, { MARKASSO_URL: room.url });
+    try {
+      await callText(client, 'diagram_new');
+      await callText(client, 'diagram_new');
+      const join = (diagram: string) =>
+        callText(client, 'live_join', {
+          link: `${room.url}/?live=room-${diagram}`,
+          diagram,
+        });
+      const [first, second] = await Promise.all([join('d1'), join('d2')]);
+      expect(first).toContain('Diagram: d1');
+      expect(second).toContain('Diagram: d2');
+      // Whoever works on d1 learns that its session is over, once.
+      const read = await callText(client, 'diagram_read', { diagram: 'd1' });
+      expect(
+        `${first}${read}`.match(/session on this diagram is over/g),
+      ).toEqual([expect.any(String)]);
+      const failed = await client.callTool({
+        name: 'diagram_export_png',
+        arguments: { diagram: 'd1', returnImage: false },
+      });
+      expect(failed.isError).toBe(true);
+      expect(JSON.stringify(failed.content)).toContain('Diagram: d1');
+      expect(await callText(client, 'live_leave')).toContain('Diagram: d2');
+    } finally {
+      await client.close();
+      room.close();
+    }
+  });
+
+  it('cancels a join under way on live_leave', async () => {
+    const room = await startRoom(300);
+    const client = await connect(era, { MARKASSO_URL: room.url });
+    try {
+      const join = client.callTool({
+        name: 'live_join',
+        arguments: { link: `${room.url}/?live=room` },
+      });
+      await room.joined;
+      expect(await callText(client, 'live_leave')).toContain('Cancelled');
+      expect((await join).isError).toBe(true);
+      expect(await callText(client, 'live_leave')).toContain('Not in a live');
+    } finally {
+      await client.close();
+      room.close();
     }
   });
 

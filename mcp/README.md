@@ -94,8 +94,8 @@ Bump `version` in `mcp/package.json` and both `version` fields in `mcp/server.js
 
 | Tool | What it does |
 |---|---|
-| `diagram_new` | Start an empty diagram |
-| `diagram_open` | Open a `.markasso` file or a markasso.it share link |
+| `diagram_new` | Start an empty diagram and return its id |
+| `diagram_open` | Open a `.markasso` file or a markasso.it share link, and return its id |
 | `diagram_read` | Describe nodes (key, kind, label, position, size), connections (with their ids), sequences (participants and steps in order) and layout warnings |
 | `diagram_add_nodes` | Add nodes by key: rectangle, ellipse, rhombus, text, flowchart symbols, icons, with an optional font size. Nodes without a size fit their label |
 | `diagram_connect` | Connect nodes by key: label and its font size, elbow (default) or straight routing, arrowhead styles, dashed |
@@ -113,6 +113,8 @@ Bump `version` in `mcp/package.json` and both `version` fields in `mcp/server.js
 | `diagram_share` | Publish and return a markasso.it link, with its expiry date |
 | `live_join` / `live_leave` | Draw on a live board in real time (link from Start live session, top right in Markasso) |
 | `live_wait_request` / `live_reply` | Wait for requests people send from the room, and answer them |
+
+**Several diagrams at once.** Every diagram an agent creates or opens gets an id (`d1`, `d2`, …), and the tools that work on a diagram take it as `diagram`. Without it they work on the last one created or opened, so an agent drawing one diagram at a time can ignore ids; agents that share a server, such as subagents working in parallel, should pass theirs in every call. Diagrams live in memory until the server stops, at most 20: past that, the least recently used one is closed without saving, never the one in a live session.
 
 **Layout warnings.** `diagram_layout`, `diagram_read` and `diagram_export_png` check the diagram as it is drawn and list, by node key and connection id, what makes it hard to read: connections passing through a node, connection labels on top of a node or another label, crossing connections (with how many crossings) and overlapping nodes. Each kind comes with a hint, such as trying the other layout direction or elbow routing. A node drawn around others counts as a frame and is not reported. No warnings, no extra text.
 
@@ -139,9 +141,9 @@ Icons are named `<pack>/<icon>`, like `aws/amazon-ec2` or `aws/aws-lambda`; `ico
 ## Live mode
 
 1. In Markasso, choose **Start live session** at the top right: the live link is copied to the clipboard. Or, once the session is running, choose **People → Invite AI agent** to copy a ready-made prompt with the link.
-2. Ask the agent to `live_join` it. If the room already has content, it becomes the agent's current diagram; if it is empty, the agent's diagram is published to it.
+2. Ask the agent to `live_join` it. If the room already has content, it replaces the diagram the agent joins with; if it is empty, that diagram is published to it. An agent is in one room at a time, and stays there until `live_leave` even if it opens other diagrams.
 3. Every change the agent makes is applied for everyone in the room; changes made by people show up when the agent calls `diagram_read`.
-4. People in the room who have a Markasso Cloud licence stored in the app see an **Ask** button next to the agent in the participant list. Their requests reach the agent at the end of its next tool result, or through `live_wait_request` while it waits; `live_reply` sends an answer that shows up under the agent's name. Without a licence the button does not appear and the room refuses the request.
+4. People in the room who have a Markasso Cloud licence stored in the app see an **Ask** button next to the agent in the participant list. Their requests reach the agent at the end of its next tool result about the live diagram, or through `live_wait_request` while it waits; `live_reply` sends an answer that shows up under the agent's name. Without a licence the button does not appear and the room refuses the request.
 
 ## Security notes
 

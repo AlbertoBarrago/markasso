@@ -4,6 +4,18 @@ All notable changes to `@markasso/mcp` are documented here. The MCP server is ve
 
 ---
 
+## [0.13.0] - 2026-12-29
+
+### Added
+- **Several diagrams at once.** `diagram_new` and `diagram_open` return an id (`d1`, `d2`, ...), and every tool that works on a diagram takes it as the optional `diagram` parameter, so agents sharing a server no longer overwrite each other. Without it, tools work on the last diagram created or opened, as before. Up to 20 stay open; past that, the least recently used one is closed without saving, never the live one.
+
+### Changed
+- **`diagram_new` and `diagram_open` no longer discard the diagram you had**, and are no longer declared destructive.
+- **They no longer leave a live session either.** The agent stays in the room, on the diagram it joined with, until `live_leave` or another `live_join`. Requests from the room come with the results for that diagram, or through `live_wait_request`.
+- **`live_leave` cancels a `live_join` in progress**, leaving the diagram and the room as they were.
+
+---
+
 ## [0.12.1] - 2026-12-28
 
 ### Fixed

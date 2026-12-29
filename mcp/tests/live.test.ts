@@ -97,6 +97,34 @@ describe('parseLiveLink', () => {
 });
 
 describe('LiveLink', () => {
+  it('leaves diagram and room untouched when a join is cancelled', async () => {
+    for (const commands of [
+      [],
+      [{ type: 'CREATE_ELEMENT', element: rect('room', 'From room') }],
+    ]) {
+      const diagram = new Diagram([rect('local', 'Mine')]);
+      const cancel = new AbortController();
+      const pending = LiveLink.join(
+        diagram,
+        'https://markasso.it/?live=room-123',
+        'Claude',
+        cancel.signal,
+      );
+      const refused = expect(pending).rejects.toThrow('changed my mind');
+      await new Promise((r) => setTimeout(r, 0));
+      const socket = FakeSocket.last!;
+      cancel.abort(new Error('changed my mind'));
+      // The room's answer was already on its way.
+      socket.receive({ type: 'init', self: 'me', commands, peers: [] });
+      await refused;
+      expect(socket.readyState).toBe(3);
+      expect(diagram.elements.map((el) => el.id)).toEqual(['local']);
+      expect(socket.sent).toEqual([
+        expect.objectContaining({ type: 'presence' }),
+      ]);
+    }
+  });
+
   it('connects with presence and adopts a room that has content', async () => {
     const diagram = new Diagram([rect('local', 'Mine')]);
     const { result, socket } = await join(diagram, [
