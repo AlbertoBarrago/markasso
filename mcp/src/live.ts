@@ -382,11 +382,16 @@ export class LiveLink {
     diagram: Diagram,
     link: string,
     name: string,
+    signal?: AbortSignal,
   ): Promise<JoinResult> {
     const { room, origin } = parseLiveLink(link);
     const live = new LiveLink(diagram, room, origin, name);
     // The first join is not retried: its failure goes back to the caller.
-    const result = await live.openSocket((msg) => live.enterRoom(msg, true));
+    const result = await live.openSocket(
+      (msg) => live.enterRoom(msg, true),
+      JOIN_TIMEOUT_MS,
+      signal,
+    );
     return { link: live, ...result };
   }
 
@@ -586,11 +591,13 @@ export class LiveLink {
    * remote command can slip in before it). Rejects with an AttemptFailed
    * when the attempt ends before that. Every listener belongs to this
    * attempt only: once another socket is opened or the link is left, this
-   * socket's events are ignored.
+   * socket's events are ignored. Aborting `signal` before `init` rejects
+   * with its reason and leaves the diagram and the room as they were.
    */
   private openSocket<T>(
     onInit: (msg: InitMsg) => T,
     timeoutMs = JOIN_TIMEOUT_MS,
+    signal?: AbortSignal,
   ): Promise<T> {
     const attempt = ++this.attemptId;
     const current = (): boolean => attempt === this.attemptId;
@@ -620,7 +627,7 @@ export class LiveLink {
       let admitted = false;
       /** The promise is settled, one way or the other. */
       let settled = false;
-      const fail = (error: AttemptFailed): void => {
+      const fail = (error: Error): void => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
@@ -643,8 +650,12 @@ export class LiveLink {
         timeoutMs,
       );
 
+      const abort = (): void => fail(signal?.reason as Error);
+      if (signal?.aborted) abort();
+      signal?.addEventListener('abort', abort, { once: true });
+
       socket.addEventListener('open', () => {
-        if (!current()) return;
+        if (!current() || settled) return;
         // Must be the first message: rooms that require a licence for agents
         // admit the peer only after checking it, and ignore it otherwise.
         // The room forgets it on disconnect, so every socket sends it.
