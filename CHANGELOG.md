@@ -4,6 +4,13 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [Unreleased]
+
+### Added
+- **The Befana visits the empty board.** From 2 to 10 January her pointed hat replaces the Christmas one on the logo, and she flies by on her broom through the snow. Like the rest of the decoration, she leaves as soon as you draw, stays out of exports, and holds still when your system asks for reduced motion.
+
+---
+
 ## [1.37.0] - 2026-12-16
 
 ### Added
