@@ -58,8 +58,57 @@
   fill: var(--color-text-on-accent);
 }
 
+/* The Befana crosses the board below the hints, then stays away for the rest
+   of the loop. At rest she sits near the left edge: that is where reduced
+   motion, which drops the animation, leaves her. */
+.festive-befana {
+  position: absolute;
+  bottom: 16%;
+  left: 6%;
+  width: 144px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: festive-flight 30s linear infinite;
+}
+.festive-befana-cloak {
+  fill: var(--color-accent);
+}
+.festive-befana-sack,
+.festive-befana-face {
+  fill: var(--color-text-on-accent);
+}
+@media (width < 40rem) {
+  .festive-befana {
+    width: 96px;
+  }
+}
+@keyframes festive-flight {
+  from {
+    transform: translate(calc(-6vw - 120%), 24px) rotate(-4deg);
+  }
+  15% {
+    transform: translate(25vw, -8px) rotate(3deg);
+  }
+  30% {
+    transform: translate(65vw, 16px) rotate(-4deg);
+  }
+  45%,
+  to {
+    transform: translate(110vw, -8px) rotate(3deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .festive-befana {
+    animation: none;
+  }
   .festive-snow span {
     animation-play-state: paused;
   }
+}
+#app.zen-mode .festive-befana {
+  display: none;
 }
